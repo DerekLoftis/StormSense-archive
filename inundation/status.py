@@ -68,7 +68,8 @@ def station_levels(site, st):
         "f": np.array([r["SSforecast_ft"] for r in rows], float),
         "p10": np.array([r.get("SSforecast_p10_ft") if r.get("SSforecast_p10_ft") is not None else r["SSforecast_ft"] for r in rows], float),
         "p90": np.array([r.get("SSforecast_p90_ft") if r.get("SSforecast_p90_ft") is not None else r["SSforecast_ft"] for r in rows], float),
-        "flood_levels_ft": d.get("flood_levels_ft") or {}, "obs_ft": None, "obs_time": None,
+        "flood_levels_ft": d.get("flood_levels_ft") or {},
+        "flood_levels_estimated": d.get("flood_levels_estimated") or [], "obs_ft": None, "obs_time": None,
     }
     p = os.path.join(site, "7day", f"{st}_7day_NAVD.json")
     if os.path.exists(p):
@@ -345,7 +346,8 @@ def main(argv=None):
             "forecast_updated": lv["updated"], "guidance": lv["guidance"],
             "obs_ft": lv["obs_ft"], "obs_time": iso(lv["obs_time"]), "peak_ft": round(lv["peak_ft"], 2),
             "peak_time": iso(lv["peak_time"]), "peak_p10_ft": round(lv["peak_p10_ft"], 2),
-            "peak_p90_ft": round(lv["peak_p90_ft"], 2), "flood_levels_ft": lv["flood_levels_ft"], **total(st)}
+            "peak_p90_ft": round(lv["peak_p90_ft"], 2), "flood_levels_ft": lv["flood_levels_ft"],
+            "flood_levels_estimated": lv.get("flood_levels_estimated") or [], **total(st)}
     with open(f"{a.out}/{a.name}_summary.json", "w") as fh:
         json.dump(summary, fh, indent=1)
     with open(f"{a.out}/{a.name}_timeline.csv", "w", newline="") as fh:

@@ -200,7 +200,9 @@ def latest_index(site, table, built, missing, thr, updated):
     for st in sorted(built):
         cells = "".join(f"<td>{links(site, p, st, d)}</td>" for p, _ in prods for d in ("MLLW", "NAVD"))
         t = thr.get(st)
-        nws = f'<a href="https://water.noaa.gov/gauges/{t["lid"]}">{t["lid"]}</a>' if t else ""
+        nws = f'<a href="https://water.noaa.gov/gauges/{t["lid"]}">{t["lid"]}</a>' if t and t.get("lid") else ""
+        if t and t.get("estimated"):
+            nws += (" " if nws else "") + "Est. " + ", ".join(k.title() for k in t["estimated"])
         src = H.escape(built[st])
         src = f'<td class="small src">{src}</td>' if len(built[st]) > 20 else f"<td>{src}</td>"
         rows.append(f"<tr><th>{st}</th><td class=\"small\">{H.escape(table[st]['name'])}</td>{cells}<td>{nws}</td>{src}</tr>")
@@ -223,7 +225,9 @@ tide the storm surge of the guidance with the best recent skill at the station a
 <a href="{ENSEMBLE_URL}skill/">skill page</a>), starting from the residual the gauge shows now; each chart names its guidance
 below the disclaimer. The shaded cone is the 10%&ndash;90% range of StormSense's own past errors at each lead time.</p>
 <p class="disc">NAVD88 charts show the NWS flood categories (Action, Minor, Moderate, Major) with the chance of reaching each
-within 72 hours in parentheses, and the MLLW line; MLLW charts show the tidal datums. Forecast high waters within 0.5 ft of
+within 72 hours in parentheses, and the MLLW line; a category labelled "Est." is StormSense's estimate where NWS has set
+none (from the nearest NWS tide gauges' heights above MHHW and the first roads and buildings the elevation data floods
+near the gauge; flood_levels_estimated in the JSON). MLLW charts show the tidal datums. Forecast high waters within 0.5 ft of
 Action stage (NAVD88 charts) or above HAT (MLLW charts) are labelled XHW. Click a line's label to hide or show it.</p>
 <p class="disc">Field descriptions for the CSV and JSON downloads: {meta}.</p>
 <div class="wrap"><table><thead><tr><th rowspan="2">Station</th><th rowspan="2">Name</th>{head1}<th rowspan="2">NWS gauge</th><th rowspan="2">Observations</th></tr>
@@ -298,6 +302,10 @@ def main(argv=None):
     thr = THR.build(table)
     json.dump(thr, open(os.path.join(a.latest, "thresholds.json"), "w"), indent=1, sort_keys=True)
     levels = {st: e.get("mllw", {}) for st, e in thr.items()}
+    estimated = {st: set(e.get("estimated") or ()) for st, e in thr.items()}
+    # flood scoring stays on the categories NWS itself sets
+    levels_nws = {st: {k: v for k, v in lv.items() if k not in estimated[st]} for st, lv in levels.items()}
+    levels_nws = {st: lv for st, lv in levels_nws.items() if lv}
     obs, used_src, obs_err = observe.gather(table, now)
     print(f"observations: {len(obs)} stations; none at {len(obs_err)}")
     for st, e in sorted(obs_err.items()):
@@ -307,6 +315,8 @@ def main(argv=None):
     nws_off = {}
     for st, e in thr.items():
         d, r = e.get("datum"), table[st]
+        if not r.get("nws_lid") and not r.get("alias_of"):
+            continue
         nws_off[st] = 0.0 if d == "MLLW" else (r["navd88"] if d == "NAVD88" else r["stage_to_mllw"])
     nws_off = {st: v for st, v in nws_off.items() if v is not None}
     pet_cycle, pet = MR.petss_points(now, table)
@@ -321,7 +331,7 @@ def main(argv=None):
     if not a.no_skill:
         try:
             pick_doc, rec, frec = SK.run(os.path.join(a.ensemble, "skill"), os.path.join(a.work, "skill"),
-                                         pd.Timestamp(now), truth, levels, navd, rescore_all=a.rescore_all)
+                                         pd.Timestamp(now), truth, levels_nws, navd, rescore_all=a.rescore_all)
         except Exception:
             traceback.print_exc()
     setting = guidance_setting()
@@ -384,13 +394,14 @@ def main(argv=None):
             d = S.datums(st)
             obs_src = used_src.get(st, "")
             xhw = P.fore72(a.latest, st, info, d, grid, t0, cols, prim, (lo, hi, cone_label), chances, m30,
-                           levels.get(st, {}), guide, src, updated,
+                           levels.get(st, {}), guide, src, updated, estimated=estimated.get(st, set()),
                            extra={"observations": obs_src, "tide": tide_note, "guidance_by_band_h": used})
             for prod, days in (("7day", 7), ("30day", 30)):
                 P.hindcast(a.latest, prod, days, st, info, d, (ot, ov), tide_fn, levels.get(st, {}), updated,
-                           f"{obs_src}; astronomical tide: {tide_note}")
+                           f"{obs_src}; astronomical tide: {tide_note}", estimated=estimated.get(st, set()))
             tabs = SK.tables(rec, frec, st) if len(rec) else None
-            P.ens72(a.ensemble, st, info, d, grid, t0, cols, notes, levels.get(st, {}), tabs, updated)
+            P.ens72(a.ensemble, st, info, d, grid, t0, cols, notes, levels.get(st, {}), tabs, updated,
+                    estimated=estimated.get(st, set()))
             new_hist += U.rows_for(f"{cyc:%Y-%m-%dT%HZ}", st, grid, t0, prim["SSforecast"])
             built[st] = obs_src
             summary[st] = {"t0": P.iso(t0), "members": notes, "observations": obs_src, "tide": tide_note,

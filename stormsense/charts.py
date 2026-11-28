@@ -69,9 +69,10 @@ def logo_aspect():
     return h / w
 
 
-def datum_lines(d, datum, navd88, flood=None, chances=None, m30=None):
+def datum_lines(d, datum, navd88, flood=None, chances=None, m30=None, estimated=()):
     """Reference lines for one chart. d: datums ft above MLLW; datum: 'MLLW' or 'NAVD'; navd88: NAVD88
-    zero above MLLW; flood: {category: ft MLLW}; chances: {category: 0-1}; m30: ft MLLW.
+    zero above MLLW; flood: {category: ft MLLW}; chances: {category: 0-1}; m30: ft MLLW; estimated: the
+    flood categories that are StormSense estimates, not NWS's own (labelled "Est. Action 2.40").
     Returns (lines, hat, hat name) in the chart's datum."""
     shift = 0.0 if datum == "MLLW" else -(navd88 or 0.0)
     est = set(d.get("_estimated", []))
@@ -87,7 +88,7 @@ def datum_lines(d, datum, navd88, flood=None, chances=None, m30=None):
         for key, name, _ in FLOOD:
             v = (flood or {}).get(key)
             if v is not None:
-                line = {"name": name, "key": name, "value": round(v + shift, 2)}
+                line = {"name": ("Est. " if key in estimated else "") + name, "key": name, "value": round(v + shift, 2)}
                 if chances and chances.get(key) is not None:
                     line["chance"] = chances[key]
                 lines.append(line)
@@ -236,7 +237,8 @@ def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, gui
         "yAxis": {"title": {"text": "Water Level (feet above %s)" % ("MLLW" if datum == "MLLW" else "NAVD88")}},
     }
     cfg = {"lines": lines, "hat": hat, "hatName": hat_name, "style": STYLE, "disclaimer": DISCLAIMER,
-           "residual": RESIDUAL, "guidance": guidance, "note": note, "marginRight": 112,
+           "residual": RESIDUAL, "guidance": guidance, "note": note,
+           "marginRight": 136 if any(str(l.get("name", "")).startswith("Est. ") for l in lines) else 112,
            "logo": f"{jsdir}/stormsense_logo.png", "logoAspect": logo_aspect()}
     scripts = "\n".join(f'<script src="{jsdir}/{s}"></script>' for s in SCRIPTS)
     html = f"""<!DOCTYPE html>
