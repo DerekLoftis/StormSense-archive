@@ -1143,3 +1143,25 @@ def test_levels_carry_each_gauges_mllw_offset_for_the_datum_buttons(tmp_path):
         doc = json.load(fh)
     want = {s["station"]: s["navd88_above_mllw_ft"] for s in tether.stations()}["SWPT"]
     assert doc["stations"]["SWPT"]["mllw"] == want and 1.0 < want < 2.5 and doc["stations"]["NOPE"]["mllw"] is None
+
+
+def test_a_layer_with_two_object_id_fields_is_asked_which_one_it_pages_by(monkeypatch):
+    """Norfolk's stormwater structures (28 Nov 2026): no objectIdField, and a joined table's Type_Code is listed as an
+    object id before the layer's own OBJECTID. Paging by Type_Code is refused with 400."""
+    from inundation import vgin
+    oid = {"type": "esriFieldTypeOID"}
+    layers = {"named": {"objectIdField": "FID", "fields": [dict(oid, name="OBJECTID"), dict(oid, name="FID")]},
+              "one": {"fields": [{"name": "PIN", "type": "esriFieldTypeString"}, dict(oid, name="OBJECTID_1")]},
+              "two": {"fields": [dict(oid, name="Type_Code"), dict(oid, name="OBJECTID")]},
+              "silent": {"fields": [dict(oid, name="Type_Code"), dict(oid, name="OBJECTID")]},
+              "bare": {}}
+    asked = []
+
+    def get(url, params, tries=4):
+        asked.append(url)
+        if url.endswith("/query"):
+            return {"objectIdFieldName": "OBJECTID", "objectIds": None} if url.startswith("two") else {"objectIds": None}
+        return layers[url]
+    monkeypatch.setattr(vgin, "_get", get)
+    assert [vgin.oid_field(k) for k in ("named", "one", "two", "silent", "bare")] == ["FID", "OBJECTID_1", "OBJECTID", "OBJECTID", "OBJECTID"]
+    assert [u for u in asked if u.endswith("/query")] == ["two/query", "silent/query"]      # only a layer in doubt is asked

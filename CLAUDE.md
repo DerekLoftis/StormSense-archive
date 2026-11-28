@@ -193,7 +193,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Chesterfield, Hanover, Spotsylvania, Fredericksburg, Colonial Heights, King George, Charles City, Fairfax,
   Arlington); nothing found for Surry, Prince George, New Kent and Caroline. Each from the locality's own service
   only (copies on other accounts are not used; "Caroline" on services6 is Caroline County, Maryland). What these
-  needed: `vgin.layer_features` (the layer's own object id field, a box for the mapped part of a `--low` county, and
+  needed: `vgin.layer_features` (the layer's own object id field, asked of the server where a layer lists two, as
+  Norfolk's stormwater structures do; a box for the mapped part of a `--low` county, and
   a completeness check that survives Henrico's server, which counts features just outside a box); a layer's `where`
   to split pipes from open channels kept in one layer; `end_type_fields` (Prince William names the structures on the
   segments, drawn from inflow to outflow); `more` in `value_sources.json` (values, use or year built in tables joined

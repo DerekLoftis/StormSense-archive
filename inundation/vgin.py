@@ -46,10 +46,17 @@ def _with_oid(fields, oid="OBJECTID"):
 
 def oid_field(layer):
     """The name of a layer's object id field: OBJECTID on most, but not all (King George's layers have FID,
-    Fredericksburg's parcels OBJECTID_1)."""
+    Fredericksburg's parcels OBJECTID_1). A layer that does not name it and has several fields of the object id type
+    (Norfolk's stormwater structures list a joined table's Type_Code before their own OBJECTID, and paging by
+    Type_Code is refused) is asked which one it pages by."""
     d = _get(layer, {"f": "json"})
-    return d.get("objectIdField") or next((f["name"] for f in d.get("fields") or [] if f.get("type") == "esriFieldTypeOID"),
-                                          "OBJECTID")
+    if d.get("objectIdField"):
+        return d["objectIdField"]
+    names = [f["name"] for f in d.get("fields") or [] if f.get("type") == "esriFieldTypeOID"]
+    if len(names) > 1:
+        said = _get(f"{layer}/query", {"where": "1=0", "returnIdsOnly": "true", "f": "json"}).get("objectIdFieldName")
+        return said if said in names else "OBJECTID" if "OBJECTID" in names else names[0]
+    return names[0] if names else "OBJECTID"
 
 
 def _envelope(bbox):
