@@ -327,6 +327,7 @@ def main(argv=None):
         os.makedirs(d)
     os.makedirs(a.work, exist_ok=True)
     table = S.load()
+    every = table  # the whole table: a new gauge's neighbours are looked for among all stations
     if a.stations:
         keep = set(a.stations.split(","))
         table = {st: r for st, r in table.items()
@@ -406,7 +407,7 @@ def main(argv=None):
             continue
         try:
             t0 = ot[-1]
-            tide_fn, m30, tide_note = tide_for(follow or st, table[follow] if follow else info, ot, ov, t0, table)
+            tide_fn, m30, tide_note = tide_for(follow or st, table[follow] if follow else info, ot, ov, t0, every)
             if tide_fn is None:
                 missing[st] = "under 29 days of observations for a tide fit"
                 continue
@@ -496,7 +497,7 @@ def main(argv=None):
     with tarfile.open(tar, "w:gz") as t:
         t.add(os.path.join(a.ensemble, "latest.json"), "latest.json")
         t.add(os.path.join(a.work, "members_native.json"), "members_native.json")
-        for n in sorted(os.listdir(os.path.join(a.ensemble, "ens72"))):
+        for n in sorted(os.listdir(os.path.join(a.ensemble, "ens72"))) if os.path.isdir(os.path.join(a.ensemble, "ens72")) else []:
             if n.endswith((".csv", ".json")):
                 t.add(os.path.join(a.ensemble, "ens72", n), f"ens72/{n}")
         sk = os.path.join(a.ensemble, "skill")
