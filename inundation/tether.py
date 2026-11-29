@@ -21,16 +21,33 @@ OVERRIDES = os.path.join(HERE, "tether_overrides.csv")
 WBD = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/Watershed_Boundary_Dataset_HUC_12s/FeatureServer/0"
 
 
-def stations(path=STATIONS):
-    """Gauges a feature may be tethered to: located, not a stand-in for another gauge, observations trusted."""
-    out = []
+FOLLOWS = os.path.join(HERE, "..", "stormsense", "data", "follows.json")
+
+
+def followers(path=FOLLOWS):
+    """{station: gauge it follows}: gauges whose sensor bottoms out at low tide (Cameron Run, Beaverdam Creek), so the
+    run stands them on another gauge's tide and forecast (stormsense/data/follows.json)."""
+    if not os.path.exists(path):
+        return {}
+    with open(path) as fh:
+        return {k: v["gauge"] for k, v in json.load(fh).items() if not k.startswith("_")}
+
+
+def stations(path=STATIONS, shown=False):
+    """Gauges a feature may be tethered to: located, not a stand-in for another gauge, observations trusted, and
+    seeing the whole tide. A gauge that follows another (its low tides hit bottom) never sets the water on roads and
+    buildings (Derek, 2026-11-29: include them in the map, but don't derive inundation levels from them); shown=True
+    adds those, with `follows`, for drawing on the map."""
+    out, follow = [], followers()
     with open(path, newline="") as fh:
         for r in csv.DictReader(fh):
             if not r["lat"] or not r["lon"] or r.get("alias_of") or r.get("suspect_obs"):
                 continue
+            if r["station"] in follow and not shown:
+                continue
             out.append({"station": r["station"], "name": r["name"], "lat": float(r["lat"]), "lon": float(r["lon"]),
                         "navd88_above_mllw_ft": float(r["navd88_above_mllw_ft"]) if r.get("navd88_above_mllw_ft") else None,
-                        "noaa": "coops:" in (r.get("obs") or "")})
+                        "noaa": "coops:" in (r.get("obs") or ""), **({"follows": follow[r["station"]]} if r["station"] in follow else {})})
     return out
 
 

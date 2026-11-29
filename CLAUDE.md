@@ -23,7 +23,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 | The StormSense run: `python -m stormsense.build` | `.github/workflows/stormsense.yml` here | 00:20/06:20/12:20/18:20 via cron-job.org |
 | StormSense Latest site (fore72, 7day, 30day) | public DerekLoftis/StormSense-latest, `site` branch, https://derekloftis.github.io/StormSense-latest/ | pushed by the run |
 | StormSense Ensemble site (ens72, skill/) | public DerekLoftis/StormSense-ensemble, `site` branch, https://derekloftis.github.io/StormSense-ensemble/ | pushed by the run |
-| Archive of the Latest site as published | `archive-latest.yml` here, `stormsense_<build time>.tar.xz` on `stormsense-YYYY-MM` | :50 hourly |
+| Archive of the Latest site as published | `archive-latest.yml` here, `stormsense_<build time>.tar.xz` on `stormsense-YYYY-MM`; dispatched by each StormSense run with the `site` commit it pushed (input `site_commits`; also rebuilds missed builds from old site commits, which GitHub keeps fetchable by id) | after each run; :50 every 3 h as fallback |
 | Gauge observations, one tarball per day | `archive-obs.yml` here, `obs_YYYY-MM-DD.tar.xz` on `obs-YYYY-MM` | 04:10 daily |
 | Harmonic tide refit | `harmonics.yml` here, commits `harmonics/<ST>.json` | 2nd of month |
 | Verified obs + rescoring (`archiver/verified.py`) | `verified.yml` here, release `verified-YYYY-MM` (final vs preliminary readings, every change > 0.1 ft, the month's runs rescored); `data/verified/status.csv`, `cadence.csv` | 10th monthly 05:30 (Derek 2026-11-27); each month rechecked until NOAA verifies / USGS approves all of it |
@@ -49,7 +49,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 
 ## The run (`stormsense/`)
 
-- `stations.csv` (first written by `tools/make_stations.py`, edited by hand since): 109 stations, 38 from before plus 37 added
+- `stations.csv` (first written by `tools/make_stations.py`, edited by hand since): 111 stations, 38 from before plus 37 added
   2026-10-27 (the Tidewatch stand-in stations) and RAPV (Tappahannock, NWPS MLLW stage, P-ETSS est2345) 2026-10-28, and VIMS (Gloucester Point; stand-in alias of YRCG until the boat basin GreenStream gauge is installed) 2026-10-28. `obs` is a source chain tried in order (`coops:<id>`,
   `nwis:<site>` param 62620 NAVD88, `nwps:<LID>` stage via datum, `vdem:<site id>` a sensor on VDEM's map, `thredds`, `floodvision`, `greenstream`);
   `stage_datum`/`stage_to_mllw_ft` convert NWPS stages; `petss_point` (P-ETSS csv point, proxies for
@@ -98,6 +98,14 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Not added: Brock Center (0.3 km from USLI, its tide 0.7 ft above its neighbours), Broad Bay at N Alanton Dr (2 ft
   above its neighbours), Rudee Inlet and Fox Run Canal (records too noisy), and Stoney Run at Old Courthouse Way, Holland
   Road Canal and Wolfsnare Creek at Laskin Road (they see only the top of the tide).
+- Just outside Virginia (Derek 2026-11-29, from the inventory's tidal candidates): BLDM, Anacostia River at Bladensburg
+  (`nwps:BLDM2`, hourly; its stage is NGVD29: NAVD88 = stage - 0.76 ft by NOAA VERTCON, which puts its high waters
+  0.07 to 0.1 ft above Cheverly, Kenilworth and Washington Channel, all NAVD88), datums carried over from WADC by mean
+  high and low waters; and CHVM, Beaverdam Creek near Cheverly (USGS 01651730 through `nwps:CHVM2`, gage datum 0.0 ft
+  NAVD88), which bottoms out like HPKV: it follows WADC + 0.07 ft with a 0.15 ft NAVD88 floor (`follows.json`; 37% of
+  readings rest on 0.13 to 0.18 ft) and rises with rain as well. Est. levels for both by MHHW transfer from WADC and AXTV.
+  The inundation maps draw a gauge that follows another but never take their water levels from it (`inundation`
+  `tether.stations` leaves out every station with `follows`).
 - A sensor's false level (`data/false_levels.json`, `obs.qc_flags` flag 5; Derek 2026-11-29): Ragged Island Creek's
   radar falls back to 2.72 to 2.82 ft NAVD88 (328 readings in four months). A reading in a station's band is kept only
   where the water is passing through it (within 0.15 ft of the line between the readings outside the band on either
@@ -172,7 +180,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR USSB GS01 USBB stay on P-ETSS.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now
   2026-10-27T00:20 --stations SWPT,USJT --latest /tmp/l --ensemble /tmp/e --work /tmp/w [--no-skill]`.
-  A pull request runs a dry build of 20 stations (plus the gauges VIMS, USCB and HPKV stand on) on Actions and keeps the sites as an artifact.
+  A pull request runs a dry build of 22 stations (plus the gauges VIMS, USCB, HPKV and CHVM stand on) on Actions and keeps the sites as an artifact.
 
 ## CREST (`crest/`, design: https://claude.ai/artifact/3nm4xQmmyPP1BMSgBUNWob)
 

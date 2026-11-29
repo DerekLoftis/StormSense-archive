@@ -33,6 +33,20 @@ def test_qc_drops_spikes_range_and_stuck_runs():
     assert len(tq) > len(t) - 25
 
 
+def test_qc_keeps_the_tide_of_an_hourly_gauge():
+    # Bladensburg (BLDM2) reports hourly: 15 readings span most of a tide, and the spike check took
+    # the tide itself for spikes (6 readings of 707 kept on 29 Nov 2026)
+    t, v = series(24 * 10, step_min=60, f=lambda h: 1.3 + 1.5 * np.cos(2 * np.pi * h / 12.42))
+    v = v.copy()
+    v[100] += 3.0
+    tq, vq = obs.qc(t, v)
+    assert t[100] not in set(tq) and len(tq) >= len(t) - 3
+    # off the 6-minute clock (readings at :55): the hours between readings are filled in, not dropped
+    t2 = np.array([x + timedelta(minutes=55) for x in tq])
+    g, _ = obs.on_six_minutes(t2, vq)
+    assert len(g) > 9 * len(t2)
+
+
 def test_qc_flags_keep_every_reading_and_say_why():
     t, v = series(24)
     v = v.copy()
@@ -107,7 +121,7 @@ def test_station_table():
     # a station that follows another gauge reads the same numbers above MLLW as that gauge, so its NAVD88 tie is
     # the gauge's less the height it stands above it, and it has readings of its own and a floor
     follows = json.load(open(os.path.join(S.DATA, "follows.json")))
-    assert [st for st, r in table.items() if r["follows"]] == ["HPKV"] and table["SWPT"]["floor"] is None
+    assert [st for st, r in table.items() if r["follows"]] == ["CHVM", "HPKV"] and table["SWPT"]["floor"] is None
     for st, r in table.items():
         if r["follows"]:
             g, f = table[r["follows"]], follows[st]

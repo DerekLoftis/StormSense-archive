@@ -4,11 +4,13 @@ ARPV,Appomattox River at Pocahontas,37.236119,-77.403999,nwps:ARPV2,1.798,gauge,
 AXTV,Potomac River at Alexandria,38.805277777778,-77.038333333333,nwis:0165258890;nwps:AXTV2,1.321,NAVD88,1.321,,,AXTV2,8634214,,,,2026-10-27,
 BBIV,Long Creek Canal at Canal Road,36.90249,-76.06125,nwps:BBIV2,1.43,MLLW,0.0,,,BBIV2,est2340,,,,2026-10-27,
 BISH,Chesapeake Bay at Bishops Head (IN MLLW),38.22,-76.0383333,coops:8571421,1.21,,,,,BISM2,8571421,BISH,,,,
+BLDM,Anacostia River at Bladensburg,38.938056,-76.940278,nwps:BLDM2,1.437,,0.677,,,BLDM2,8594900,,,,2026-11-29,"NWPS gauge just outside Virginia (Maryland), hourly; its stage is NGVD29 (NAVD88 = stage - 0.76 ft by NOAA VERTCON, and its high waters then sit 0.07 to 0.1 ft above the three NAVD88 gauges nearby); datums carried over from Washington Channel (WADC) by the two gauges' mean high and low waters, 30 Oct to 29 Nov 2026 (about +/-0.15 ft)"
 BPAD,Anacostia River at Buzzard Point in Washington DC,38.8652777777778,-77.0102777777778,nwis:01651827;nwps:BPAD2,1.429,NAVD88,1.429,,,BPAD2,8594900,,,,2026-10-27,
 BRDH,Back River at Dandy Haven Marina (VIMS gauge),37.097565,-76.297431,thredds:https://tds.vims.edu/thredds/dodsC/daveAll/drf/Tidewatch/BRDH.nc,1.626,,,,,,8638610,,,,,MLLW = 9.71 - value
 CBBT,Chesapeake Bay at Chesapeake Bay Bridge Tunnel (IN MLLW),37.03291,-76.08325,coops:8638901,1.92,,,,,CHBV2,8638901,,,,,
 CCHV,Atlantic Coast near Anheuser Busch Coastal Res. Center,37.2889694,-75.923545553,nwps:CCHV2,2.857,MLLW,0.0,,,CCHV2,8631044,,,,2026-10-27,
 CHIV,Chincoteague Channel near Chincoteague Bay Inlet,37.9023,-75.4078,nwps:CHIV2,1.54,MLLW,0.0,,,CHIV2,8631044,,,,2026-10-27,
+CHVM,Beaverdam Creek near Cheverly,38.916389,-76.934444,nwps:CHVM2,1.33,NAVD88,1.33,,,CHVM2,8594900,,,,2026-11-29,"USGS 01651730 (gage datum 0.0 ft NAVD88) through NWPS, just outside Virginia (Maryland); its sensor sees only the top of each high tide, so it stands on Washington Channel's tide and forecast (WADC + 0.07 ft, data/follows.json); the creek also rises with rain"
 CNRC,Accokeek Creek at Crow's Nest Research Center (GreenStream sensor),38.36258,-77.30022,archive:greenstream/CNRC,0.691,,,,,,8635027,,,,,GreenStream level_ft_navd88
 CRSM,Chesapeake Bay above Little Annemessex River at Crisfield MD,37.9783,-75.8636,nwis:01485755;nwps:CRSM2,1.16,MLLW,0.0,,,CRSM2,8571091,,,,2026-10-27,
 DAHL,Upper Machodoc Creek near Dahlgren (IN MLLW),38.319722222222,-77.036666666667,coops:8635027,1.04,,,,,NCDV2,8635027,,,,,

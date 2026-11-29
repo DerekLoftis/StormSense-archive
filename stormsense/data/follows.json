@@ -5,5 +5,11 @@
   "above_gauge_ft": 0.31,
   "floor_ft": 1.57,
   "basis": "30 Oct to 28 Nov 2026, hourly: above 1.9 ft the stage is the Potomac at Alexandria's level (ft NAVD88) plus 0.32 ft (5th to 95th percentile 0.22 to 0.40; plus 0.31 at the 46 high waters, 0.27 at the 6.58 ft peak of 27 Nov). The stage rests on 1.55 to 1.57 ft about a third of the time and drains back to it slowly after each high water. NWPS gives no datum for this gauge."
+ },
+ "CHVM": {
+  "gauge": "WADC",
+  "above_gauge_ft": 0.07,
+  "floor_ft": 0.15,
+  "basis": "30 Oct to 29 Nov 2026 (USGS 01651730, 5-minute, against NOAA 8594900): at the 58 high waters the stage is Washington Channel's level (ft NAVD88) plus 0.07 ft (5th to 95th percentile 0.04 to 0.15). The stage rests on 0.13 to 0.18 ft about a third of the time (37% of readings at or below 0.20 ft). The creek also rises with rain: its 6.82 ft peak of 26 Nov came 3.5 h before Washington Channel's 6.20 ft."
  }
 }
