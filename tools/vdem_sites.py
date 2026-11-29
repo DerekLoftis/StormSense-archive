@@ -270,7 +270,8 @@ def main(argv=None):
         if hist:
             x = [y for _, y in hist]
             row.update(first=f"{hist[0][0]:%Y-%m-%dT%H:%MZ}", last=f"{hist[-1][0]:%Y-%m-%dT%H:%MZ}",
-                       min=round(min(x), 2), mean=round(sum(x) / len(x), 2), max=round(max(x), 2))
+                       min=round(min(x), 2), mean=round(sum(x) / len(x), 2), max=round(max(x), 2),
+                       max_at=f"{max(hist, key=lambda p: p[1])[0]:%Y-%m-%dT%H:%MZ}")
             row.update(tide_test([t for t, _ in hist], x) or {})
             row.update(tidal_means([t for t, _ in hist], x) or {})
         tides.append(row)
