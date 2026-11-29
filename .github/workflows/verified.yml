@@ -52,7 +52,7 @@ jobs:
         run: |
           set -o pipefail
           if [ "$DRY" = true ]; then
-            ARGS="--months 2026-10 --stations SWPT,USJT --max-runs 3 --probe 6 --probe-stations YRCG,USSF --state $RUNNER_TEMP/state"
+            ARGS="--months 2026-10 --stations SWPT,JSFV --max-runs 3 --probe 6 --probe-stations YRCG,NMDV --state $RUNNER_TEMP/state"
           else
             ARGS="${MONTHS:+--months $MONTHS} --probe $PROBE"
           fi

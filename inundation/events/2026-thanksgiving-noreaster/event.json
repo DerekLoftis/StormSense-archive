@@ -540,7 +540,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USBC": {
+  "BLYV": {
    "name": "Elizabeth River at Bailey Creek near Chesapeake VA (IN MLLW)",
    "lat": 36.8057,
    "lon": -76.4087,
@@ -552,7 +552,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USBK": {
+  "BKNV": {
    "name": "Brick Kiln Creek near Poquoson (IN MLLW)",
    "lat": 37.105,
    "lon": -76.385277777778,
@@ -564,7 +564,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T02:36Z"
   },
-  "USFM": {
+  "FTMV": {
    "name": "James River (VA) at Fort Monroe (IN MLLW)",
    "lat": 37.001944444444,
    "lon": -76.315,
@@ -576,7 +576,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USHR": {
+  "HMNV": {
    "name": "Hampton River near Hampton (IN MLLW)",
    "lat": 37.032222222222,
    "lon": -76.336666666667,
@@ -588,7 +588,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USJT": {
+  "JSFV": {
    "name": "James River (VA) at Jamestown/Scotland Ferry (IN MLLW)",
    "lat": 37.220139,
    "lon": -76.791453,
@@ -600,7 +600,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USLB": {
+  "LONV": {
    "name": "London Bridge Creek at Route 58 in VA Beach",
    "lat": 36.841027,
    "lon": -76.057044,
@@ -612,7 +612,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USLI": {
+  "LHNV": {
    "name": "Lynnhaven River near Lynnhaven Inlet (IN MLLW)",
    "lat": 36.906611,
    "lon": -76.095583,
@@ -624,7 +624,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USLN": {
+  "LTCV": {
    "name": "Little Neck Creek at Pinewood Rd in Virginia Beach (MLLW)",
    "lat": 36.859269,
    "lon": -75.984473,
@@ -648,7 +648,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-27T23:48Z"
   },
-  "USLR": {
+  "LRBV": {
    "name": "Lake Rudee near Bells Rd in Virginia Beach (MLLW)",
    "lat": 36.8247258,
    "lon": -75.985253,
@@ -660,7 +660,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USNC": {
+  "NMCV": {
    "name": "New Market Creek near Hampton (IN MLLW)",
    "lat": 37.045,
    "lon": -76.367777777778,
@@ -672,7 +672,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USPA": {
+  "EREV": {
    "name": "Elizabeth River at Route 165 in Virginia Beach",
    "lat": 36.827589,
    "lon": -76.165338,
@@ -684,7 +684,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USPT": {
+  "ELZV": {
    "name": "Elizabeth River near Pinehurst in Portsmouth (IN MLLW)",
    "lat": 36.8436,
    "lon": -76.3647,
@@ -696,7 +696,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USSF": {
+  "NMDV": {
    "name": "Nansemond River at Suffolk (IN MLLW)",
    "lat": 36.739166666667,
    "lon": -76.582777777778,
@@ -708,7 +708,7 @@
    "first_z": "2026-11-25T03:18Z",
    "last_z": "2026-11-28T03:18Z"
   },
-  "USTC": {
+  "THAV": {
    "name": "Thalia Creek at Route 58 in Thalia",
    "lat": 36.843179,
    "lon": -76.124409,

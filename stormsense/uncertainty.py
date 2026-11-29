@@ -35,7 +35,8 @@ def read(path):
     if path and os.path.exists(path):
         h = pd.read_csv(path, compression="gzip" if path.endswith(".gz") else None)
         h["t0"] = pd.to_datetime(h["t0"], utc=True)
-        return h
+        from .stations import renamed_frame
+        return renamed_frame(h)        # rows written before the renaming of 2026-11-29
     return pd.DataFrame(columns=COLS)
 
 
@@ -152,11 +153,17 @@ def bootstrap_rows(tarball, table):
     name = os.path.basename(tarball)
     cycle = name[len("stormsense_"):-len(".tar.xz")]
     with tarfile.open(tarball) as t:
-        for m in t.getmembers():
+        from .stations import RENAMED, current
+        members = t.getmembers()
+        here = {os.path.basename(m.name) for m in members}
+        for m in members:
             n = os.path.basename(m.name)
             if not (m.name.startswith("fore72/") and n.endswith("_fore72_NAVD.csv")):
                 continue
-            st = n[:-len("_fore72_NAVD.csv")]
+            was = n[:-len("_fore72_NAVD.csv")]
+            if was in RENAMED and f"{RENAMED[was]}_fore72_NAVD.csv" in here:
+                continue                  # the copy under the former name, next to the station's own file
+            st = current(was)
             if st not in table or table[st]["navd88"] is None:
                 continue
             df = pd.read_csv(t.extractfile(m))

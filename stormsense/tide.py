@@ -18,7 +18,7 @@ Fits are stored as JSON in harmonics/<ST>.json and refit about monthly; a statio
   fit the new gauge's record, and every constituent in the band takes that factor and shift. Four days of
   record are enough; the gauge's own analysis takes over at 29 days.
 
-    python -m stormsense.tide fit [--stations SWPT,USJT] [--days 369]   fit and check against NOAA
+    python -m stormsense.tide fit [--stations SWPT,JSFV] [--days 369]   fit and check against NOAA
 """
 import csv
 import json

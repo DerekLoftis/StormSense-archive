@@ -46,6 +46,9 @@ def read_table(path):
                  "lon", "lat", "station_km", "area_m2", "bridge", "over_water", "connect_surface_ft", "via_pipes",
                  "year_built", "value_total", "value_impr", "value_bldg", "zhvi", "first_floor_ft", "residential"):
             cols[k] = num(k)
+        elif k == "station":           # tables prepared before the renaming of 2026-11-29 name former ids
+            from stormsense.stations import current
+            cols[k] = np.array([current(s) for s in cols[k]], dtype=object)
         else:
             cols[k] = np.array(cols[k], dtype=object)
     return cols
@@ -359,7 +362,7 @@ def main(argv=None):
         plot, also, frame = None, {}, None
         if os.path.exists(os.path.join(a.page, "static.json")):
             with open(os.path.join(a.page, "static.json")) as fh:
-                st = json.load(fh)
+                st = page.renamed_static(json.load(fh))
             plot = (st.get("plot_gauge") or {}).get("id")
             frame = {k: st[k] for k in ("epsg", "x0", "ytop", "unit_m", "width_m", "height_m")}
         if plot and plot not in levels:                 # the prediction plot's gauge, when nothing here is tethered to it

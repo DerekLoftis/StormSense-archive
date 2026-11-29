@@ -2,7 +2,7 @@
 what changed from the preliminary readings StormSense used, and rescore that month's forecasts.
 
     python archiver/verified.py --out out [--state data/verified] [--months 2026-10,2026-11]
-                                [--stations SWPT,USJT] [--no-rescore] [--probe 12] [--dry]
+                                [--stations SWPT,JSFV] [--no-rescore] [--probe 12] [--dry]
 
 StormSense forecasts and their scores use the readings as they were at run time: NOAA CO-OPS
 "preliminary" 6-minute water levels and USGS "provisional" instantaneous values. The agencies
@@ -46,6 +46,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from stormsense import obs, releases  # noqa: E402
+from stormsense.stations import current, renamed_frame  # noqa: E402
 
 FIRST_MONTH = "2026-10"   # the observation archive starts 14 Oct 2026
 PAD_DAYS = 3              # Derek: 2 days for Tidewatch's 36-h forecast; 3 covers StormSense's 72 h
@@ -176,7 +177,7 @@ def preliminary(days, work):
             for m in t.getmembers():
                 if "/raw/" not in m.name or not m.name.endswith(".csv"):
                     continue
-                st = os.path.basename(m.name)[:-4]
+                st = current(os.path.basename(m.name)[:-4])      # a day archived before the renaming of 2026-11-29
                 df = pd.read_csv(t.extractfile(m))
                 s = pd.Series(df["water_level_ft_mllw"].to_numpy(float),
                               index=pd.to_datetime(df["date_time_z"], utc=True))
@@ -237,7 +238,7 @@ def score_changes(ver, work):
     url = next((a["skill_scores.csv.gz"] for a in releases.assets("ensemble-").values() if "skill_scores.csv.gz" in a), None)
     if url is None or ver.empty:
         return pd.DataFrame()
-    op = pd.read_csv(io.BytesIO(releases._get(url, "application/octet-stream")), compression="gzip")
+    op = renamed_frame(pd.read_csv(io.BytesIO(releases._get(url, "application/octet-stream")), compression="gzip"))
     keep = ["Skill", "RMSE", "MAE", "Bias", "R2", "PeakError", "N"]
     m = ver[SCORE_KEYS + keep].merge(op[SCORE_KEYS + keep], on=SCORE_KEYS, how="left", suffixes=("_verified", "_operational"))
     m["skill_change"] = m["Skill_verified"] - m["Skill_operational"]
@@ -250,7 +251,11 @@ def read_csv_rows(path):
     if not os.path.exists(path):
         return []
     with open(path, newline="") as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    for r in rows:                     # state written before the renaming of 2026-11-29
+        if "station" in r:
+            r["station"] = current(r["station"])
+    return rows
 
 
 def write_csv_rows(path, fields, rows):
@@ -317,7 +322,7 @@ def main(argv=None):
     p.add_argument("--stations", default="")
     p.add_argument("--no-rescore", action="store_true")
     p.add_argument("--probe", type=int, default=0, help="also record how final each of the last N months is")
-    p.add_argument("--probe-stations", default="SWPT,YRCG,KIPT,CBBT,USJT,USSF,USLR,USBM")
+    p.add_argument("--probe-stations", default="SWPT,YRCG,KIPT,CBBT,JSFV,NMDV,LRBV,BMCV")
     p.add_argument("--max-runs", type=int, default=0, help="rescore at most this many runs (a dry run)")
     p.add_argument("--now", default="")
     a = p.parse_args(argv)

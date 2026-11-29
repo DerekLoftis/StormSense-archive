@@ -395,7 +395,7 @@
   "name": "James River (VA) at Sewell's Point (IN MLLW)",
   "units": "ft"
  },
- "USBC": {
+ "BLYV": {
   "datum": "MLLW",
   "lid": "BLYV2",
   "major": 7.5,
@@ -404,7 +404,7 @@
   "name": "Elizabeth River at Bailey Creek near Chesapeake VA (IN MLLW)",
   "units": "ft"
  },
- "USFM": {
+ "FTMV": {
   "action": 4,
   "datum": "MLLW",
   "lid": "FTMV2",
@@ -414,7 +414,7 @@
   "name": "James River (VA) at Fort Monroe (IN MLLW)",
   "units": "ft"
  },
- "USHR": {
+ "HMNV": {
   "action": 4,
   "datum": "MLLW",
   "lid": "HMNV2",
@@ -424,7 +424,7 @@
   "name": "Hampton River near Hampton (IN MLLW)",
   "units": "ft"
  },
- "USJT": {
+ "JSFV": {
   "action": 3.5,
   "datum": "MLLW",
   "lid": "JSFV2",
@@ -434,7 +434,7 @@
   "name": "James River (VA) at Jamestown/Scotland Ferry (IN MLLW)",
   "units": "ft"
  },
- "USLB": {
+ "LONV": {
   "action": 4,
   "datum": "NAVD88",
   "lid": "LONV2",
@@ -444,7 +444,7 @@
   "name": "London Bridge Creek at Route 58 in VA Beach",
   "units": "ft"
  },
- "USLI": {
+ "LHNV": {
   "action": 4,
   "datum": "MLLW",
   "lid": "LHNV2",
@@ -454,7 +454,7 @@
   "name": "Lynnhaven River near Lynnhaven Inlet (IN MLLW)",
   "units": "ft"
  },
- "USLN": {
+ "LTCV": {
   "action": 3.25,
   "datum": "MLLW",
   "lid": "LTCV2",
@@ -464,7 +464,7 @@
   "name": "Little Neck Creek at Pinewood Rd in Virginia Beach (MLLW)",
   "units": "ft"
  },
- "USLR": {
+ "LRBV": {
   "action": 5.75,
   "datum": "MLLW",
   "lid": "LRBV2",
@@ -474,7 +474,7 @@
   "name": "Lake Rudee near Bells Rd in Virginia Beach (MLLW)",
   "units": "ft"
  },
- "USPA": {
+ "EREV": {
   "action": 4,
   "datum": "NAVD88",
   "lid": "EBRV2",
@@ -484,7 +484,7 @@
   "name": "Elizabeth River at Route 165 in Virginia Beach",
   "units": "ft"
  },
- "USPT": {
+ "ELZV": {
   "action": 4.5,
   "datum": "MLLW",
   "lid": "ELZV2",
@@ -494,7 +494,7 @@
   "name": "Elizabeth River near Pinehurst in Portsmouth (IN MLLW)",
   "units": "ft"
  },
- "USSF": {
+ "NMDV": {
   "action": 5,
   "datum": "MLLW",
   "lid": "NMDV2",
@@ -504,7 +504,7 @@
   "name": "Nansemond River at Suffolk (IN MLLW)",
   "units": "ft"
  },
- "USTC": {
+ "THAV": {
   "action": 3.5,
   "datum": "NAVD88",
   "lid": "THAV2",
@@ -514,7 +514,7 @@
   "name": "Thalia Creek at Route 58 in Thalia",
   "units": "ft"
  },
- "USWN": {
+ "WNMV": {
   "action": 4.5,
   "datum": "NAVD88",
   "lid": "WNCV2",
@@ -624,7 +624,7 @@
   "name": "Beggars Bridge Creek near Dawley Corners",
   "units": "ft"
  },
- "USSB": {
+ "NCSV": {
   "action": 2.5,
   "datum": "MLLW",
   "lid": "NSWV2",
