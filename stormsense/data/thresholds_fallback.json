@@ -137,6 +137,16 @@
   "name": "Potomac River at Georgetown / Wisconsin Ave",
   "units": "ft"
  },
+ "HPKV": {
+  "action": 10,
+  "datum": "NAVD88",
+  "lid": "HPKV2",
+  "major": 17,
+  "minor": 11,
+  "moderate": 14,
+  "name": "Cameron Run at Huntington - Metro Bridge",
+  "units": "ft"
+ },
  "HPPV": {
   "action": 5.75,
   "datum": "MLLW",
@@ -185,6 +195,16 @@
   "minor": 4,
   "moderate": 5,
   "name": "Knitting Mill Creek at North Colley (IN MLLW)",
+  "units": "ft"
+ },
+ "LABV": {
+  "action": 4.7,
+  "datum": "MLLW",
+  "lid": "LABV2",
+  "major": 7.2,
+  "minor": 5.2,
+  "moderate": 6.2,
+  "name": "SW Branch Back River at Langley Marina (IN MLLW)",
   "units": "ft"
  },
  "LCEV": {
@@ -283,6 +303,26 @@
   "minor": 6.25,
   "moderate": 8.25,
   "name": "Atlantic Coast near Rudee Inlet (IN MLLW)",
+  "units": "ft"
+ },
+ "RESV": {
+  "action": 2.5,
+  "datum": "NAVD88",
+  "lid": "RESV2",
+  "major": 5,
+  "minor": 3,
+  "moderate": 4,
+  "name": "Jones Creek at Rescue Road",
+  "units": "ft"
+ },
+ "RGIV": {
+  "action": 2,
+  "datum": "NAVD88",
+  "lid": "RGIV2",
+  "major": 4.5,
+  "minor": 2.5,
+  "moderate": 3.5,
+  "name": "Ragged Island Creek at US 17",
   "units": "ft"
  },
  "RICV": {
@@ -472,6 +512,16 @@
   "minor": 4,
   "moderate": 5,
   "name": "Thalia Creek at Route 58 in Thalia",
+  "units": "ft"
+ },
+ "USWN": {
+  "action": 4.5,
+  "datum": "NAVD88",
+  "lid": "WNCV2",
+  "major": 8,
+  "minor": 5.5,
+  "moderate": 6.5,
+  "name": "West Neck Creek near Mapleton",
   "units": "ft"
  },
  "WACH": {

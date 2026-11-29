@@ -1,0 +1,21 @@
+{
+ "MLLW": 0.0,
+ "MLW": 0.15,
+ "MTL": 1.225,
+ "MHW": 2.3,
+ "MHHW": 2.48,
+ "MSL": 1.16,
+ "NAVD88": 1.51,
+ "HAT": 3.36,
+ "LAT": -0.79,
+ "_estimated": [
+  "HAT",
+  "MHHW",
+  "MHW",
+  "MTL",
+  "MSL",
+  "MLW",
+  "LAT"
+ ],
+ "_source": "tidal datums carried over from NOAA Sewells Point (8638610, 1983-2001) by the difference of the two gauges' mean high and low waters, 30 Oct to 28 Nov 2026; NAVD88 above MLLW is the gauge's own (NWPS LABV2)"
+}

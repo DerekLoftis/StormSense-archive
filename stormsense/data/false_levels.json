@@ -1,0 +1,5 @@
+{
+ "_about": "The level a station's radar sensor falls back to when it loses the water (ft NAVD88, low and high edge of the band). Readings inside the band are dropped unless the water is passing through it (obs.qc_flags, flag 5). Derek, 2026-11-29: ignore the readings near 2.75 to 2.8 ft at Ragged Island Creek and Jones Creek at Rescue Road.",
+ "RGIV": {"navd88_ft": [2.70, 2.84], "basis": "20 Jul to 29 Nov 2026 on VDEM's map: 328 readings of 2.72 to 2.82 ft standing 0.3 ft or more off the readings around them (259 of them in November), singly or up to seven in a row"},
+ "RESV": {"navd88_ft": [2.70, 2.84], "basis": "the same band as Ragged Island Creek, on Derek's reading of the map's chart; none in NWPS's record of 30 Oct to 28 Nov 2026"}
+}

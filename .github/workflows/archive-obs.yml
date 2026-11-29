@@ -36,7 +36,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install -q numpy pandas
+        run: pip install -q numpy pandas websockets
 
       - name: Read the gauges
         id: fetch

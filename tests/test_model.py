@@ -9,6 +9,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from stormsense import corrector, obs, station, surge, tide  # noqa: E402
+from stormsense import stations as S  # noqa: E402
 
 T0 = datetime(2026, 9, 1, tzinfo=timezone.utc)
 
@@ -93,6 +94,56 @@ def test_station_table():
     assert not any(st.startswith(("NN", "VB")) or st in ("USNW", "USPF", "USSV") for st in table)
     assert all(r["navd88"] is not None for r in table.values())
     assert table["USNR"]["alias_of"] == "USSF"
+    # a station that is another gauge's record stands on that gauge's datum
+    for st, r in table.items():
+        if r["alias_of"] and not r["note"].lower().startswith("stand-in"):
+            assert r["alias_of"] in table and r["navd88"] == table[r["alias_of"]]["navd88"], st
+    # USGS ended its own record at Chincoteague and Saxis (1 Apr 2026): the sites report as CHIV and SAXV
+    assert table["USCB"]["alias_of"] == "CHIV" and table["USSC"]["alias_of"] == "SAXV"
+    # the tidal gauges added 29 Nov 2026 each have a source, an NWS id and a datum sheet with a NAVD88 tie
+    for st in ("RESV", "LABV", "USWN"):
+        r = table[st]
+        assert r["chain"] and r["nws_lid"] and r["lat_f"] and abs(S.datums(st)["NAVD88"] - r["navd88"]) < 1e-9, st
+    # a station that follows another gauge reads the same numbers above MLLW as that gauge, so its NAVD88 tie is
+    # the gauge's less the height it stands above it, and it has readings of its own and a floor
+    follows = json.load(open(os.path.join(S.DATA, "follows.json")))
+    assert [st for st, r in table.items() if r["follows"]] == ["HPKV"] and table["SWPT"]["floor"] is None
+    for st, r in table.items():
+        if r["follows"]:
+            g, f = table[r["follows"]], follows[st]
+            assert not g["follows"] and not g["alias_of"] and r["chain"] and not r["alias_of"], st
+            assert abs(r["navd88"] - (g["navd88"] - f["above_gauge_ft"])) < 1e-9, st
+            assert abs(S.datums(st)["NAVD88"] - r["navd88"]) < 1e-9 and S.datums(st)["MHHW"] == S.datums(r["follows"])["MHHW"]
+            assert abs(r["floor"] - (f["floor_ft"] + r["stage_to_mllw"])) < 1e-9, st
+
+
+def test_a_channel_resting_on_its_floor_is_not_a_stuck_sensor():
+    t = np.array([T0 + timedelta(hours=i) for i in range(12)])
+    v = np.array([3.1, 2.7, 2.58, 2.58, 2.58, 2.58, 2.9, 3.4, 3.4, 3.4, 3.4, 3.0])
+    _, _, f = obs.qc_flags(t, v)
+    assert list(f[2:6]) == [3, 3, 3, 3] and list(f[7:11]) == [3, 3, 3, 3]
+    _, _, f = obs.qc_flags(t, v, floor=2.58)
+    assert list(f[2:6]) == [0, 0, 0, 0] and list(f[7:11]) == [3, 3, 3, 3]   # held above the floor: still stuck
+    assert len(obs.qc(t, v, floor=2.58)[0]) == 8
+
+
+def test_a_following_station_publishes_nothing_below_its_floor():
+    from stormsense import build
+    nan = np.nan
+    tide_ = np.array([nan, 1.0, 2.0, 3.0, 4.0])
+    prim = {"astro_tide": tide_.copy(), "SSforecast": tide_ + np.array([nan, 0.5, 0.5, -1.5, 0.5]),
+            "residual": np.array([nan, 0.5, 0.5, -1.5, 0.5]), "surge": np.array([nan, 0.3, 0.3, -1.7, 0.3]),
+            "bias": np.array([nan, 0.2, 0.2, 0.2, 0.2])}
+    cols = {"observed": np.array([2.0, nan, nan, nan, nan]), "petss": tide_ - 1.0, "petss_surge": np.full(5, -1.0)}
+    lo, hi = build.hold(cols, prim, tide_ - 2.0, tide_ + 2.0, 2.58)
+    assert np.isnan(prim["SSforecast"][0]) and list(prim["SSforecast"][1:]) == [2.58, 2.58, 2.58, 4.5]
+    assert list(prim["astro_tide"][1:]) == [2.58, 2.58, 3.0, 4.0]
+    np.testing.assert_allclose(prim["residual"][1:], [0, 0, -0.42, 0.5], atol=1e-12)
+    np.testing.assert_allclose((prim["surge"] + prim["bias"])[1:], prim["residual"][1:], atol=1e-12)
+    assert list(prim["bias"][1:]) == [0, 0, 0, 0.2]                  # where the floor cuts, all of the residual is surge
+    assert cols["observed"][0] == 2.0 and list(cols["petss"][1:]) == [2.58, 2.58, 2.58, 3.0] and cols["petss_surge"][1] == -1.0
+    assert list(lo[1:]) == [2.58, 2.58, 2.58, 2.58] and list(hi[1:]) == [3.0, 4.0, 5.0, 6.0]
+    assert build.held(tide_, None) is tide_
 
 
 def test_surge_blend_starts_at_gauge_and_relaxes_to_members():

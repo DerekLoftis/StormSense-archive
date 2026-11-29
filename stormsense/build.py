@@ -52,16 +52,29 @@ def cycle_of(now):
 
 
 # --- tide ------------------------------------------------------------------------------------------
-def tide_for(st, info, ot, ov, t0):
-    """(tide function on times, m30 ft MLLW or None, description) for one station."""
+def tide_for(st, info, ot, ov, t0, table=None):
+    """(tide function on times, m30 ft MLLW or None, description) for one station. table: the station
+    table, for a new gauge whose record is too short for a fit of its own (a neighbour's tide is carried
+    over to it)."""
     coef, how = None, None
-    try:
-        coef, how = TIDE.load(st), "stored harmonic fit"
+    try:  # a station that is another gauge's record takes that gauge's stored fit
+        coef, how = TIDE.load(info.get("alias_of") or st), "stored harmonic fit"
     except FileNotFoundError:
         try:
             coef, how = TIDE.fit_from_obs(st, ot, ov, info["lat_f"] or 37.0), "fitted to this run's 40 days"
         except Exception as e:
             print(f"  {st}: tide fit failed ({e})")
+        if coef is None and table is not None:
+            got = None
+            try:
+                got = TIDE.carried_from_neighbour(st, table, ot, ov)
+            except Exception as e:
+                print(f"  {st}: no tide carried over ({e})")
+            if got:
+                days = (ot[-1] - ot[0]).total_seconds() / 86400
+                coef, how = got[0], (f"carried over from {table[got[1]]['name']} ({got[1]}) and fitted to this gauge's "
+                                     f"first {days:.0f} days; its own analysis starts at 29 days")
+                print(f"  {st}: tide carried over from {got[1]} ({days:.1f} days of record, {got[2]:.0%} of the tidal variance)")
     if coef is None:
         return None, None, None
     level, used = TIDE.m30(ot, ov, t0)
@@ -71,6 +84,27 @@ def tide_for(st, info, ot, ov, t0):
     add = shift or 0.0
     return (lambda times: TIDE.predict(coef, list(times)) + add), (level if shift is not None else None), \
         f"StormSense harmonic tide ({how}) locked to m30" if shift is not None else f"StormSense harmonic tide ({how})"
+
+
+def held(x, floor):
+    """x with nothing below floor (NaN kept): a station whose channel holds its own water at low tide."""
+    return x if floor is None else np.where(np.isnan(x), x, np.maximum(x, floor))
+
+
+def hold(cols, prim, lo, hi, floor):
+    """The forecasts of a station that follows another gauge, as its own sensor can see them: no level
+    below its floor. Where the floor cuts the tide or the forecast, the residual is what is left
+    between the two and all of it is surge."""
+    cut = (prim["astro_tide"] < floor) | (prim["SSforecast"] < floor)
+    for k in ("astro_tide", "SSforecast"):
+        prim[k] = held(prim[k], floor)
+    prim["residual"] = prim["SSforecast"] - prim["astro_tide"]
+    prim["bias"] = np.where(cut, 0.0 * prim["bias"], prim["bias"])
+    prim["surge"] = prim["residual"] - prim["bias"]
+    for k in cols:
+        if k != "observed" and not k.endswith("_surge"):
+            cols[k] = held(cols[k], floor)
+    return held(lo, floor), held(hi, floor)
 
 
 # --- the StormSense model member --------------------------------------------------------------------
@@ -293,9 +327,11 @@ def main(argv=None):
         os.makedirs(d)
     os.makedirs(a.work, exist_ok=True)
     table = S.load()
+    every = table  # the whole table: a new gauge's neighbours are looked for among all stations
     if a.stations:
         keep = set(a.stations.split(","))
-        table = {st: r for st, r in table.items() if st in keep or st in {table[x]["alias_of"] for x in keep if x in table}}
+        table = {st: r for st, r in table.items()
+                 if st in keep or st in {table[x][k] for x in keep if x in table for k in ("alias_of", "follows")}}
     navd = {st: r["navd88"] for st, r in table.items()}
 
     # 1 thresholds and observations
@@ -358,31 +394,49 @@ def main(argv=None):
         if st not in obs:
             missing[st] = obs_err.get(st, "no observations")
             continue
-        ot, ov = obs[st]
+        # a station that follows another gauge is modelled on that gauge's record (in ft above MLLW the
+        # two read the same numbers) and published with its own readings and nothing below its floor
+        follow, floor = info.get("follows"), info.get("floor")
+        if follow and follow not in obs:
+            missing[st] = f"no observations at {follow}, the gauge it follows"
+            continue
+        own = obs[st]
+        ot, ov = obs[follow] if follow else own
         if now - ot[-1] > MAX_OBS_AGE:
             missing[st] = f"no observations since {ot[-1]:%Y-%m-%d %H:%MZ}"
             continue
         try:
             t0 = ot[-1]
-            tide_fn, m30, tide_note = tide_for(st, info, ot, ov, t0)
+            tide_fn, m30, tide_note = tide_for(follow or st, table[follow] if follow else info, ot, ov, t0, every)
             if tide_fn is None:
                 missing[st] = "under 29 days of observations for a tide fit"
                 continue
-            key = info["alias_of"] or st
+            if follow:
+                m30 = None  # the followed gauge's mean level lies below this station's floor
+            key = info["alias_of"] or follow or st
             raw_st = {k: (run, by[key]) for k, (run, by) in raw.items() if key in by}
             es = (etss_cycle, etss[key]) if key in etss else None
             t0, grid, cols, surges, notes = STN.build((ot, ov), tide_fn, raw_st, pet.get(key), pet_cycle, es, tw.get(st))
             truth_st = {t: v for t, v in zip(ot, ov)}
-            stormsense_member(st, grid, t0, cols, surges, notes, rmse.get(st), past, truth_st, tide_fn)
+            model_st = follow or st  # whose archived runs and scores the model member and the pick learn from
+            stormsense_member(model_st, grid, t0, cols, surges, notes, rmse.get(model_st), past, truth_st, tide_fn)
             picks = {}
             if setting.get("mode") == "override":
                 picks = {b: setting.get("override", "petss") for b, _, _ in STN.BANDS}
             elif pick_doc:
-                picks = {b: v["member"] for b, v in pick_doc["stations"].get(st, {}).items()}
+                picks = {b: v["member"] for b, v in pick_doc["stations"].get(model_st, {}).items()}
             prim, used, r0 = STN.primary(grid, t0, cols, surges, picks)
             lead = STN.lead_h(grid, t0)
             model = U.Model(trajs, st, now) if trajs else None
             lo, hi, cone_label, chances = cone_and_chances(model, lead, prim, cols, levels.get(st, {}))
+            tide_pub = tide_fn
+            if follow:
+                lo, hi = hold(cols, prim, lo, hi, floor)
+                cols["observed"] = STN.on_grid(own, grid, STN.obs_gap(own, t0))
+                cols["observed"][grid > t0] = np.nan
+                tide_pub = lambda times: held(tide_fn(times), floor)  # noqa: E731
+                tide_note = (f"the tide of {table[follow]['name']} ({follow}), which this gauge follows above "
+                             f"{floor - info['navd88']:.2f} ft NAVD88, the level its channel holds at low tide ({tide_note})")
             cols["primary"], cols["primary_p10"], cols["primary_p90"] = prim["SSforecast"], lo, hi
             for k in ("petss", "etss"):
                 if k in surges:
@@ -397,7 +451,7 @@ def main(argv=None):
                            levels.get(st, {}), guide, src, updated, estimated=estimated.get(st, set()),
                            extra={"observations": obs_src, "tide": tide_note, "guidance_by_band_h": used})
             for prod, days in (("7day", 7), ("30day", 30)):
-                P.hindcast(a.latest, prod, days, st, info, d, (ot, ov), tide_fn, levels.get(st, {}), updated,
+                P.hindcast(a.latest, prod, days, st, info, d, own, tide_pub, levels.get(st, {}), updated,
                            f"{obs_src}; astronomical tide: {tide_note}", estimated=estimated.get(st, set()))
             tabs = SK.tables(rec, frec, st) if len(rec) else None
             P.ens72(a.ensemble, st, info, d, grid, t0, cols, notes, levels.get(st, {}), tabs, updated,
@@ -405,6 +459,7 @@ def main(argv=None):
             new_hist += U.rows_for(f"{cyc:%Y-%m-%dT%HZ}", st, grid, t0, prim["SSforecast"])
             built[st] = obs_src
             summary[st] = {"t0": P.iso(t0), "members": notes, "observations": obs_src, "tide": tide_note,
+                           **({"follows": follow} if follow else {}),
                            "m30_ft": None if m30 is None else round(m30, 3), "guidance": used,
                            "chances": {k: round(v, 3) for k, v in chances.items()}, "xhw": xhw}
             latest_meta[st] = {"guidance": guide, "observations": obs_src, "chances": summary[st]["chances"]}
@@ -442,7 +497,7 @@ def main(argv=None):
     with tarfile.open(tar, "w:gz") as t:
         t.add(os.path.join(a.ensemble, "latest.json"), "latest.json")
         t.add(os.path.join(a.work, "members_native.json"), "members_native.json")
-        for n in sorted(os.listdir(os.path.join(a.ensemble, "ens72"))):
+        for n in sorted(os.listdir(os.path.join(a.ensemble, "ens72"))) if os.path.isdir(os.path.join(a.ensemble, "ens72")) else []:
             if n.endswith((".csv", ".json")):
                 t.add(os.path.join(a.ensemble, "ens72", n), f"ens72/{n}")
         sk = os.path.join(a.ensemble, "skill")
