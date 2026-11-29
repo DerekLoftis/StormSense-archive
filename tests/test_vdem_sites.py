@@ -51,3 +51,17 @@ def test_a_tide_is_told_from_a_pond():
     assert a["tidal"] and abs(a["m2_ft"] - 1.1) < 0.05 and 1.5 < a["daily_range_ft"] < 3
     assert not b["tidal"] and b["m2_ft"] < 0.02
     assert vdem_sites.tide_test(times[:100], creek[:100]) is None
+
+
+def test_mean_high_and_low_waters_without_the_false_readings():
+    import math
+    times = [datetime.fromtimestamp(1795000000 + 900 * i, timezone.utc) for i in range(96 * 20)]
+    hours = [900 * i / 3600 for i in range(len(times))]
+    creek = [0.5 + 1.2 * math.cos(2 * math.pi * h / 12.4206) + 0.2 * math.cos(2 * math.pi * h / 23.9345) for h in hours]
+    for i in range(50, len(creek), 97):
+        creek[i] = 2.77  # the sensor's false level
+    m = vdem_sites.tidal_means(times, creek)
+    assert m["jumps"] >= 15 and m["jump_level"] in (2.75, 2.8)
+    assert abs(m["mhw"] - 1.7) < 0.12 and abs(m["mlw"] + 0.7) < 0.12 and m["mhhw"] > m["mhw"] and m["mllw"] < m["mlw"]
+    assert abs(m["msl"] - 0.5) < 0.05 and m["n_high"] > 30
+    assert vdem_sites.tidal_means(times[:50], creek[:50]) is None

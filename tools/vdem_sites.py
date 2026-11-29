@@ -13,7 +13,7 @@ way, is NWPS CHIV2 less 1.54 ft to the hundredth). Run on GitHub Actions
 
 Writes sites.csv, sites.json, history_<id>.csv and tide.csv to --out and prints them, compactly, to the log:
 SITE (one per sensor site), HISTORY/DAY/LEVELS (a record; LEVELS is every reading of a day as HHMM:level),
-TIDE (the tide test of one stage sensor's last --tide-days days).
+TIDE (the tide test of one stage sensor's last --tide-days days, with its mean high and low waters).
 """
 import argparse
 import asyncio
@@ -216,6 +216,55 @@ def tide_test(times, levels):
             "tidal": bool(amp[0] >= 0.04 and amp[0] / noise >= 5 and explained >= 0.2)}
 
 
+def tidal_means(times, levels):
+    """Mean high, low, higher high and lower low water and the mean level of a record ([UTC time], [ft]), for
+    carrying a datum sheet over from a NOAA gauge by the difference of the two gauges' means over the same days.
+    Readings that jump away from both neighbours and back (false readings) are left out first; high and low
+    waters are the extremes of the hourly-smoothed six-minute record with three clear hours either side."""
+    import numpy as np
+    ok = [i for i, v in enumerate(levels) if isinstance(v, (int, float))]
+    t = np.array([times[i].timestamp() / 3600.0 for i in ok])
+    v = np.array([levels[i] for i in ok], float)
+    if len(v) < 150:
+        return None
+    o = np.argsort(t)
+    t, v = t[o], v[o]
+    med = np.array([np.median(v[max(0, i - 4):i + 5]) for i in range(len(v))])
+    false = np.abs(v - med) > 0.4
+    out = {"jumps": int(false.sum())}
+    if false.any():
+        vals, counts = np.unique(np.round(v[false] * 20) / 20, return_counts=True)
+        out["jump_level"], out["jump_level_n"] = float(vals[counts.argmax()]), int(counts.max())
+    t, v = t[~false], v[~false]
+    g = np.arange(np.ceil(t.min() * 10) / 10, t.max(), 0.1)
+    y = np.interp(g, t, v)
+    y[np.interp(g, (t[1:] + t[:-1]) / 2, np.diff(t)) > 1.0] = np.nan
+    s = np.convolve(np.nan_to_num(y, nan=float(np.nanmean(y))), np.ones(11) / 11, "same")
+    highs, lows, w = [], [], 30
+    for i in range(w, len(s) - w):
+        if np.isnan(y[i - w:i + w + 1]).any():
+            continue
+        seg = s[i - w:i + w + 1]
+        if s[i] == seg.max():
+            highs.append((g[i], float(y[i - 2:i + 3].max())))
+        if s[i] == seg.min():
+            lows.append((g[i], float(y[i - 2:i + 3].min())))
+    if len(highs) < 6 or len(lows) < 6:
+        return out
+
+    def daily(marks, pick):
+        days = {}
+        for h, x in marks:
+            days.setdefault(int(h // 24.84), []).append(x)
+        two = [pick(x) for x in days.values() if len(x) >= 2]
+        return round(float(np.mean(two)), 3) if two else None
+    out.update(mhw=round(float(np.mean([x for _, x in highs])), 3), mlw=round(float(np.mean([x for _, x in lows])), 3),
+               mhhw=daily(highs, max), mllw=daily(lows, min), msl=round(float(np.nanmean(y)), 3),
+               n_high=len(highs), n_low=len(lows), low_floor=round(float(np.percentile([x for _, x in lows], 10)), 2),
+               low_spread=round(float(np.std([x for _, x in lows])), 2), high_spread=round(float(np.std([x for _, x in highs])), 2))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--history", default="", help="regular expression: sites whose record to read")
@@ -277,6 +326,7 @@ def main(argv=None):
             row.update(first=f"{hist[0][0]:%Y-%m-%dT%H:%MZ}", last=f"{hist[-1][0]:%Y-%m-%dT%H:%MZ}",
                        min=round(min(x), 2), mean=round(sum(x) / len(x), 2), max=round(max(x), 2))
             row.update(tide_test([t for t, _ in hist], x) or {})
+            row.update(tidal_means([t for t, _ in hist], x) or {})
         tides.append(row)
         print("TIDE " + json.dumps(row))
     if tides:
