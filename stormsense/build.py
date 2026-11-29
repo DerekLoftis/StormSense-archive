@@ -55,8 +55,8 @@ def cycle_of(now):
 def tide_for(st, info, ot, ov, t0):
     """(tide function on times, m30 ft MLLW or None, description) for one station."""
     coef, how = None, None
-    try:
-        coef, how = TIDE.load(st), "stored harmonic fit"
+    try:  # a station that is another gauge's record takes that gauge's stored fit
+        coef, how = TIDE.load(info.get("alias_of") or st), "stored harmonic fit"
     except FileNotFoundError:
         try:
             coef, how = TIDE.fit_from_obs(st, ot, ov, info["lat_f"] or 37.0), "fitted to this run's 40 days"

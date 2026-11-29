@@ -9,6 +9,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from stormsense import corrector, obs, station, surge, tide  # noqa: E402
+from stormsense import stations as S  # noqa: E402
 
 T0 = datetime(2026, 9, 1, tzinfo=timezone.utc)
 
@@ -93,6 +94,16 @@ def test_station_table():
     assert not any(st.startswith(("NN", "VB")) or st in ("USNW", "USPF", "USSV") for st in table)
     assert all(r["navd88"] is not None for r in table.values())
     assert table["USNR"]["alias_of"] == "USSF"
+    # a station that is another gauge's record stands on that gauge's datum
+    for st, r in table.items():
+        if r["alias_of"] and not r["note"].lower().startswith("stand-in"):
+            assert r["alias_of"] in table and r["navd88"] == table[r["alias_of"]]["navd88"], st
+    # USGS ended its own record at Chincoteague and Saxis (1 Apr 2026): the sites report as CHIV and SAXV
+    assert table["USCB"]["alias_of"] == "CHIV" and table["USSC"]["alias_of"] == "SAXV"
+    # the tidal gauges added 29 Nov 2026 each have a source, an NWS id and a datum sheet with a NAVD88 tie
+    for st in ("RESV", "LABV", "USWN"):
+        r = table[st]
+        assert r["chain"] and r["nws_lid"] and r["lat_f"] and abs(S.datums(st)["NAVD88"] - r["navd88"]) < 1e-9, st
 
 
 def test_surge_blend_starts_at_gauge_and_relaxes_to_members():

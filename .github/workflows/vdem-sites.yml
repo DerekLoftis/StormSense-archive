@@ -1,0 +1,44 @@
+# Lists the sensors on VDEM's Virginia Flood Monitoring System map (vdem.greenstream.io) and prints
+# the record of the named ones, to check for gauges StormSense does not have yet. Run by hand; a
+# pull request that changes the reader runs it once. Nothing is published: the list is in the job's
+# log and in the `vdem-sites` artifact (sites.csv, sites.json, history_<id>.csv).
+name: VDEM sensor list
+
+on:
+  workflow_dispatch:
+    inputs:
+      history:
+        description: "Sites whose record to read (regular expression on the site's name and fields)"
+        required: false
+        default: "ragged|chincoteague"
+      days:
+        description: "Days of record to ask for"
+        required: false
+        default: "60"
+  pull_request:
+    paths: [tools/vdem_sites.py, .github/workflows/vdem-sites.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q websockets
+      - name: Read the map's sensor list
+        env:
+          HISTORY: ${{ inputs.history || 'ragged|chincoteague' }}
+          DAYS: ${{ inputs.days || '60' }}
+        run: python tools/vdem_sites.py --history "$HISTORY" --days "$DAYS" --out vdem
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vdem-sites
+          path: vdem
+          retention-days: 30

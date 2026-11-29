@@ -25,6 +25,7 @@ JLMV,James River at Leeward Marina,37.0118,-76.4551,nwps:JLMV2,1.69,NAVD88,1.69,
 JPHV,James River near Jordan Point below Hopewell,37.3156,-77.2233,nwps:JPHV2,1.56,MLLW,0.0,,,JPHV2,8637712,,,,2026-10-27,
 KIPT,Chesapeake Bay near Kiptopeke (IN MLLW),37.165,-75.9883333,coops:8632200,1.9,,,,,KPTV2,8632200,KIPT,,,,
 KMNV,Knitting Mill Creek at North Colley,36.8862,-76.294,nwps:KMNV2,1.75,MLLW,0.0,,,KMNV2,8638610,,,,2026-10-27,
+LABV,SW Branch Back River at Langley Marina,37.078339,-76.34215,nwis:01679024;nwps:LABV2,1.51,MLLW,0.0,,,LABV2,est0034,,,,2026-11-29,"USGS gauge since 2026-05-27; MLLW 1.51 ft below NAVD88 is the gauge's own (NWPS), other datums estimated from its Nov 2026 record against Sewells Point"
 LCEV,Little Creek at East Beach Marina,36.92302,-76.183479,nwps:LCEV2,1.81,MLLW,0.0,,,LCEV2,8638863,,,,2026-10-27,
 LENM,McIntosh Run near Leonardtown,38.3039,-76.6564,nwis:01661350;nwps:LENM2,0.997,NAVD88,0.997,,,LENM2,est0037,,,,2026-10-27,
 LEWI,Potomac River at Lewisetta (IN MLLW),37.995,-76.465,coops:8635750,0.83,,,,,LWTV2,8635750,LEWI,,,,
@@ -36,6 +37,7 @@ PCCV,Elizabeth River at Scuffeltown Creek,36.808608,-76.287114,nwps:PCCV2,1.84,M
 PRTV,Chesapeake Bay at Port Isobel/Tangier Island,37.834596,-75.979416,nwps:PRTV2,1.3,MLLW,0.0,,,PRTV2,est2350,,,,2026-10-27,
 RAPV,Rappahannock River at Tappahannock,37.9504,-76.8867,nwps:RAPV2,1.295,MLLW,0.0,,,RAPV2,est2345,,,,2026-10-28,NWPS stage in MLLW (gauge has no NAVD88 tie); NAVD88 1.295 ft above MLLW from NOAA VDatum MDVAchb12
 RDIV,Atlantic Coast near Rudee Inlet,36.82927,-75.97029,nwps:RDIV2,2.25,MLLW,0.0,,,RDIV2,est2341,,,,2026-10-27,
+RESV,Jones Creek at Rescue Road,36.994398,-76.5627241,nwps:RESV2,1.61,NAVD88,1.61,,,RESV2,est2347,,,,2026-11-29,VDEM gauge new in 2026; datums estimated from its Nov 2026 record against Sewells Point (about +/-0.15 ft)
 RICV,James River (VA) at Richmond Locks,37.525,-77.421111111111,nwis:02037705;nwps:RICV2,1.675,NAVD88,1.675,,,RICV2,8637712,,,,2026-10-27,
 SAXV,Chesapeake Bay near Starling Creek at Saxis,37.9188,-75.7275,nwps:SAXV2,1.53,MLLW,0.0,,,SAXV2,8633777,,,,2026-10-27,
 SGSM,St. George Creek at Straits Point,38.138333333333,-76.5,nwps:SGSM2,0.888,MLLW,0.0,,,SGSM2,est0037,,,,2026-10-27,NWPS datum entry inconsistent; the record matches MLLW at neighbouring NOAA gauges; treated as MLLW
@@ -48,7 +50,7 @@ USBB,"Dawley Corners, Beggars Bridge Creek, Virginia Beach",36.67980556,-75.984,
 USBC,Elizabeth River at Bailey Creek near Chesapeake VA (IN MLLW),36.8057,-76.4087,nwis:0204288905,1.827,,,,,BLYV2,8639348,USBC,,,,
 USBK,Brick Kiln Creek near Poquoson (IN MLLW),37.105,-76.385277777778,nwis:0167862550,1.517,,,,,BKNV2,est0033,USBK,,,,
 USBM,USBM,,,nwis:0204288539,1.816,,,,,,8639348,USBM,,,,
-USCB,"Chincoteague Bay Inlet at Chincoteague, VA",37.902389,-75.407889,nwis:01484746,1.955,,,,,,8630440,USCB,,yes,,
+USCB,"Chincoteague Bay Inlet at Chincoteague, VA",37.902389,-75.407889,nwis:01484746,1.54,,,,,,8630440,USCB,CHIV,yes,,same site as CHIV: USGS ended its own record at 01484746 on 2026-04-01 and the gauge reports through NWPS (CHIV2)
 USFM,James River (VA) at Fort Monroe (IN MLLW),37.001944444444,-76.315,nwis:0204289994,1.697,,,,,FTMV2,8638288,USFM,,,,
 USHR,Hampton River near Hampton (IN MLLW),37.032222222222,-76.336666666667,nwis:0204289985,1.677,,,,,HMNV2,est0034,USHR,,,,
 USJT,James River (VA) at Jamestown/Scotland Ferry (IN MLLW),37.220139,-76.791453,nwis:02042770,1.113,,,,,JSFV2,8637712,USJT,,,,
@@ -63,9 +65,10 @@ USNR,"Nansemond River at Rte 460 at Suffolk, VA",36.739111,-76.58275,nwis:020428
 USPA,Elizabeth River at Route 165 in Virginia Beach,36.827589,-76.165338,nwis:0204288721,1.797,,,,,EBRV2,est2337,USPA,,,,
 USPT,Elizabeth River near Pinehurst in Portsmouth (IN MLLW),36.8436,-76.3647,nwis:02042893,1.78,,,,,ELZV2,8638339,USPT,,,,
 USSB,USSB,,,nwis:01484812,1.302,,,,,,est2349,USSB,,yes,,
-USSC,"Starling Creek at Port of Saxis at Saxis, VA",37.918828,-75.727539,nwis:01484938,1.414,,,,,,8633777,USSC,,yes,,
+USSC,"Starling Creek at Port of Saxis at Saxis, VA",37.918828,-75.727539,nwis:01484938,1.53,,,,,,8633777,USSC,SAXV,yes,,same site as SAXV: USGS ended its own record at 01484938 on 2026-04-01 and the gauge reports through NWPS (SAXV2)
 USSF,Nansemond River at Suffolk (IN MLLW),36.739166666667,-76.582777777778,nwis:02042822;nwps:NMDV2,1.798,,-0.112,,,NMDV2,est2346,USSF,,,,"NWPS NMDV2 fills in when USGS goes stale (USGS = NWPS stage - 0.112 ft, 788 readings 22-25 Nov 2026, SD 0.000)"
 USTC,Thalia Creek at Route 58 in Thalia,36.843179,-76.124409,nwis:0204291317,1.695,,,,,THAV2,est0035,USTC,,,,
+USWN,West Neck Creek near Mapleton,36.788377,-76.070801,nwis:02043155;nwps:WNCV2,0.99,NAVD88,0.99,,,WNCV2,est2339,USWN,,,2026-11-29,USGS at Dam Neck Road; the Lynnhaven's tide reaches it down the canal from London Bridge Creek (about 0.7 of Sewells Point's range); datums estimated from its Nov 2026 record against Sewells Point (about +/-0.15 ft)
 VIMS,Virginia Institute of Marine Science at Gloucester Point,37.248188,-76.504634,coops:8637689,1.53,,,,,,8637689,,YRCG,,2026-10-28,"Stand-in until the VIMS boat basin GreenStream gauge is installed: NOAA Yorktown 8637689 (YRCG), 3 km across the York River"
 WACH,Atlantic Coast at Wachapreague (IN MLLW),37.6083333,-75.685,coops:8631044,2.61,,,,,WAHV2,8631044,WACH,,,,
 WADC,Washington Channel at SW Waterfront (IN MLLW),38.873333333333,-77.021111111111,coops:8594900,1.4,,,,,WASD2,8594900,,,,,

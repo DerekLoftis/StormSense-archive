@@ -12,7 +12,8 @@ from, its datums and the forecast guidance points that cover it.
     nws_lid                  NWS location id (NWPS forecasts and flood categories, STOFS/NWM SHEF)
     petss_point              the P-ETSS station CSV whose surge applies (NOS id or "est" point)
     tidewatch_id             web4 Tidewatch id whose 36-hour forecast is an ensemble member
-    alias_of                 the same gauge as this station (observations copied)
+    alias_of                 the same gauge as this station (observations copied; it stands on that
+                             gauge's NAVD88 offset and takes its stored harmonic fit)
     suspect_obs              yes: Tidewatch published another gauge's record under this id; scored,
                              never used to pick guidance
     added                    date the station joined StormSense
