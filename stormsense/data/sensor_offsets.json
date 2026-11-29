@@ -1,0 +1,7 @@
+{
+ "_about": "Corrections (ft) added to every reading of a station's named source where the sensor's surveyed elevation is off (obs.read_source). The station's navd88_above_mllw_ft in stations.csv is set on the corrected readings, so its record in ft above MLLW is unchanged. Remove an entry once the sensor is surveyed again and the map's elevation corrected.",
+ "NPSC": {
+  "ft": {"vdem": -0.67},
+  "basis": "Derek, 2026-11-29. Salters Creek at 16th St read 0.67 ft above the mean of Fort Monroe, Sewells Point and Leeward Marina over 30 Oct to 29 Nov 2026 (0.66, 0.71, 0.64 ft above each; the three agree within 0.08 ft), with the same tidal range and timing, 0.60 ft at night to 0.78 ft at 2 pm EST. The StormSense sensor it replaced (NN02) read 0.08 ft below Sewells Point on 24 Jan 2025. The map gives the sensor's face as 21.98 ft NAVD88: ask GreenStream or the city to survey it again."
+ }
+}

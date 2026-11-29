@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pytest
 
+from stormsense import stations as S
 from stormsense import obs, vdem
 
 T0 = 1795000000
@@ -92,6 +93,16 @@ def test_a_station_reads_its_sensor_as_navd88(feed):
     info = {"chain": [("vdem", "creek")], "navd88": 1.5, "note": ""}
     t, v = obs.fetch_raw("TEST", a, a + timedelta(days=2), info)
     assert abs(v[0] - 2.5) < 1e-6 and len(t) > 400
+
+
+def test_a_sensor_surveyed_too_high_is_corrected_and_its_mllw_record_kept(feed):
+    a = datetime.fromtimestamp(T0, timezone.utc)
+    info = {"chain": [("vdem", "creek")], "navd88": 1.5 + 0.67, "offsets": {"vdem": -0.67}, "note": ""}
+    t, v = obs.fetch_raw("TEST", a, a + timedelta(days=2), info)
+    assert abs(v[0] - 2.5) < 1e-6                          # ft above MLLW as before the correction
+    assert abs(v[0] - info["navd88"] - 0.33) < 1e-6         # ft NAVD88: 0.67 ft below the map's 1.0
+    npsc = S.load()["NPSC"]                                 # Salters Creek at 16th St (Derek, 2026-11-29)
+    assert npsc["offsets"] == {"vdem": -0.67} and abs(S.datums("NPSC")["NAVD88"] - npsc["navd88"]) < 1e-9
 
 
 def test_readings_at_a_sensors_false_level_are_dropped_unless_the_water_is_there():

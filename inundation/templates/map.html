@@ -291,7 +291,7 @@ function alt(v, o){ if (o == null) return ""; var m = U.datum === "MLLW"; return
 function fLen(v, d){ return (v * uf()).toFixed(d == null ? 2 : d) + " " + uName(); }      // a depth or a difference of two levels
 function tidy(v, d){ return String(parseFloat(v.toFixed(d))); }
 function fLenT(v){ return tidy(v * uf(), 2) + " " + uName(); }
-function mi(v){ return U.units === "m" ? v * KM_MI : v; }        // road miles, as miles or kilometres
+function mi(v){ return U.units === "m" ? v * KM_MI : v; }        // road miles, as miles or kilometers
 function roadU(long){ return U.units === "m" ? "km" : long ? "miles" : "mi"; }
 function paren(t){ return t ? " (" + t + ")" : ""; }
 function so(si){ var o = R.so ? R.so[si] : null; return o != null ? o : ro(); }                 // NAVD88 above MLLW at gauge si
@@ -341,7 +341,7 @@ function setup(){
   R.val = S.values && B.vbldg ? {year:arr(B.year, Uint16Array), vt:arr(B.vtotal, Uint32Array), vb:arr(B.vbldg, Uint32Array), res:bytes(B.res), curve:bytes(B.curve), ffh:bytes(B.ffh), ec:B.ec ? bytes(B.ec) : null, zip:bytes(B.zip), use:bytes(B.use)} : null;
   LV.t0ms = Date.parse(LV.t0); R.ns = S.stations.length;
 
-  // per gauge: road metres ponded and flooded and buildings flooded at every 0.01 ft of water level
+  // per gauge: road meters ponded and flooded and buildings flooded at every 0.01 ft of water level
   var LO = -300, HI = 1400, NB = HI - LO + 1; R.LO = LO; R.NB = NB;
   R.cumF = []; R.cumP = []; R.cumB = [];
   for (var s = 0; s < R.ns; s++){ R.cumF.push(new Float64Array(NB + 1)); R.cumP.push(new Float64Array(NB + 1)); R.cumB.push(new Float64Array(NB + 1)); }
@@ -376,7 +376,7 @@ function texts(){ var top = S.levels.start + S.levels.step * (S.levels.n - 1), p
   $("hr1").textContent = "Road centerlines from VGIN are cut into 5 m pieces. A piece turns yellow once the water over it is " + fLenT(pd) + " deep and orange once it is more than " + fLenT(fd) + " deep. A building footprint (VGIN's, or FEMA's outline where VGIN has none) turns red once the water stands more than " + fLenT(fd) + " over the ground at the building.";
   $("hr2").textContent = "The water level at each piece and building is its gauge's level: the forecast at the selected time, the last observation, a past flood's record, or the level you set under Scenario. Depth is that level minus the ground, where the water can reach from tidal water over ground at or below the level. The blues on the map show that depth in " + S.raster.cell_m + " m cells" + (R.v3 ? ": over the land when it floods, and always in the rivers, creeks and bay, where they deepen as the tide rises and pale as it falls (the bed is the elevation model's, to about " + tidy(14 * uf(), 1) + " " + uName() + " below NAVD88)" : "") + ".";
   var h3 = $("hr3"); h3.hidden = !ml && U.units === "ft";
-  h3.textContent = "Levels are shown in " + (U.units === "m" ? "meters" : "feet") + (ml ? " above MLLW, mean lower low water at each gauge. The flood grids are on NAVD88; a level on MLLW is the NAVD88 level plus that gauge's own offset" + (g ? " (" + (g.navd88_above_mllw_ft * uf()).toFixed(2) + " " + uName() + " at " + g.name + ")" : "") + ", so the same water has a different number at each gauge." : " above NAVD88.") + (U.units === "m" ? " Road lengths are in kilometres." : "");
+  h3.textContent = "Levels are shown in " + (U.units === "m" ? "meters" : "feet") + (ml ? " above MLLW, mean lower low water at each gauge. The flood grids are on NAVD88; a level on MLLW is the NAVD88 level plus that gauge's own offset" + (g ? " (" + (g.navd88_above_mllw_ft * uf()).toFixed(2) + " " + uName() + " at " + g.name + ")" : "") + ", so the same water has a different number at each gauge." : " above NAVD88.") + (U.units === "m" ? " Road lengths are in kilometers." : "");
   $("gLead").textContent = "Each road piece and building follows its nearest StormSense gauge. Levels are " + (U.units === "m" ? "meters" : "feet") + " above " + (ml ? "each gauge's own MLLW" : "NAVD88") + " at the selected time.";
   $("srcNote").textContent = "Ground and depth: " + S.sources.depth + ", at water levels from " + tidy(S.levels.start * uf(), 2) + " to " + topT + " in " + fLenT(S.levels.step) + " steps. Roads: " + S.sources.roads + ". Buildings: " + S.sources.buildings + ". " + mi(S.totals.road_miles).toLocaleString("en-US", {maximumFractionDigits:1}) + " road " + roadU(true) + " and " + S.totals.buildings.toLocaleString() + " buildings are checked; the map draws the " + S.buildings.n.toLocaleString() + " buildings that water at " + topT + " would reach.";
   $("scenNote").textContent = "Scenario: drag the slider or the plot to set one water level for every gauge, from 0 to " + tidy(scenDisp(R.scen.n - 1), 2) + " " + uName() + " " + dName() + (ml && g ? " at " + g.name + " (the same NAVD88 level at every gauge)" : "") + " in " + R.scen.st + " " + uName() + " steps. No forecast or past flood is involved: the roads, the buildings and the damage estimate follow the level you set.";
@@ -524,7 +524,7 @@ function gauges(){
 function nice(max){ if (max <= 0) return 1; var p = Math.pow(10, Math.floor(Math.log10(max))), m = max / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
 function num(v){ return v >= 10 || v === 0 || v === Math.round(v) ? Math.round(v).toLocaleString() : v.toFixed(1); }
 function ticks(){ var out = [], i;
-  if (A.kind === "scen"){ var ev = U.units === "m" ? 0.5 : 2;       // 0, 2 ... 10 ft or 0, 0.5 ... 3 m: both ends are labelled
+  if (A.kind === "scen"){ var ev = U.units === "m" ? 0.5 : 2;       // 0, 2 ... 10 ft or 0, 0.5 ... 3 m: both ends are labeled
     for (i = 0; i < A.n; i++){ var lv = scenDisp(i); if (Math.abs(lv / ev - Math.round(lv / ev)) < 1e-6) out.push({i:i, label:lv + " " + uName()}); } return out; }
   var f = new Intl.DateTimeFormat("en-US", {timeZone:TZ, hour:"numeric", minute:"numeric", hourCycle:"h23"}); // noon and midnight, Eastern
   for (i = 1; i < A.n - 1; i++){ var p = f.formatToParts(tAt(i)), hr = 0, mn = 0; p.forEach(function(q){ if (q.type === "hour") hr = +q.value; if (q.type === "minute") mn = +q.value; });
@@ -621,7 +621,7 @@ function drawRaster(s, ox, oy, w, h){ if (!R.L) return;
   if (live.length > MAX_TILES + 4){ live.sort(function(p, q){ return R.tiles[p].used - R.tiles[q].used; }).slice(0, live.length - MAX_TILES).forEach(function(k){ var t = R.tiles[k]; if (t.used === R.tick) return; t.cv.width = t.cv.height = 0; delete R.tiles[k]; }); }
 }
 /* ---------- basemap: Esri's map tiles (Web Mercator) drawn into the area's own UTM view ---------- */
-// Longitude and latitude to UTM and back (GRS80, Krueger's series to n^3: good to a millimetre)
+// Longitude and latitude to UTM and back (GRS80, Krueger's series to n^3: good to a millimeter)
 function utmK(){ var a = 6378137, f = 1 / 298.257222101, n = f / (2 - f), n2 = n * n, n3 = n2 * n; return {n:n, A:a / (1 + n) * (1 + n2 / 4 + n2 * n2 / 64),
   al:[n / 2 - 2 / 3 * n2 + 5 / 16 * n3, 13 / 48 * n2 - 3 / 5 * n3, 61 / 240 * n3], be:[n / 2 - 2 / 3 * n2 + 37 / 96 * n3, n2 / 48 + n3 / 15, 17 / 480 * n3], de:[2 * n - 2 / 3 * n2 - 2 * n3, 7 / 3 * n2 - 8 / 5 * n3, 56 / 15 * n3]}; }
 var UK = utmK();
@@ -672,7 +672,7 @@ function draw(){
   drawBase(BASE[R.base], s, ox, oy, w, h);
   drawRaster(s, ox, oy, w, h);
   drawBase(REF[R.base], s, ox, oy, w, h);
-  var x0 = (0 - ox) / s, y0 = (0 - oy) / s, x1 = (w - ox) / s, y1 = (h - oy) / s, mpx = s / S.unit_m; // px per metre
+  var x0 = (0 - ox) / s, y0 = (0 - oy) / s, x1 = (w - ox) / s, y1 = (h - oy) / s, mpx = s / S.unit_m; // px per meter
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   // road network: edges then surfaces when zoomed in; a thin dark network when zoomed out
   var far = mpx < 0.25, passes = far ?

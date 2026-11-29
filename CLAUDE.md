@@ -8,6 +8,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 ## People and goal
 
 - Owner: Derek (Jon Derek Loftis), research assistant professor at VIMS (William & Mary). Writes in English.
+- Write in US English everywhere (Derek, 2026-11-29): chat replies, docs, charts, page labels, code comments and
+  commit messages say color, neighbor, harbor, meter, center, labeled, analyze, not the UK spellings.
 - StormSense is VIMS's storm tide forecast and sensor service. It grew out of Tidewatch
   (John Boon's harmonic tide + ETSS surge system on web4.vims.edu, which the old project keeps).
 - Goal: archive every StormSense forecast separately from Tidewatch and develop StormSense's own 72-hour
@@ -86,20 +88,27 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   stations. Added 2026-11-29: RGIV (Ragged Island Creek at US 17; NWPS RGIV2 has NWS's levels and no readings) and
   HRPDC's HRBT, HRCS, HRDP, HRBB, HRBF, HRLY, HRNW, HREC, HRSP, HRWC, HRSW (ids made here, Est. flood levels by MHHW
   transfer only, datum sheets carried over from Sewells Point). Not added: Chisman Creek at Allens Mill Rd (marked
-  Local, 1.7 ft below its neighbour), Mapleton Bridge (3.9 ft below West Neck Creek), Lucas Creek at Gwynn Circle (sees
+  Local, 1.7 ft below its neighbor), Mapleton Bridge (3.9 ft below West Neck Creek), Lucas Creek at Gwynn Circle (sees
   only the top of the tide) and three Gloucester sensors without an elevation. GreenStream's survey sheets of 17 Nov 2026
   give the Mathews sensors' elevations (East River 5.69, Winter Harbor 5.63, Horn Harbor 7.89, Piankatank at Roane
   Point 8.27 ft NAVD88); the map already uses the first three, and Roane Point was not on it yet. TPLD (East River at
   Town Point Landing), WHLH (Winter Harbor Landing) and HHMH (Horn Harbor Marina) joined on 2026-11-29 with 11 days of
-  record: a neighbour's tide carried over, datum sheets from MHW and MLW against Sewells Point with its diurnal
+  record: a neighbor's tide carried over, datum sheets from MHW and MLW against Sewells Point with its diurnal
   inequality scaled by the range (do them again at 30 days), Est. flood levels from Derek's workbook. Add RPLP (Roane
   Point) when the map shows it. RESV has the map's feed (`vdem:`) behind NWPS. Newport News's and Virginia Beach's GreenStream sensors
   (Derek 2026-11-29: all NAVD88) joined the same day under new ids NP (Newport News) and VA (Virginia Beach), so that
   nothing starts NN or VB (the retired ids): NPHP, NPLC, NPSC, NPSK, NPSR and VALI, VACL, VALR, VACB, VALM, VAPH, VASP, VAWC. Five map sensors are
   the same sites as NWPS stations already in (Leeward Marina JLMV, Salters Creek at 25th SLRV, Warwick River WRDV and
   WRSV, Long Creek Canal BBIV, Hunts Pointe HPPV); JLMV and WRDV, whose two records agree, have the map behind NWPS.
-  Not added: Brock Center (0.3 km from LHNV, its tide 0.7 ft above its neighbours), Broad Bay at N Alanton Dr (2 ft
-  above its neighbours), Rudee Inlet and Fox Run Canal (records too noisy), and Stoney Run at Old Courthouse Way, Holland
+  A sensor whose surveyed elevation is off gets a correction in `data/sensor_offsets.json` (`offsets`, added in
+  `obs.read_source`), with its `navd88_above_mllw_ft` set on the corrected readings so its MLLW record is unchanged:
+  NPSC (Salters Creek at 16th St, Derek 2026-11-29) read 0.67 ft above Fort Monroe, Sewells Point and Leeward Marina
+  with the same range and timing, while the StormSense sensor it replaced (NN02, Derek: NN01 Shellabarger Dr, NN03
+  Leeward Marina, NN04 24th St) read 0.08 ft below Sewells Point in Jan 2025; it takes -0.67 ft until GreenStream or
+  the city surveys it again (the map gives its face as 21.98 ft NAVD88). SLRV reads about 0.25 ft below the harbor
+  gauges (not corrected).
+  Not added: Brock Center (0.3 km from LHNV, its tide 0.7 ft above its neighbors), Broad Bay at N Alanton Dr (2 ft
+  above its neighbors), Rudee Inlet and Fox Run Canal (records too noisy), and Stoney Run at Old Courthouse Way, Holland
   Road Canal and Wolfsnare Creek at Laskin Road (they see only the top of the tide).
 - Just outside Virginia (Derek 2026-11-29, from the inventory's tidal candidates): BLDM, Anacostia River at Bladensburg
   (`nwps:BLDM2`, hourly; its stage is NGVD29: NAVD88 = stage - 0.76 ft by NOAA VERTCON, which puts its high waters
@@ -123,7 +132,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   where the water is passing through it (within 0.15 ft of the line between the readings outside the band on either
   side). RESV has the same band on Derek's reading of its chart.
 - A gauge under 29 days old (`tide.carry_over`, used by `build.tide_for`): its tide is the best of its four nearest
-  neighbours' stored fits with each tidal band scaled and shifted to fit its record (four days are enough; 0.03 to
+  neighbors' stored fits with each tidal band scaled and shifted to fit its record (four days are enough; 0.03 to
   0.07 ft off after 11 days in a test with a surge in the record). Its own 13-constituent fit takes over at 29 days,
   and the monthly refit stores one only from 29 days on.
 - `tools/vdem_sites.py` + `tools/sensor_search.py` (workflow `vdem-sites.yml`: by hand, on a pull request that changes
@@ -295,7 +304,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Impacts in the Next 72 Hours" with the nearest NOAA gauge's forecast on the left axis and roads and buildings on the
   right (his layout: keep the two right axes). `python -m inundation.page --prepared <page dir> --work <work dir>`
   redraws a prepared area's picture.
-- Derek's asks of 2026-11-28 (both pages): Datum (MLLW / NAVD88, opens on NAVD88) and Units (feet / metres) buttons
+- Derek's asks of 2026-11-28 (both pages): Datum (MLLW / NAVD88, opens on NAVD88) and Units (feet / meters) buttons
   before the forecast buttons, followed by every count caption, plot, table, popup and note (data stay ft NAVD88;
   MLLW is each gauge's own offset, `mllw` in levels.json; `?datum=`, `?units=`, remembered in the browser as
   `stormsense-datum`, `stormsense-units`); the water depth layer (tiles `raster.v` 3: a cell wet at an ordinary high
@@ -303,7 +312,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   same blues at every tide; a page prepared before keeps the old picture until it is prepared again, since the DEM
   is not in the prepared pack); gauge boundaries (gray dashes, `static.json` `zones` from `page.zone_lines`; on by
   default on a locality's page, off on the map of all localities); Scenario runs 0 to 10 ft (0 to 3 m) on the
-  selected datum with both ends labelled; on the map of all localities a click on a gauge also narrows the counts and
+  selected datum with both ends labeled; on the map of all localities a click on a gauge also narrows the counts and
   the plot to the roads and buildings that follow it (`SC`, `setScope`; "Whole coastal zone" undoes it). Check these
   in a browser on a local build (`python -m inundation.site`, then `python3 -m http.server`), in each datum and unit.
 - Historical floods (`history.py`, `events/<id>/`): the 72 hours around the highest water at Sewells Point for the 2026
@@ -423,7 +432,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   mean over stations): 0-12 h RMSE ETSS 0.24, Tidewatch 0.25, STOFS-2D 0.27, P-ETSS 0.32 ft; 36-72 h STOFS-3D
   0.65, STOFS-2D 0.70, P-ETSS 0.86 ft (bias +0.77, everyone high); P-ETSS 10-90% cone held 33% of obs at 0-12 h.
 - Event look-backs use Derek's deck format (`handoff/notes/flood-event-validation-format.md`): pptx with
-  autoplay mp4 per forecast, station stats table first, ROYGBIV forecast colors, halo-labelled composite.
+  autoplay mp4 per forecast, station stats table first, ROYGBIV forecast colors, halo-labeled composite.
 
 ## Style rules (Derek's)
 

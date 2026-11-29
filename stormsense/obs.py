@@ -455,7 +455,14 @@ def on_six_minutes(t, v, max_gap=MAX_GAP):
 
 # --- one station -------------------------------------------------------------------
 def read_source(st, info, src, sid, a, b):
-    """(times, ft MLLW) from one source of station st, as the source reports them."""
+    """(times, ft MLLW) from one source of station st, as the source reports them, plus the station's
+    correction for that source where its sensor's surveyed elevation is off (data/sensor_offsets.json)."""
+    t, v = _read_source(st, info, src, sid, a, b)
+    off = (info.get("offsets") or {}).get(src)
+    return (t, np.asarray(v, float) + off) if off else (t, v)
+
+
+def _read_source(st, info, src, sid, a, b):
     if src == "coops":
         return coops(sid, a, b)
     if src == "nwis":
