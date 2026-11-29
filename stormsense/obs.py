@@ -302,14 +302,17 @@ def _step_ok(t, v, step=None, rate=None, gap=None, hold=None):
     return keep
 
 
-def _flat_ok(t, v, max_same=timedelta(minutes=48)):
+FLOOR_TOL = 0.05     # ft: readings this close to a station's floor are its channel at rest, not a stuck sensor
+
+
+def _flat_ok(t, v, max_same=timedelta(minutes=48), floor=None):
     keep = np.ones(len(v), bool)
     if len(v) < 3:
         return keep
     start = 0
     for i in range(1, len(v) + 1):
         if i == len(v) or v[i] != v[start]:
-            if t[i - 1] - t[start] > max_same:
+            if t[i - 1] - t[start] > max_same and not (floor is not None and v[start] <= floor + FLOOR_TOL):
                 keep[start:i] = False
             start = i
     return keep
@@ -328,10 +331,11 @@ def flatline(t, v, max_same=timedelta(minutes=48)):
     return t[keep], v[keep]
 
 
-def qc_flags(t, v, lo=-4.0, hi=14.0):
+def qc_flags(t, v, lo=-4.0, hi=14.0, floor=None):
     """(times, values, flags) sorted and de-duplicated, every reading kept and flagged with a
     QC_FLAGS code: out of a plausible range (ft MLLW), spike, a block that steps away and back
-    (longer than the spike check sees), or part of a stuck run."""
+    (longer than the spike check sees), or part of a stuck run. floor (ft MLLW): the level a station's
+    channel holds at low tide (stations.py `floor`); a run resting there is real."""
     if not len(t):
         return t, v, np.zeros(0, int)
     s = np.array([x.timestamp() for x in t])
@@ -345,13 +349,13 @@ def qc_flags(t, v, lo=-4.0, hi=14.0):
     idx = np.where(flags == 0)[0]
     flags[idx[~_step_ok(t[idx], v[idx])]] = 4
     idx = np.where(flags == 0)[0]
-    flags[idx[~_flat_ok(t[idx], v[idx])]] = 3
+    flags[idx[~_flat_ok(t[idx], v[idx], floor=floor)]] = 3
     return t, v, flags
 
 
-def qc(t, v, lo=-4.0, hi=14.0):
+def qc(t, v, lo=-4.0, hi=14.0, floor=None):
     """Sorted, de-duplicated, in a plausible range (ft MLLW), despiked, no step blocks, no stuck runs."""
-    t, v, flags = qc_flags(t, v, lo, hi)
+    t, v, flags = qc_flags(t, v, lo, hi, floor)
     return t[flags == 0], v[flags == 0]
 
 
@@ -471,7 +475,8 @@ def _fill_stale(st, info, first, t, v, b, name):
 def fetch(st, a, b, info=None, used=None):
     """(times, ft MLLW) for station st between a and b, quality-controlled, on the 6-minute clock.
     Raises if the station has no source of its own."""
-    return on_six_minutes(*qc(*fetch_raw(st, a, b, info, used)))
+    info = info or stations()[st]
+    return on_six_minutes(*qc(*fetch_raw(st, a, b, info, used), floor=info.get("floor")))
 
 
 def write_csv(path, t, v):

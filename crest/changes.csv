@@ -7,3 +7,4 @@ date,label,detail
 2026-11-27,Step check on gauge readings,"Readings that jump away from the water level and back (like YRCG 26 Nov on web4 and NWPS) are dropped before the forecast uses them"
 2026-11-27,Outages left open,"A gauge's outage is a gap in the observed line, no longer a straight line across it; the lines older runs drew are dropped from scoring"
 2026-11-29,Three tidal gauges added,"Jones Creek at Rescue Road (RESV), Back River at Langley Marina (LABV) and West Neck Creek (USWN) join the run; USCB and USSC take the record of CHIV and SAXV, the same sites"
+2026-11-29,Cameron Run at Huntington added,"HPKV stands on the Potomac at Alexandria's tide and forecast plus 0.31 ft, with its own readings and nothing below the 1.57 ft its channel holds at low tide"

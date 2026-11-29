@@ -17,6 +17,10 @@ from, its datums and the forecast guidance points that cover it.
     suspect_obs              yes: Tidewatch published another gauge's record under this id; scored,
                              never used to pick guidance
     added                    date the station joined StormSense
+
+data/follows.json names the stations that stand on another gauge's tide and forecast (their own sensor
+cannot see the whole tide): load() gives them `follows` (that gauge) and `floor` (ft above MLLW, the
+lowest level published for them).
 """
 import csv
 import json
@@ -36,6 +40,7 @@ def _f(x):
 def load(path=TABLE):
     """{station: row dict} with floats parsed and the obs chain split into [(source, id)]."""
     out = {}
+    follow = json.load(open(os.path.join(DATA, "follows.json")))
     for r in csv.DictReader(open(path)):
         st = r["station"]
         if st in RETIRED:
@@ -46,6 +51,9 @@ def load(path=TABLE):
         r["chain"] = [tuple(s.split(":", 1)) for s in r["obs"].split(";") if s]
         r["stage_to_mllw"] = _f(r["stage_to_mllw_ft"]) or 0.0
         r["stage_to_mllw_before"] = _f(r["stage_to_mllw_before_ft"])
+        f = follow.get(st) or {}
+        r["follows"] = f.get("gauge", "")
+        r["floor"] = f["floor_ft"] + r["stage_to_mllw"] if f else None
         out[st] = r
     return out
 

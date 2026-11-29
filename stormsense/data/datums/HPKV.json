@@ -1,0 +1,17 @@
+{
+ "MLLW": 0.0,
+ "MLW": 0.143,
+ "MTL": 1.44,
+ "MHW": 2.737,
+ "MHHW": 2.956,
+ "MSL": 1.444,
+ "NAVD88": 1.011,
+ "HAT": 3.557,
+ "LAT": -0.571,
+ "_estimated": [
+  "HAT",
+  "LAT",
+  "NAVD88"
+ ],
+ "_source": "The Potomac at Alexandria's sheet (AXTV) with NAVD88 lowered 0.31 ft: at high water this gauge reads Alexandria's level plus 0.31 ft (data/follows.json)"
+}

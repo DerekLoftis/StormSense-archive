@@ -137,6 +137,16 @@
   "name": "Potomac River at Georgetown / Wisconsin Ave",
   "units": "ft"
  },
+ "HPKV": {
+  "action": 10,
+  "datum": "NAVD88",
+  "lid": "HPKV2",
+  "major": 17,
+  "minor": 11,
+  "moderate": 14,
+  "name": "Cameron Run at Huntington - Metro Bridge",
+  "units": "ft"
+ },
  "HPPV": {
   "action": 5.75,
   "datum": "MLLW",

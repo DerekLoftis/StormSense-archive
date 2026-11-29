@@ -49,7 +49,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 
 ## The run (`stormsense/`)
 
-- `stations.csv` (first written by `tools/make_stations.py`, edited by hand since): 80 stations, 38 from before plus 37 added
+- `stations.csv` (first written by `tools/make_stations.py`, edited by hand since): 81 stations, 38 from before plus 37 added
   2026-10-27 (the Tidewatch stand-in stations) and RAPV (Tappahannock, NWPS MLLW stage, P-ETSS est2345) 2026-10-28, and VIMS (Gloucester Point; stand-in alias of YRCG until the boat basin GreenStream gauge is installed) 2026-10-28. `obs` is a source chain tried in order (`coops:<id>`,
   `nwis:<site>` param 62620 NAVD88, `nwps:<LID>` stage via datum, `thredds`, `floodvision`, `greenstream`);
   `stage_datum`/`stage_to_mllw_ft` convert NWPS stages; `petss_point` (P-ETSS csv point, proxies for
@@ -65,8 +65,15 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   gauges' mean high and low waters over 30 days (`_source` in the file; the same sum gave JLMV's sheet within 0.06 ft
   and USLB's within 0.2). USCB and USSC are `alias_of` CHIV and SAXV: USGS ended its own record at Chincoteague and
   Saxis on 2026-04-01, the gauges report through VDEM and NWPS, and the two ids had published nothing since. An alias
-  stands on its gauge's NAVD88 offset and takes its gauge's stored harmonic fit (`build.tide_for`). Cameron Run at
-  Huntington (HPKV2) was left out: its sensor only sees the top of each high tide (Alexandria's level + 0.31 ft).
+  stands on its gauge's NAVD88 offset and takes its gauge's stored harmonic fit (`build.tide_for`).
+- A station that follows another gauge (`data/follows.json`, Derek's pick 2026-11-29): HPKV, Cameron Run at Huntington
+  (Fairfax County's gauge, `nwps:HPKV2`, hourly, no published datum, read as NAVD88). Its sensor only sees the top of
+  each high tide: above 1.9 ft it reads the Potomac at Alexandria (AXTV) plus 0.31 ft, and a third of the time the
+  channel rests on 1.57 ft. The run models it on AXTV's record, tide, members, model member and pick (in ft above MLLW
+  the two read the same numbers: HPKV's datum sheet is AXTV's with NAVD88 0.31 ft lower), then publishes it with
+  nothing below its floor (`build.hold`), its own readings as Observed and as the truth it is scored on, and no m30
+  line. Readings resting on the floor are not a stuck sensor (`obs.qc_flags` `floor`). Its NWS levels (10/11/14/17 ft)
+  are for river floods. Whether the 0.31 ft is water or the gauge's datum is not known.
 - `tools/vdem_sites.py` (workflow `vdem-sites.yml`, run by hand): the sensors on VDEM's map (vdem.greenstream.io), a
   named site's whole record and a tide test of every water level sensor in tidal Virginia, from the map's own
   WebSocket feed (no key). A session cannot carry WebSockets, so this runs on Actions and the list is read from the
@@ -132,7 +139,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR USSB GS01 USBB stay on P-ETSS.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now
   2026-10-27T00:20 --stations SWPT,USJT --latest /tmp/l --ensemble /tmp/e --work /tmp/w [--no-skill]`.
-  A pull request runs a dry build of 13 stations (plus the gauges VIMS and USCB stand on) on Actions and keeps the sites as an artifact.
+  A pull request runs a dry build of 14 stations (plus the gauges VIMS, USCB and HPKV stand on) on Actions and keeps the sites as an artifact.
 
 ## CREST (`crest/`, design: https://claude.ai/artifact/3nm4xQmmyPP1BMSgBUNWob)
 
