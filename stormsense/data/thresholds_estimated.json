@@ -80,15 +80,6 @@
    },
    "basis": "MHHW transfer from SLIM, SGSM, DAHL; no prepared roads or buildings within 3 km (MHHW transfer only)"
   },
-  "USBB": {
-   "categories": {
-    "action": 2.2,
-    "minor": 3.1,
-    "moderate": 4.2,
-    "major": 5.5
-   },
-   "basis": "MHHW transfer from USLR, RDIV, USLB; first flooded roads and buildings within 3 km (4993 road pieces, 1278 buildings at or below 10 ft); low confidence: Beggars Bridge Creek drains to Back Bay and Currituck Sound (wind tide, not the ocean tide)"
-  },
   "USBK": {
    "categories": {
     "action": 2.6,
@@ -124,15 +115,6 @@
     "major": 4.6
    },
    "basis": "MHHW transfer from USHR, SLRV, USFM; first flooded roads and buildings within 3 km (27161 road pieces, 8302 buildings at or below 10 ft)"
-  },
-  "USSB": {
-   "categories": {
-    "action": 3.0,
-    "minor": 3.6,
-    "moderate": 4.6,
-    "major": 5.8
-   },
-   "basis": "MHHW transfer from CCHV, WACH, ONAV; first flooded roads and buildings within 3 km (683 road pieces, 172 buildings at or below 10 ft)"
   },
   "LSPV": {
    "categories": {
