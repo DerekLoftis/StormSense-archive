@@ -72,6 +72,13 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   or fitted per run from 40 days (>=29 d). m30 lock: tide shifted so its mean over the last 30 days of
   observations equals m30 (only when >=15 days observed). m30 drawn on fore72 as a VIMS-teal line.
 - `thresholds.py`: NWS categories from NWPS per gauge datum, plus `mllw`; fallback `data/thresholds_fallback.json`.
+- Estimated flood categories (Derek, 2026-11-28): where NWS sets none, `stormsense/data/thresholds_estimated.json` (ft NAVD88)
+  fills them in, listed under `estimated` in thresholds.json and `flood_levels_estimated` in fore72 JSON; charts label
+  them "Est. Action 3.70", the inundation maps "Est." in popups, plots and tables; flood scoring (`skill.run`) keeps NWS's
+  own only. Method in the file's `_about` (mean of an MHHW transfer from the 3 nearest NWS tide gauges and impact levels
+  from the inundation tables within 3 km; left-one-out MAE 0.44/0.50/0.55/0.78 ft). `same_site`: USCB, USSC, USAR are the
+  USGS sites of CHIV2, SAXV2, CRSM2 and USLN-X is USLN, so they take those NWS categories. 59 stations had NWS categories
+  on 28 Nov; remove a row from the file when NWS sets the gauge's own. ARPV's Moderate/Major (river gauge) are not estimated.
 - `members_run.py` + `members.py`/`petss.py`/`etss.py`/`psurge.py`: P-ETSS, ETSS (surge only, tgftp;
   403 from the sandbox), STOFS-2D/3D, CBOFS, NWM short/medium, NWS official, NHC P-Surge, Tidewatch f36
   px30 from web4 (the one web4 read; NAVD CSV + our navd88). `station.py` lines them up with the gauge

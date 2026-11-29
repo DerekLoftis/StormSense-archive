@@ -9,6 +9,11 @@ entry is wrong or that read on a local gauge datum); otherwise MLLW when NWPS na
 "(IN MLLW)" or lists MLLW* as its zero, NAVD88 when it lists a NAVD88 datum. Categories NWPS
 leaves unset (-9999) are omitted. When NWPS can't be reached the last good table
 (data/thresholds_fallback.json) is used.
+
+Where NWS has set no category, data/thresholds_estimated.json gives an estimate in ft NAVD88 (its
+"_about" says how they were made); an entry then lists those categories under "estimated", and the
+charts, JSON and maps label them "Est.". Stations reading the same place as a gauge NWS covers
+("same_site") take that gauge's categories, carried over in NAVD88.
 """
 import concurrent.futures
 import json
@@ -20,6 +25,8 @@ from . import stations as S
 
 API = "https://api.water.noaa.gov/nwps/v1/gauges/"
 FALLBACK = os.path.join(S.DATA, "thresholds_fallback.json")
+ESTIMATED = os.path.join(S.DATA, "thresholds_estimated.json")
+CATS = ("action", "minor", "moderate", "major")
 
 
 def gauge(lid):
@@ -75,7 +82,44 @@ def build(table=None):
     for st, r in table.items():  # an alias shares its gauge's categories
         if r["alias_of"] in out:
             out[st] = out[r["alias_of"]]
-    print(f"thresholds: {len(out)} stations with flood categories; {len(failed)} gauges failed")
+    n_nws = len(out)
+    add_estimates(out, table)
+    n_est = sum(1 for t in out.values() if t.get("estimated"))
+    print(f"thresholds: {n_nws} stations with NWS flood categories, {n_est} with estimated ones; {len(failed)} gauges failed")
+    return out
+
+
+def add_estimates(out, table, path=ESTIMATED):
+    """Fill in the categories NWS leaves unset from the estimates table (ft NAVD88), in place. A
+    station's entry keeps the NWS values; categories taken from the table are listed under
+    "estimated" (ft above MLLW under "mllw", like the others)."""
+    if not os.path.exists(path):
+        return out
+    doc = json.load(open(path))
+    for st, src in (doc.get("same_site") or {}).items():
+        if st in table and st not in out and src in out and table[st].get("navd88") is not None \
+                and table[src].get("navd88") is not None:
+            navd = {k: v - table[src]["navd88"] for k, v in out[src]["mllw"].items()}
+            out[st] = {"lid": out[src].get("lid"), "name": out[src].get("name"), "datum": "NAVD88", "units": "ft",
+                       "same_site_as": src, **{k: round(v, 3) for k, v in navd.items()},
+                       "mllw": {k: round(v + table[st]["navd88"], 3) for k, v in navd.items()}}
+    for st, e in (doc.get("stations") or {}).items():
+        if st not in table or table[st].get("navd88") is None:
+            continue
+        have = out.get(st)
+        cats = {k: v for k, v in e["categories"].items() if k in CATS and (not have or k not in have.get("mllw", {}))}
+        if not cats:
+            continue
+        t = dict(have) if have else {"lid": None, "name": table[st]["name"], "datum": "NAVD88", "units": "ft"}
+        t["mllw"] = dict(t.get("mllw", {}))
+        for k, v in cats.items():
+            t["mllw"][k] = round(v + table[st]["navd88"], 3)
+            if not have:
+                t[k] = v
+        t["mllw"] = {k: t["mllw"][k] for k in CATS if k in t["mllw"]}
+        t["estimated"] = [k for k in CATS if k in cats]
+        t["estimate_basis"] = e.get("basis", "")
+        out[st] = t
     return out
 
 

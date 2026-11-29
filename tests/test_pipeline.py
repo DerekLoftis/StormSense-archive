@@ -57,3 +57,25 @@ def test_history_rows_and_trajectories():
     truth = {"SWPT": (grid, tide(lead) + 0.1)}
     tr = U.trajectories(h, truth, t0 + pd.Timedelta(days=4))
     assert len(tr) == 1 and np.allclose(tr[0][2], 0.1, atol=1e-3)
+
+
+def test_estimated_flood_categories_fill_only_what_nws_leaves_unset(tmp_path):
+    import json
+    from stormsense import charts as C, thresholds as T
+    table = {"AAAA": {"name": "A", "navd88": 1.5, "nws_lid": "AAAV2", "alias_of": ""},
+             "BBBB": {"name": "B", "navd88": 1.0, "nws_lid": "", "alias_of": ""},
+             "CCCC": {"name": "C", "navd88": 2.0, "nws_lid": "", "alias_of": ""}}
+    out = {"AAAA": {"lid": "AAAV2", "datum": "MLLW", "minor": 4.0, "moderate": 5.0, "major": 6.0,
+                    "mllw": {"minor": 4.0, "moderate": 5.0, "major": 6.0}}}
+    p = tmp_path / "est.json"
+    p.write_text(json.dumps({"same_site": {"CCCC": "AAAA"}, "stations": {
+        "AAAA": {"categories": {"action": 2.0, "minor": 9.0}},
+        "BBBB": {"categories": {"action": 2.0, "minor": 2.5, "moderate": 3.0, "major": 4.0}, "basis": "x"}}}))
+    T.add_estimates(out, table, str(p))
+    a, b, c = out["AAAA"], out["BBBB"], out["CCCC"]
+    assert a["estimated"] == ["action"] and a["mllw"] == {"action": 3.5, "minor": 4.0, "moderate": 5.0, "major": 6.0}
+    assert b["estimated"] == ["action", "minor", "moderate", "major"] and b["lid"] is None and b["mllw"]["major"] == 5.0
+    assert "estimated" not in c and c["mllw"]["minor"] == 4.5          # same site: NWS's own, carried over in NAVD88
+    lines, _, _ = C.datum_lines({}, "NAVD", 1.5, a["mllw"], estimated=set(a["estimated"]))
+    names = [l["name"] for l in lines]
+    assert "Est. Action" in names and "Minor" in names and all(l["key"] != "Est. Action" for l in lines)

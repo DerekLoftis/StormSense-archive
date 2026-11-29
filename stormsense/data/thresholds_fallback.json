@@ -1,4 +1,22 @@
 {
+ "ALEV": {
+  "action": 4,
+  "datum": "NAVD88",
+  "lid": "ALEV2",
+  "major": 12,
+  "minor": 7,
+  "moderate": 10,
+  "name": "Four Mile Run above Highway 1 at Alexandria",
+  "units": "ft"
+ },
+ "ARPV": {
+  "action": 16,
+  "datum": "gauge",
+  "lid": "ARPV2",
+  "minor": 17,
+  "name": "Appomattox River at Pocahontas",
+  "units": "ft"
+ },
  "AXTV": {
   "action": 2.5,
   "datum": "NAVD88",
@@ -7,6 +25,16 @@
   "minor": 3.3,
   "moderate": 4.2,
   "name": "Potomac River at Alexandria",
+  "units": "ft"
+ },
+ "BBIV": {
+  "action": 3.5,
+  "datum": "MLLW",
+  "lid": "BBIV2",
+  "major": 6,
+  "minor": 4,
+  "moderate": 5,
+  "name": "Long Creek Canal at Canal Road (IN MLLW)",
   "units": "ft"
  },
  "BISH": {
@@ -29,6 +57,26 @@
   "name": "Chesapeake Bay at Chesapeake Bay Bridge Tunnel (IN MLLW)",
   "units": "ft"
  },
+ "CCHV": {
+  "action": 6.5,
+  "datum": "MLLW",
+  "lid": "CCHV2",
+  "major": 8.5,
+  "minor": 7,
+  "moderate": 7.5,
+  "name": "Atlantic Coast near Anheuser Busch Coastal Res. Center (MLLW)",
+  "units": "ft"
+ },
+ "CHIV": {
+  "action": 3.5,
+  "datum": "MLLW",
+  "lid": "CHIV2",
+  "major": 6,
+  "minor": 4.5,
+  "moderate": 5,
+  "name": "Chincoteague Channel near Chincoteague Bay Inlet (IN MLLW)",
+  "units": "ft"
+ },
  "CRSM": {
   "action": 3,
   "datum": "MLLW",
@@ -49,6 +97,16 @@
   "name": "Upper Machodoc Creek near Dahlgren (IN MLLW)",
   "units": "ft"
  },
+ "ELGV": {
+  "action": 4.5,
+  "datum": "MLLW",
+  "lid": "ELGV2",
+  "major": 7,
+  "minor": 5,
+  "moderate": 6,
+  "name": "Eastern Branch Elizabeth River at Grandy Village (IN MLLW)",
+  "units": "ft"
+ },
  "EZMV": {
   "action": 4.5,
   "datum": "MLLW",
@@ -57,6 +115,56 @@
   "minor": 5,
   "moderate": 6,
   "name": "Elizabeth River at the Midtown Tunnel (in MLLW)",
+  "units": "ft"
+ },
+ "FEDV": {
+  "action": 9.5,
+  "datum": "gauge",
+  "lid": "FEDV2",
+  "major": 28.5,
+  "minor": 15.5,
+  "moderate": 20.5,
+  "name": "Rappahannock River at Fredericksburg",
+  "units": "ft"
+ },
+ "GTND": {
+  "action": 5.5,
+  "datum": "gauge",
+  "lid": "GTND2",
+  "major": 10,
+  "minor": 6,
+  "moderate": 7,
+  "name": "Potomac River at Georgetown / Wisconsin Ave",
+  "units": "ft"
+ },
+ "HPPV": {
+  "action": 5.75,
+  "datum": "MLLW",
+  "lid": "HPPV2",
+  "major": 9.75,
+  "minor": 7.25,
+  "moderate": 7.75,
+  "name": "Elizabeth River at Hunts Pointe Park (IN MLLW)",
+  "units": "ft"
+ },
+ "JLMV": {
+  "action": 7,
+  "datum": "NAVD88",
+  "lid": "JLMV2",
+  "major": 11,
+  "minor": 9,
+  "moderate": 10,
+  "name": "James River at Leeward Marina",
+  "units": "ft"
+ },
+ "JPHV": {
+  "action": 4,
+  "datum": "MLLW",
+  "lid": "JPHV2",
+  "major": 6.5,
+  "minor": 4.5,
+  "moderate": 5.5,
+  "name": "James River near Jordan Point below Hopewell (IN MLLW)",
   "units": "ft"
  },
  "KIPT": {
@@ -69,6 +177,26 @@
   "name": "Chesapeake Bay near Kiptopeke (IN MLLW)",
   "units": "ft"
  },
+ "KMNV": {
+  "action": 3.5,
+  "datum": "MLLW",
+  "lid": "KMNV2",
+  "major": 6,
+  "minor": 4,
+  "moderate": 5,
+  "name": "Knitting Mill Creek at North Colley (IN MLLW)",
+  "units": "ft"
+ },
+ "LCEV": {
+  "action": 4,
+  "datum": "MLLW",
+  "lid": "LCEV2",
+  "major": 6,
+  "minor": 4.5,
+  "moderate": 5,
+  "name": "Little Creek at East Beach Marina (IN MLLW)",
+  "units": "ft"
+ },
  "LEWI": {
   "action": 2.5,
   "datum": "MLLW",
@@ -77,6 +205,14 @@
   "minor": 3,
   "moderate": 3.5,
   "name": "Potomac River at Lewisetta (IN MLLW)",
+  "units": "ft"
+ },
+ "LSPV": {
+  "action": 4.3,
+  "datum": "MLLW",
+  "lid": "LSPV2",
+  "minor": 5,
+  "name": "Potomac River at Leesylvania State Park",
   "units": "ft"
  },
  "MNPT": {
@@ -89,14 +225,44 @@
   "name": "Elizabeth River near Money Point (IN MLLW)",
   "units": "ft"
  },
- "NSWV": {
-  "action": 2.5,
+ "NRSV": {
+  "action": 5.5,
   "datum": "MLLW",
-  "lid": "NSWV2",
-  "major": 4.5,
-  "minor": 3,
-  "moderate": 3.5,
-  "name": "Nassawadox Creek near Bayford (IN MLLW)",
+  "lid": "NRSV2",
+  "major": 8,
+  "minor": 6,
+  "moderate": 7,
+  "name": "Nansemond River at Sleepy Hole Park (IN MLLW)",
+  "units": "ft"
+ },
+ "ONAV": {
+  "action": 4,
+  "datum": "MLLW",
+  "lid": "ONAV2",
+  "major": 6.5,
+  "minor": 4.5,
+  "moderate": 5.5,
+  "name": "South Branch Onancock Creek at Onancock",
+  "units": "ft"
+ },
+ "PCCV": {
+  "action": 4.5,
+  "datum": "MLLW",
+  "lid": "PCCV2",
+  "major": 7,
+  "minor": 5,
+  "moderate": 6,
+  "name": "Elizabeth River at Scuffeltown Creek (IN MLLW)",
+  "units": "ft"
+ },
+ "PRTV": {
+  "action": 3,
+  "datum": "MLLW",
+  "lid": "PRTV2",
+  "major": 4.25,
+  "minor": 3.25,
+  "moderate": 3.75,
+  "name": "Chesapeake Bay at Port Isobel/Tangier Island (IN MLLW)",
   "units": "ft"
  },
  "RAPV": {
@@ -109,6 +275,16 @@
   "name": "Rappahannock River at Tappahannock (IN MLLW)",
   "units": "ft"
  },
+ "RDIV": {
+  "action": 5.25,
+  "datum": "MLLW",
+  "lid": "RDIV2",
+  "major": 10.25,
+  "minor": 6.25,
+  "moderate": 8.25,
+  "name": "Atlantic Coast near Rudee Inlet (IN MLLW)",
+  "units": "ft"
+ },
  "RICV": {
   "action": 6,
   "datum": "NAVD88",
@@ -119,6 +295,26 @@
   "name": "James River (VA) at Richmond Locks",
   "units": "ft"
  },
+ "SAXV": {
+  "action": 4,
+  "datum": "MLLW",
+  "lid": "SAXV2",
+  "major": 6.5,
+  "minor": 4.5,
+  "moderate": 5.5,
+  "name": "Chesapeake Bay near Starling Creek at Saxis (IN MLLW)",
+  "units": "ft"
+ },
+ "SGSM": {
+  "action": 2.5,
+  "datum": "MLLW",
+  "lid": "SGSM2",
+  "major": 5,
+  "minor": 3.5,
+  "moderate": 4,
+  "name": "St. George Creek at Straits Point (IN MLLW)",
+  "units": "ft"
+ },
  "SLIM": {
   "action": 2.5,
   "datum": "MLLW",
@@ -127,6 +323,26 @@
   "minor": 3,
   "moderate": 4,
   "name": "Patuxent River at Solomons Island (IN MLLW)",
+  "units": "ft"
+ },
+ "SLRV": {
+  "action": 3,
+  "datum": "NAVD88",
+  "lid": "SLRV2",
+  "major": 5,
+  "minor": 3.5,
+  "moderate": 4,
+  "name": "Salters Creek at 25th Street",
+  "units": "ft"
+ },
+ "SMSV": {
+  "action": 3.25,
+  "datum": "gauge",
+  "lid": "SMSV2",
+  "major": 4.5,
+  "minor": 3.5,
+  "moderate": 4,
+  "name": "Pagan River at Smithfield Station (IN MLLW)",
   "units": "ft"
  },
  "SWPT": {
@@ -258,16 +474,6 @@
   "name": "Thalia Creek at Route 58 in Thalia",
   "units": "ft"
  },
- "USWN": {
-  "action": 4.5,
-  "datum": "NAVD88",
-  "lid": "WNCV2",
-  "major": 8,
-  "minor": 5.5,
-  "moderate": 6.5,
-  "name": "West Neck Creek near Mapleton",
-  "units": "ft"
- },
  "WACH": {
   "action": 6,
   "datum": "MLLW",
@@ -288,6 +494,16 @@
   "name": "Washington Channel at SW Waterfront (IN MLLW)",
   "units": "ft"
  },
+ "WCKV": {
+  "action": 2.5,
+  "datum": "MLLW",
+  "lid": "WCKV2",
+  "major": 4,
+  "minor": 3,
+  "moderate": 3.5,
+  "name": "Piankatank River above Wharf Creek near Hudgins VA (IN MLLW)",
+  "units": "ft"
+ },
  "WMPT": {
   "action": 2.5,
   "datum": "MLLW",
@@ -296,6 +512,46 @@
   "minor": 3,
   "moderate": 3.5,
   "name": "Chesapeake Bay at Windmill Point (IN MLLW)",
+  "units": "ft"
+ },
+ "WRDV": {
+  "action": 3,
+  "datum": "NAVD88",
+  "lid": "WRDV2",
+  "major": 5,
+  "minor": 3.5,
+  "moderate": 4,
+  "name": "Warwick River at Denbigh Blvd",
+  "units": "ft"
+ },
+ "WRSV": {
+  "action": 4.5,
+  "datum": "NAVD88",
+  "lid": "WRSV2",
+  "major": 7.5,
+  "minor": 5,
+  "moderate": 6.25,
+  "name": "Warwick River at Shellabarger Dr",
+  "units": "ft"
+ },
+ "WRVV": {
+  "action": 4,
+  "datum": "MLLW",
+  "lid": "WRVV2",
+  "major": 6.5,
+  "minor": 4.5,
+  "moderate": 5.5,
+  "name": "Ware River near Schley (IN MLLW)",
+  "units": "ft"
+ },
+ "WSPV": {
+  "action": 4.5,
+  "datum": "MLLW",
+  "lid": "WSPV2",
+  "major": 7,
+  "minor": 5,
+  "moderate": 6,
+  "name": "York River near West Point (IN MLLW)",
   "units": "ft"
  },
  "YRCG": {

@@ -83,7 +83,7 @@ def xhw_threshold(datum, d, levels_mllw, navd88):
 
 
 def fore72(site, st, info, d, grid, t0, cols, prim, cone, chances, m30, levels_mllw, guidance, source, updated,
-           extra=None):
+           extra=None, estimated=()):
     """fore72 files. prim: station.primary() output; cone: (p10, p90, label) on the grid; chances:
     {category: 0-1} of reaching it in 72 h; m30: ft MLLW. Returns the XHW peaks per datum."""
     lead = STN.lead_h(grid, t0)
@@ -111,6 +111,7 @@ def fore72(site, st, info, d, grid, t0, cols, prim, cone, chances, m30, levels_m
         hdr = header(st, "fore72", datum, updated, source, guidance=guidance, uncertainty=cone_label,
                      m30_ft=None if m30 is None else round(m30 + sh, 3),
                      flood_levels_ft=flood_lv or None,
+                     flood_levels_estimated=[k for k in flood.CATEGORIES if k in estimated and k in flood_lv] or None,
                      chance_of_reaching_within_72h={k: round(v, 3) for k, v in (chances or {}).items()} or None,
                      xhw_threshold_ft=None if thr is None else round(thr + sh, 2), xhw_peaks=peaks, **(extra or {}))
         write_json(base + ".json", FORE72_HEAD, rows, hdr)
@@ -133,14 +134,14 @@ def fore72(site, st, info, d, grid, t0, cols, prim, cone, chances, m30, levels_m
             {"data": C.pts(grid[fut], prim["residual"][fut]), "type": "line", "color": C.RESIDUAL,
              "name": "Residual Forecast", "dashStyle": "Dash"},
         ]
-        lines, hat, hk = C.datum_lines(d, datum, info["navd88"], levels_mllw, chances, m30)
+        lines, hat, hk = C.datum_lines(d, datum, info["navd88"], levels_mllw, chances, m30, estimated)
         C.page(base + ".html", f"72 Hour StormSense Forecast for {st}", t0, datum, series, lines, hat, hk,
                guidance=f"{guidance}; shaded cone: {cone_label}")
     return out
 
 
 # --- 7day / 30day ------------------------------------------------------------------------------------
-def hindcast(site, prod, days, st, info, d, obs, tide_fn, levels_mllw, updated, source):
+def hindcast(site, prod, days, st, info, d, obs, tide_fn, levels_mllw, updated, source, estimated=()):
     t, v = obs
     t_last = t[-1]
     sel = t > t_last - timedelta(days=days)
@@ -158,7 +159,7 @@ def hindcast(site, prod, days, st, info, d, obs, tide_fn, levels_mllw, updated, 
         series = [{"data": C.pts(t, v + sh, gap), "type": "line", "color": "red", "name": "Observed", "zIndex": 3},
                   {"data": C.pts(t, tide + sh), "type": "line", "color": "blue", "name": "Astronomic Tide"},
                   {"data": C.pts(t, v - tide, gap), "type": "line", "color": C.RESIDUAL, "name": "Residual"}]
-        lines, hat, hk = C.datum_lines(d, datum, info["navd88"], levels_mllw)
+        lines, hat, hk = C.datum_lines(d, datum, info["navd88"], levels_mllw, estimated=estimated)
         C.page(base + ".html", f"{days} Day StormSense Observations for {st}", t_last, datum, series, lines, hat, hk,
                guidance=f"Observations: {source}")
     return True
@@ -191,7 +192,7 @@ def ens_series(grid, cols, sh, t0):
     return s
 
 
-def ens72(site, st, info, d, grid, t0, cols, notes, levels_mllw, tables, updated):
+def ens72(site, st, info, d, grid, t0, cols, notes, levels_mllw, tables, updated, estimated=()):
     """ens72 files: chart with the three skill tables under it, csv and json."""
     members_here = [STN.MEMBERS[k][0] for k in STN.MEMBERS if k in cols]
     guide = (f"StormSense Ensemble: {len(members_here)} forecasts; model guidance lined up with the gauge's last "
@@ -211,6 +212,6 @@ def ens72(site, st, info, d, grid, t0, cols, notes, levels_mllw, tables, updated
                         for r in rows]}
         with open(base + ".json", "w") as f:
             json.dump(doc, f, separators=(",", ":"))
-        lines, hat, hk = C.datum_lines(d, datum, info["navd88"], levels_mllw)
+        lines, hat, hk = C.datum_lines(d, datum, info["navd88"], levels_mllw, estimated=estimated)
         C.page(base + ".html", f"72 Hour StormSense Ensemble for {st}", t0, datum, ens_series(grid, cols, sh, t0),
                lines, hat, hk, guidance=guide, after_html=below)

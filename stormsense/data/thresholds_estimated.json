@@ -1,0 +1,151 @@
+{
+ "_about": "Estimated flood categories (ft NAVD88) for StormSense stations where the National Weather Service has not set them. Charts, JSON and the inundation maps label them 'Est.'. Method (2026-11-28): the mean of (1) the NWS categories of the three nearest NWS tide gauges carried over as heights above mean higher high water (inverse-distance weights) and (2) impact levels read from the inundation tables (CoNED 1 m topobathy DEM, VGIN road centrelines and building footprints within 3 km of the gauge): Action from the level flooding the first 1% of low roads, 0.25 mi of road and 10 buildings; Minor, Moderate and Major from the same plus the first 100 buildings, each shifted by its median offset from the NWS categories at the gauges NWS does cover. Checked by leaving each of the 51 NWS tide gauges out: mean absolute error 0.44 ft (Action), 0.50 (Minor), 0.55 (Moderate), 0.78 (Major). Categories at least 0.25 ft apart. Replace a row when NWS sets the gauge's own.",
+ "same_site": {
+  "USCB": "CHIV",
+  "USSC": "SAXV",
+  "USAR": "CRSM",
+  "USLN-X": "USLN"
+ },
+ "_same_site": "Stations reading the same place as a gauge NWS covers (USCB, USSC and USAR are the same USGS sites as CHIV2, SAXV2 and CRSM2; USLN-X is the webcam at USLN): they take that gauge's NWS categories, carried over in NAVD88.",
+ "stations": {
+  "BPAD": {
+   "categories": {
+    "action": 3.7,
+    "minor": 4.0,
+    "moderate": 5.5,
+    "major": 7.0
+   },
+   "basis": "MHHW transfer from WADC, AXTV, LSPV; first flooded roads and buildings within 3 km (386 road pieces, 2 buildings at or below 10 ft)"
+  },
+  "BRDH": {
+   "categories": {
+    "action": 2.0,
+    "minor": 2.5,
+    "moderate": 3.4,
+    "major": 4.3
+   },
+   "basis": "MHHW transfer from USHR, USFM, SLRV; first flooded roads and buildings within 3 km (6455 road pieces, 2078 buildings at or below 10 ft)"
+  },
+  "CNRC": {
+   "categories": {
+    "action": 3.1,
+    "minor": 3.7,
+    "moderate": 4.5,
+    "major": 6.0
+   },
+   "basis": "MHHW transfer from DAHL, LSPV, AXTV; first flooded roads and buildings within 3 km (62 road pieces, 24 buildings at or below 10 ft)"
+  },
+  "DPCV": {
+   "categories": {
+    "action": 3.2,
+    "minor": 3.6,
+    "moderate": 4.6,
+    "major": 5.6
+   },
+   "basis": "MHHW transfer from MNPT, PCCV, USBC; first flooded roads and buildings within 3 km (18869 road pieces, 5280 buildings at or below 10 ft)"
+  },
+  "GS01": {
+   "categories": {
+    "action": 2.7,
+    "minor": 3.2,
+    "moderate": 4.1,
+    "major": 5.4
+   },
+   "basis": "MHHW transfer from WSPV, USJT, JPHV; first flooded roads and buildings within 3 km (1773 road pieces, 383 buildings at or below 10 ft)"
+  },
+  "GS02": {
+   "categories": {
+    "action": 2.5,
+    "minor": 3.0,
+    "moderate": 3.9,
+    "major": 4.8
+   },
+   "basis": "MHHW transfer from WSPV, JPHV, RAPV; first flooded roads and buildings within 3 km (739 road pieces, 76 buildings at or below 10 ft)"
+  },
+  "IHDM": {
+   "categories": {
+    "action": 3.1,
+    "minor": 3.8,
+    "moderate": 4.1,
+    "major": 5.6
+   },
+   "basis": "MHHW transfer from LSPV, AXTV, WADC; no prepared roads or buildings within 3 km (MHHW transfer only)"
+  },
+  "LENM": {
+   "categories": {
+    "action": 1.9,
+    "minor": 2.5,
+    "moderate": 3.5,
+    "major": 4.7
+   },
+   "basis": "MHHW transfer from SLIM, SGSM, DAHL; no prepared roads or buildings within 3 km (MHHW transfer only)"
+  },
+  "USBB": {
+   "categories": {
+    "action": 2.2,
+    "minor": 3.1,
+    "moderate": 4.2,
+    "major": 5.5
+   },
+   "basis": "MHHW transfer from USLR, RDIV, USLB; first flooded roads and buildings within 3 km (4993 road pieces, 1278 buildings at or below 10 ft); low confidence: Beggars Bridge Creek drains to Back Bay and Currituck Sound (wind tide, not the ocean tide)"
+  },
+  "USBK": {
+   "categories": {
+    "action": 2.6,
+    "minor": 3.2,
+    "moderate": 4.0,
+    "major": 4.9
+   },
+   "basis": "MHHW transfer from USHR, SLRV, USFM; first flooded roads and buildings within 3 km (17810 road pieces, 3190 buildings at or below 10 ft)"
+  },
+  "USBM": {
+   "categories": {
+    "action": 2.6,
+    "minor": 3.2,
+    "moderate": 4.0,
+    "major": 5.2
+   },
+   "basis": "MHHW transfer from MNPT, PCCV, HPPV; first flooded roads and buildings within 3 km (15770 road pieces, 3447 buildings at or below 10 ft)"
+  },
+  "USMB": {
+   "categories": {
+    "action": 3.8,
+    "minor": 4.5,
+    "moderate": 5.4,
+    "major": 6.6
+   },
+   "basis": "MHHW transfer from USLB, USTC, USLR; first flooded roads and buildings within 3 km (13949 road pieces, 6069 buildings at or below 10 ft)"
+  },
+  "USNC": {
+   "categories": {
+    "action": 2.2,
+    "minor": 2.7,
+    "moderate": 3.5,
+    "major": 4.6
+   },
+   "basis": "MHHW transfer from USHR, SLRV, USFM; first flooded roads and buildings within 3 km (27161 road pieces, 8302 buildings at or below 10 ft)"
+  },
+  "USSB": {
+   "categories": {
+    "action": 3.0,
+    "minor": 3.6,
+    "moderate": 4.6,
+    "major": 5.8
+   },
+   "basis": "MHHW transfer from CCHV, WACH, ONAV; first flooded roads and buildings within 3 km (683 road pieces, 172 buildings at or below 10 ft)"
+  },
+  "LSPV": {
+   "categories": {
+    "moderate": 4.5,
+    "major": 6.1
+   },
+   "basis": "NWS sets Action and Minor only; Moderate and Major estimated: MHHW transfer from AXTV, DAHL; first flooded roads and buildings within 3 km"
+  },
+  "USBC": {
+   "categories": {
+    "action": 3.2
+   },
+   "basis": "NWS sets Minor, Moderate and Major only; Action estimated as Minor - 0.5 ft, the spacing NWS uses at the nearby Elizabeth River gauges"
+  }
+ }
+}

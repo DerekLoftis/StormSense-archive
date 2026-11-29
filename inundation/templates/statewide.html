@@ -209,7 +209,7 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
         <ul class="plain">
           <li id="hr1"></li>
           <li id="hr2"></li>
-          <li>Each gauge's dot has the color of the National Weather Service flood category of its water level at the selected time: green below Action, yellow Action, orange Minor, red Moderate, purple Major. A ring around it has the color of the highest category its forecast reaches in the 72 hours.</li>
+          <li>Each gauge's dot has the color of the National Weather Service flood category of its water level at the selected time: green below Action, yellow Action, orange Minor, red Moderate, purple Major. A ring around it has the color of the highest category its forecast reaches in the 72 hours. Where NWS has set no categories for a gauge, StormSense's estimates are used and named "Est." (from the nearest NWS tide gauges' heights above mean higher high water and the first roads and buildings the elevation data floods near the gauge).</li>
           <li>Click a gauge to put its forecast in the plot. The plot and the four counts then cover only the roads and buildings nearest that gauge, so they rise and fall with its water; "Whole coastal zone" above the plot brings every gauge's back. The gray dashed gauge boundaries, when switched on under the map, show which gauge each place follows.</li>
           <li id="hr3" hidden></li>
           <li>Damage is estimated for homes only, from the assessed building value and the USACE depth-damage curves, in localities that publish assessed values.</li>
@@ -238,6 +238,9 @@ var map, depthLayer, zoneLayer, zoneLines = [], marks = {}, rings = {}, shapes =
 var CAT = {none:"#1a9850", action:"#ffe600", minor:"#ff9900", moderate:"#e60000", major:"#c800e6", open:"#0b3954", na:"#8a8f98"};
 var CAT_NAME = {none:"Below Action", action:"Action", minor:"Minor", moderate:"Moderate", major:"Major", open:"No flood levels set", na:"No reading"};
 var CAT_RANK = {na:0, open:0, none:0, action:1, minor:2, moderate:3, major:4};
+// a flood category StormSense estimated where NWS has set none: "Est." before its name
+function estK(o, k){ return !!(o && o.flood_levels_estimated && o.flood_levels_estimated.indexOf(k) >= 0); }
+function catLabel(id, c){ var o = LV.stations[id]; return c === "none" && estK(o, "action") ? "Below Est. Action" : (estK(o, c) ? "Est. " : "") + CAT_NAME[c]; }
 // water depth classes, feet: up to 0.5, 1, 2 ... 10 (Derek's ramp, light blue to navy)
 var DEPTH = ["#bfe6f5","#a6d5ef","#8cc3e9","#73b0e2","#5c9bd9","#4885cf","#386fc2","#2b59b2","#20449f","#172f8a","#0f1c73"];
 var DEPTH_LABEL = ["0.5","1","2","3","4","5","6","7","8","9","10"];
@@ -409,7 +412,7 @@ function plotChart(){
     svg += '<text x="' + (m.l - 30) + '" y="10">' + uName() + " " + dName() + '</text><text x="' + (xr + 6) + '" y="10">' + roadU(true) + '</text><text x="' + (W - 1) + '" y="10" text-anchor="end">buildings</text>';
     [0, 0.5, 1].forEach(function(f){ g = m.t + ph * (1 - f); svg += '<line x1="' + xr + '" x2="' + (xr + 4) + '" y1="' + g + '" y2="' + g + '" stroke="' + C.line + '"/><text x="' + (xr + 6) + '" y="' + (g + 3.5) + '">' + num(maxMi * MI * f) + '</text><text x="' + (W - 1) + '" y="' + (g + 3.5) + '" text-anchor="end">' + num(maxB * f) + '</text>'; });
     var fl = R.plot.flood_levels_ft || {}; ["action","minor","moderate","major"].forEach(function(k){ var fv = fl[k] == null ? null : toU(fl[k], PO); if (fv == null || fv < lo || fv > hi) return; g = yL(fv);
-      svg += '<line x1="' + m.l + '" x2="' + xr + '" y1="' + g + '" y2="' + g + '" stroke="' + C.muted + '" stroke-dasharray="3 4" stroke-width="1"/><text x="' + (xr - 4) + '" y="' + (g - 3) + '" text-anchor="end">' + k[0].toUpperCase() + k.slice(1) + " " + fv.toFixed(U.units === "m" ? 2 : 1) + '</text>'; }); }
+      svg += '<line x1="' + m.l + '" x2="' + xr + '" y1="' + g + '" y2="' + g + '" stroke="' + C.muted + '" stroke-dasharray="3 4" stroke-width="1"/><text x="' + (xr - 4) + '" y="' + (g - 3) + '" text-anchor="end">' + (estK(R.plot, k) ? "Est. " : "") + k[0].toUpperCase() + k.slice(1) + " " + fv.toFixed(U.units === "m" ? 2 : 1) + '</text>'; }); }
   else { [0, 0.5, 1].forEach(function(f){ g = m.t + ph * (1 - f); svg += '<line x1="' + m.l + '" x2="' + xr + '" y1="' + g + '" y2="' + g + '" stroke="' + C.line + '"/><text x="' + (m.l - 6) + '" y="' + (g + 3.5) + '" text-anchor="end">' + num(maxMi * MI * f) + '</text><text x="' + (W - 1) + '" y="' + (g + 3.5) + '" text-anchor="end">' + num(maxB * f) + '</text>'; });
     svg += '<text x="' + (m.l - 30) + '" y="10">' + roadU(true) + '</text><text x="' + (W - 1) + '" y="10" text-anchor="end">buildings</text>'; }
   var placed = [], end = function(t){ return scen && (t.i === 0 || t.i === n - 1) ? 1 : 0; };     // a scenario's two ends are always labelled
@@ -564,11 +567,11 @@ function declutter(){ // labels that would sit on one another: the plot's gauge,
     for (var k = 0; k < kept.length; k++){ var q = kept[k]; if (r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 1 && r.bottom > q.top - 1){ els[id].style.display = "none"; return; } }
     kept.push(r); }); }
 function gaugePopup(id){ var g = G.stations[id], s = LV.stations[id] || {}, v = level(id), t = top(id), fl = s.flood_levels_ft || {}, ot = s.obs_time ? new Date(s.obs_time) : null, o = off(id);
-  var lv = ["action","minor","moderate","major"].filter(function(k){ return fl[k] != null; }).map(function(k){ return CAT_NAME[k] + " " + fLv(fl[k], o, U.units === "m" ? 2 : 1); }).join(" · ");
+  var lv = ["action","minor","moderate","major"].filter(function(k){ return fl[k] != null; }).map(function(k){ return catLabel(id, k) + " " + fLv(fl[k], o, U.units === "m" ? 2 : 1); }).join(" · ");
   return "<b>" + id + " · " + g.name + "</b>" +
-    (s.obs_ft == null ? "" : '<span class="f">Last observed: ' + fLvU(s.obs_ft, o) + paren(alt(s.obs_ft, o)) + (ot ? ", " + fShort.format(ot) : "") + " · " + CAT_NAME[cat(id, s.obs_ft)] + "</span>") +
-    (v == null || T.obs ? "" : '<span class="f">' + (T.view === "scen" ? "At this level: " : "At the selected time: ") + fLv(v, o) + " " + uName() + " · " + CAT_NAME[cat(id, v)] + "</span>") +
-    (t ? '<span class="f">Highest forecast in 72 hours: ' + fLv(t.v, o) + " " + uName() + ", " + fShort.format(new Date(Date.parse(LV.t0) + t.i * LV.step_min * 60000)) + " · " + CAT_NAME[cat(id, t.v)] + "</span>" : "") +
+    (s.obs_ft == null ? "" : '<span class="f">Last observed: ' + fLvU(s.obs_ft, o) + paren(alt(s.obs_ft, o)) + (ot ? ", " + fShort.format(ot) : "") + " · " + catLabel(id, cat(id, s.obs_ft)) + "</span>") +
+    (v == null || T.obs ? "" : '<span class="f">' + (T.view === "scen" ? "At this level: " : "At the selected time: ") + fLv(v, o) + " " + uName() + " · " + catLabel(id, cat(id, v)) + "</span>") +
+    (t ? '<span class="f">Highest forecast in 72 hours: ' + fLv(t.v, o) + " " + uName() + ", " + fShort.format(new Date(Date.parse(LV.t0) + t.i * LV.step_min * 60000)) + " · " + catLabel(id, cat(id, t.v)) + "</span>" : "") +
     (lv ? '<span class="f">' + lv + " " + uName() + " " + dName() + "</span>" : "") + (s.follows ? '<span class="f">No forecast of its own in this run: it follows ' + s.follows + ".</span>" : "") +
     (g.used ? '<span class="f">Its forecast and the roads and buildings nearest it are in the plot and the counts now.</span>' : '<span class="f">No prepared locality has roads or buildings nearest this gauge. Its forecast is in the plot now.</span>'); }
 function selectGauge(id){ if (!LV.stations[id] || !G.stations[id]) return; PG = {id:id, name:G.stations[id].name};
