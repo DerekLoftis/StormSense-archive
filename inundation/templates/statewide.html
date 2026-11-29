@@ -280,7 +280,7 @@ function alt(v, o){ if (o == null) return ""; var m = U.datum === "MLLW"; return
 function fLen(v, d){ return (v * uf()).toFixed(d == null ? 2 : d) + " " + uName(); }      // a depth or a difference of two levels
 function tidy(v, d){ return String(parseFloat(v.toFixed(d))); }
 function fLenT(v){ return tidy(v * uf(), 2) + " " + uName(); }
-function mi(v){ return U.units === "m" ? v * KM_MI : v; }        // road miles, as miles or kilometres
+function mi(v){ return U.units === "m" ? v * KM_MI : v; }        // road miles, as miles or kilometers
 function roadU(long){ return U.units === "m" ? "km" : long ? "miles" : "mi"; }
 function paren(t){ return t ? " (" + t + ")" : ""; }
 function off(id){ var g = G.stations[id]; return g && g.mllw != null ? g.mllw : ro(); }        // NAVD88 above MLLW at a gauge
@@ -295,7 +295,7 @@ function cat(id, v){ if (v == null) return "na"; var fl = (LV.stations[id] || {}
 function top(id){ var s = LV.stations[id], a = s && (s[T.mode] || s.f), hi = null, at = -1; if (!a) return null; for (var i = 0; i < a.length; i++) if (a[i] != null && (hi == null || a[i] > hi)){ hi = a[i]; at = i; } return hi == null ? null : {v:hi, i:at}; }
 function stepLabel(i){ return T.view === "scen" ? scenDisp(i).toFixed(2) + " " + uName() + " " + dName() : fShort.format(tAt(i)); }
 
-// Longitude and latitude to UTM (GRS80, Krueger's series to n^3: good to a millimetre); the areas' grids are in UTM
+// Longitude and latitude to UTM (GRS80, Krueger's series to n^3: good to a millimeter); the areas' grids are in UTM
 function utm(lon, lat, epsg){ var zone = epsg % 100, lon0 = zone * 6 - 183, a = 6378137, f = 1 / 298.257222101, n = f / (2 - f), n2 = n * n, n3 = n2 * n;
   var Ar = a / (1 + n) * (1 + n2 / 4 + n2 * n2 / 64), al = [n / 2 - 2 / 3 * n2 + 5 / 16 * n3, 13 / 48 * n2 - 3 / 5 * n3, 61 / 240 * n3];
   var phi = lat * Math.PI / 180, lam = (lon - lon0) * Math.PI / 180, q = 2 * Math.sqrt(n) / (1 + n);
@@ -345,7 +345,7 @@ function texts(){ var pd = G.ponded_ft, fd = G.flooded_ft, ml = U.datum === "MLL
   $("hr1").textContent = "The blues show how deep the water stands, in 5 m cells: each gauge's level at the selected time minus the ground, where the water can reach from tidal water. They are drawn over the land when it floods" + (R.v3 ? " and always in the rivers, creeks and bay, where they deepen as the tide rises and pale as it falls" : "") + ". Every cell follows its nearest StormSense gauge.";
   $("hr2").textContent = "Road centerlines from VGIN are cut into 5 m pieces: a piece counts as ponded once the water over it is " + fLenT(pd) + " deep and as flooded once it is more than " + fLenT(fd) + " deep. A building footprint (VGIN's, or FEMA's outline where VGIN has none) counts once the water stands more than " + fLenT(fd) + " over the ground at the building. Counts between two levels of the flood grids (" + fLenT(G.levels.step) + " apart) are read off a straight line.";
   var h3 = $("hr3"); h3.hidden = !ml && U.units === "ft";
-  h3.textContent = "Levels are shown in " + (U.units === "m" ? "meters" : "feet") + (ml ? " above MLLW, mean lower low water at each gauge. The flood grids are on NAVD88; a level on MLLW is the NAVD88 level plus that gauge's own offset" + (g ? " (" + (g.navd88_above_mllw_ft * uf()).toFixed(2) + " " + uName() + " at " + g.name + ")" : "") + ", so the same water has a different number at each gauge." : " above NAVD88.") + (U.units === "m" ? " Road lengths are in kilometres." : "");
+  h3.textContent = "Levels are shown in " + (U.units === "m" ? "meters" : "feet") + (ml ? " above MLLW, mean lower low water at each gauge. The flood grids are on NAVD88; a level on MLLW is the NAVD88 level plus that gauge's own offset" + (g ? " (" + (g.navd88_above_mllw_ft * uf()).toFixed(2) + " " + uName() + " at " + g.name + ")" : "") + ", so the same water has a different number at each gauge." : " above NAVD88.") + (U.units === "m" ? " Road lengths are in kilometers." : "");
   $("scenNote").textContent = "Scenario: drag the slider or the plot to set one water level for every gauge, from 0 to " + tidy(scenDisp(R.scen.n - 1), 2) + " " + uName() + " " + dName() + (ml && g ? " at " + g.name + " (the same NAVD88 level at every gauge)" : "") + " in " + R.scen.st + " " + uName() + " steps. No forecast is involved: the depths, the roads and the buildings follow the level you set.";
   $("ramp").innerHTML = "<b>Water depth (" + uName() + ")</b>" + DEPTH.map(function(h, i){ var v = +DEPTH_LABEL[i]; return '<span><i style="background:' + h + '"></i>' + (i === 0 ? "≤" : "") + (U.units === "m" ? (v * M_FT).toFixed(v < 1 ? 2 : 1) : DEPTH_LABEL[i]) + "</span>"; }).join("");
   $("bScope").textContent = "Nearest " + PG.id; Array.prototype.forEach.call(document.querySelectorAll("#scope button"), function(b){ b.setAttribute("aria-pressed", String((b.getAttribute("data-v") === "gauge") === !!SC)); });
@@ -389,7 +389,7 @@ function table(){ var rows = G.areas.map(function(a){ return {a:a, c:counts(a, l
 function nice(max){ if (max <= 0) return 1; var p = Math.pow(10, Math.floor(Math.log10(max))), m = max / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
 function num(v){ return v >= 10 || v === 0 || v === Math.round(v) ? Math.round(v).toLocaleString() : v.toFixed(1); }
 function ticks(){ var out = [], i;
-  if (A.kind === "scen"){ var ev = U.units === "m" ? 0.5 : 2;       // 0, 2 ... 10 ft or 0, 0.5 ... 3 m: both ends are labelled
+  if (A.kind === "scen"){ var ev = U.units === "m" ? 0.5 : 2;       // 0, 2 ... 10 ft or 0, 0.5 ... 3 m: both ends are labeled
     for (i = 0; i < A.n; i++){ var lv = scenDisp(i); if (Math.abs(lv / ev - Math.round(lv / ev)) < 1e-6) out.push({i:i, label:lv + " " + uName()}); } return out; }
   var f = new Intl.DateTimeFormat("en-US", {timeZone:TZ, hour:"numeric", minute:"numeric", hourCycle:"h23"});
   for (i = 1; i < A.n - 1; i++){ var p = f.formatToParts(tAt(i)), hr = 0, mn = 0; p.forEach(function(q){ if (q.type === "hour") hr = +q.value; if (q.type === "minute") mn = +q.value; });
@@ -415,7 +415,7 @@ function plotChart(){
       svg += '<line x1="' + m.l + '" x2="' + xr + '" y1="' + g + '" y2="' + g + '" stroke="' + C.muted + '" stroke-dasharray="3 4" stroke-width="1"/><text x="' + (xr - 4) + '" y="' + (g - 3) + '" text-anchor="end">' + (estK(R.plot, k) ? "Est. " : "") + k[0].toUpperCase() + k.slice(1) + " " + fv.toFixed(U.units === "m" ? 2 : 1) + '</text>'; }); }
   else { [0, 0.5, 1].forEach(function(f){ g = m.t + ph * (1 - f); svg += '<line x1="' + m.l + '" x2="' + xr + '" y1="' + g + '" y2="' + g + '" stroke="' + C.line + '"/><text x="' + (m.l - 6) + '" y="' + (g + 3.5) + '" text-anchor="end">' + num(maxMi * MI * f) + '</text><text x="' + (W - 1) + '" y="' + (g + 3.5) + '" text-anchor="end">' + num(maxB * f) + '</text>'; });
     svg += '<text x="' + (m.l - 30) + '" y="10">' + roadU(true) + '</text><text x="' + (W - 1) + '" y="10" text-anchor="end">buildings</text>'; }
-  var placed = [], end = function(t){ return scen && (t.i === 0 || t.i === n - 1) ? 1 : 0; };     // a scenario's two ends are always labelled
+  var placed = [], end = function(t){ return scen && (t.i === 0 || t.i === n - 1) ? 1 : 0; };     // a scenario's two ends are always labeled
   [false, true].forEach(function(noon){ R.ticks.slice().sort(function(a, b){ return end(b) - end(a); }).forEach(function(t){ var xx = x(t.i); if ((t.label === "noon") !== noon) return;
     if (!noon) svg += '<line x1="' + xx + '" x2="' + xx + '" y1="' + (m.t + ph) + '" y2="' + (m.t + ph + 4) + '" stroke="' + C.line + '"/>';
     if ((!end(t) && (xx < m.l + 12 || xx > xr - 12)) || placed.some(function(q){ return Math.abs(q - xx) < (scen ? 34 : 46); })) return;
