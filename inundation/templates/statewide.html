@@ -573,7 +573,8 @@ function gaugePopup(id){ var g = G.stations[id], s = LV.stations[id] || {}, v = 
     (v == null || T.obs ? "" : '<span class="f">' + (T.view === "scen" ? "At this level: " : "At the selected time: ") + fLv(v, o) + " " + uName() + " · " + catLabel(id, cat(id, v)) + "</span>") +
     (t ? '<span class="f">Highest forecast in 72 hours: ' + fLv(t.v, o) + " " + uName() + ", " + fShort.format(new Date(Date.parse(LV.t0) + t.i * LV.step_min * 60000)) + " · " + catLabel(id, cat(id, t.v)) + "</span>" : "") +
     (lv ? '<span class="f">' + lv + " " + uName() + " " + dName() + "</span>" : "") + (s.follows ? '<span class="f">No forecast of its own in this run: it follows ' + s.follows + ".</span>" : "") +
-    (g.follows ? '<span class="f">Its sensor sees only the top of the tide, so it stands on ' + g.follows + "'s tide and forecast, and the map takes no water levels from it. Its forecast is in the plot now.</span>" :
+    (g.follows && g.sets_inundation ? '<span class="f">Its sensor sees only the top of the tide, so its forecast is ' + g.follows + "'s tide and forecast with this creek's own rise above it. The roads and buildings nearest it follow it. Its forecast is in the plot now.</span>" :
+     g.follows ? '<span class="f">Its sensor sees only the top of the tide, so it stands on ' + g.follows + "'s tide and forecast, and the map takes no water levels from it. Its forecast is in the plot now.</span>" :
      g.used ? '<span class="f">Its forecast and the roads and buildings nearest it are in the plot and the counts now.</span>' : '<span class="f">No prepared locality has roads or buildings nearest this gauge. Its forecast is in the plot now.</span>'); }
 function selectGauge(id){ if (!LV.stations[id] || !G.stations[id]) return; PG = {id:id, name:G.stations[id].name};
   if (T.view !== "scen"){ R.plot = LV.stations[id]; } setScope(id); }

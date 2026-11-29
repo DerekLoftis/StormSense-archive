@@ -1,10 +1,12 @@
 {
- "_about": "Stations that stand on another gauge's tide and forecast. Their own sensor cannot see the whole tide, so the run models the named gauge's record and publishes it here: the station's datum sheet is that gauge's with NAVD88 lowered by above_gauge_ft (the same numbers above MLLW then read above_gauge_ft higher in NAVD88), no published level goes below floor_ft (the station's own stage, where its channel holds its own water at low tide), and the observations drawn and scored are the station's own readings.",
+ "_about": "Stations that stand on another gauge's tide and forecast. Their own sensor cannot see the whole tide, so the run models the named gauge's record and publishes it here: the station's datum sheet is that gauge's with NAVD88 lowered by above_gauge_ft (the same numbers above MLLW then read above_gauge_ft higher in NAVD88), no published level goes below floor_ft (the station's own stage, where its channel holds its own water at low tide), and the observations drawn and scored are the station's own readings. sets_inundation true: the station's own water does stand above_gauge_ft above the named gauge's (not a datum offset), so the inundation maps take the water along its creek from the station's published forecast; without it the maps draw the station but take no levels from it.",
  "HPKV": {
   "gauge": "AXTV",
   "above_gauge_ft": 0.31,
   "floor_ft": 1.57,
-  "basis": "30 Oct to 28 Nov 2026, hourly: above 1.9 ft the stage is the Potomac at Alexandria's level (ft NAVD88) plus 0.32 ft (5th to 95th percentile 0.22 to 0.40; plus 0.31 at the 46 high waters, 0.27 at the 6.58 ft peak of 27 Nov). The stage rests on 1.55 to 1.57 ft about a third of the time and drains back to it slowly after each high water. NWPS gives no datum for this gauge."
+  "basis": "30 Oct to 28 Nov 2026, hourly: above 1.9 ft the stage is the Potomac at Alexandria's level (ft NAVD88) plus 0.32 ft (5th to 95th percentile 0.22 to 0.40; plus 0.31 at the 46 high waters, 0.27 at the 6.58 ft peak of 27 Nov). The stage rests on 1.55 to 1.57 ft about a third of the time and drains back to it slowly after each high water. NWPS gives no datum for this gauge.",
+  "sets_inundation": true,
+  "confirmed": "Derek, 2026-11-29: the 0.31 ft is water, not datum. Cameron Run is a rainwater drainage canal into Hunting Creek, which drains to the Potomac, and stands 0.31 ft higher than the river, like Hooff Run beside it; sensors in such canals miss the bottom of the tide but are invaluable for detecting upper watershed flooding."
  },
  "CHVM": {
   "gauge": "WADC",

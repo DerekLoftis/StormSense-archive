@@ -117,10 +117,14 @@ def test_nearest_gauge_and_huc12_override():
     ok = {s["station"] for s in tether.stations()}
     assert all(set(tether.group(v)) <= ok for v in tether.overrides().values() if v != "-")
     assert all(s["lat"] and not s["station"].startswith(("NN", "VB")) for s in tether.stations())
-    # a gauge whose low tides hit bottom is drawn on the map but never sets the water on roads and buildings
-    assert {"HPKV", "CHVM"} <= set(tether.followers()) and not {"HPKV", "CHVM"} & ok
+    # a gauge whose low tides hit bottom is drawn on the map but never sets the water on roads and buildings, unless
+    # its own water is known to stand above its gauge's (Cameron Run, Derek 2026-11-29)
+    assert {"HPKV", "CHVM"} <= set(tether.followers()) and "CHVM" not in ok
+    assert tether.followers(water=True) == {"HPKV": "AXTV"} and "HPKV" in ok
     shown = {s["station"]: s for s in tether.stations(shown=True)}
     assert shown["CHVM"]["follows"] == "WADC" and shown["HPKV"]["follows"] == "AXTV" and "follows" not in shown["SWPT"]
+    assert shown["HPKV"].get("sets_inundation") and not shown["CHVM"].get("sets_inundation")
+    assert tether.overrides()["020700100302"] == "HPKV|AXTV"          # Cameron Run and Hunting Creek
 
 
 def test_station_levels_reads_the_published_navd_files(tmp_path):

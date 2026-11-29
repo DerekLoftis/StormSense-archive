@@ -24,30 +24,35 @@ WBD = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/Watersh
 FOLLOWS = os.path.join(HERE, "..", "stormsense", "data", "follows.json")
 
 
-def followers(path=FOLLOWS):
+def followers(path=FOLLOWS, water=False):
     """{station: gauge it follows}: gauges whose sensor bottoms out at low tide (Cameron Run, Beaverdam Creek), so the
-    run stands them on another gauge's tide and forecast (stormsense/data/follows.json)."""
+    run stands them on another gauge's tide and forecast (stormsense/data/follows.json). water=True: only those whose
+    own water is known to stand above_gauge_ft above that gauge's (`sets_inundation`; Cameron Run, Derek 2026-11-29),
+    whose published forecast the maps may set the water on roads and buildings by."""
     if not os.path.exists(path):
         return {}
     with open(path) as fh:
-        return {k: v["gauge"] for k, v in json.load(fh).items() if not k.startswith("_")}
+        return {k: v["gauge"] for k, v in json.load(fh).items() if not k.startswith("_") and (v.get("sets_inundation") or not water)}
 
 
 def stations(path=STATIONS, shown=False):
     """Gauges a feature may be tethered to: located, not a stand-in for another gauge, observations trusted, and
     seeing the whole tide. A gauge that follows another (its low tides hit bottom) never sets the water on roads and
     buildings (Derek, 2026-11-29: include them in the map, but don't derive inundation levels from them); shown=True
-    adds those, with `follows`, for drawing on the map."""
-    out, follow = [], followers()
+    adds those, with `follows`, for drawing on the map. The exception is a follower whose water is known to stand above
+    its gauge's (`sets_inundation` in follows.json: Cameron Run at Huntington, 0.31 ft above the Potomac at
+    Alexandria, Derek 2026-11-29): it is a gauge like any other, with `follows` and `sets_inundation` kept for the map."""
+    out, follow, water = [], followers(), followers(water=True)
     with open(path, newline="") as fh:
         for r in csv.DictReader(fh):
             if not r["lat"] or not r["lon"] or r.get("alias_of") or r.get("suspect_obs"):
                 continue
-            if r["station"] in follow and not shown:
+            if r["station"] in follow and r["station"] not in water and not shown:
                 continue
             out.append({"station": r["station"], "name": r["name"], "lat": float(r["lat"]), "lon": float(r["lon"]),
                         "navd88_above_mllw_ft": float(r["navd88_above_mllw_ft"]) if r.get("navd88_above_mllw_ft") else None,
-                        "noaa": "coops:" in (r.get("obs") or ""), **({"follows": follow[r["station"]]} if r["station"] in follow else {})})
+                        "noaa": "coops:" in (r.get("obs") or ""), **({"follows": follow[r["station"]]} if r["station"] in follow else {}),
+                        **({"sets_inundation": True} if r["station"] in water else {})})
     return out
 
 

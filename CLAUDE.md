@@ -73,7 +73,10 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   the two read the same numbers: HPKV's datum sheet is AXTV's with NAVD88 0.31 ft lower), then publishes it with
   nothing below its floor (`build.hold`), its own readings as Observed and as the truth it is scored on, and no m30
   line. Readings resting on the floor are not a stuck sensor (`obs.qc_flags` `floor`). Its NWS levels (10/11/14/17 ft)
-  are for river floods. Whether the 0.31 ft is water or the gauge's datum is not known.
+  are for river floods. The 0.31 ft is water, not datum (Derek, 2026-11-29: Cameron Run, like Hooff Run beside it, is
+  a rainwater drainage canal into Hunting Creek and on to the Potomac, so its sensor misses the bottom of the tide but
+  is invaluable for upper watershed flooding), so `follows.json` marks it `sets_inundation` and the inundation maps put
+  the Cameron Run / Hunting Creek watershed (HUC-12 020700100302, Hooff Run included) on the nearer of HPKV and AXTV.
 - Sensors on VDEM's map (VFMS, vdem.greenstream.io; Derek 2026-11-29: assume every VFMS sensor broadcasts NAVD88, add
   the VIMS Mathews sensors first, then HRPDC's, then Newport News's and Virginia Beach's GreenStream sites under new
   ids): `stormsense/vdem.py` reads the map's own WebSocket feed (no key) for the source `vdem:<site id without SITE#>`;
@@ -105,7 +108,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   NAVD88), which bottoms out like HPKV: it follows WADC + 0.07 ft with a 0.15 ft NAVD88 floor (`follows.json`; 37% of
   readings rest on 0.13 to 0.18 ft) and rises with rain as well. Est. levels for both by MHHW transfer from WADC and AXTV.
   The inundation maps draw a gauge that follows another but never take their water levels from it (`inundation`
-  `tether.stations` leaves out every station with `follows`).
+  `tether.stations` leaves out every station with `follows`), except one marked `sets_inundation` (HPKV).
 - Station ids renamed 2026-11-29 (Derek: the USGS gauges take the 4-character ids proposed in his workbook's StormSense
   Ensemble tab, GS01 and GS02 become CRAM and PRLL; he moves the VIMS StormSense pages to them within a week):
   USFM FTMV, USJT JSFV, USLI LHNV, USPT ELZV, USSF NMDV, USBK BKNV, USBC BLYV, USHR HMNV, USLB LONV, USLR LRBV, USLN LTCV, USNC NMCV, USTC THAV, USWN WNMV, USSB NCSV, USMB BCMV, USBM BMCV, USPA EREV, GS01 CRAM, GS02 PRLL.
