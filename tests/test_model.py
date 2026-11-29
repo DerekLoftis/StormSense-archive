@@ -33,6 +33,20 @@ def test_qc_drops_spikes_range_and_stuck_runs():
     assert len(tq) > len(t) - 25
 
 
+def test_qc_keeps_the_tide_of_an_hourly_gauge():
+    # Bladensburg (BLDM2) reports hourly: 15 readings span most of a tide, and the spike check took
+    # the tide itself for spikes (6 readings of 707 kept on 29 Nov 2026)
+    t, v = series(24 * 10, step_min=60, f=lambda h: 1.3 + 1.5 * np.cos(2 * np.pi * h / 12.42))
+    v = v.copy()
+    v[100] += 3.0
+    tq, vq = obs.qc(t, v)
+    assert t[100] not in set(tq) and len(tq) >= len(t) - 3
+    # off the 6-minute clock (readings at :55): the hours between readings are filled in, not dropped
+    t2 = np.array([x + timedelta(minutes=55) for x in tq])
+    g, _ = obs.on_six_minutes(t2, vq)
+    assert len(g) > 9 * len(t2)
+
+
 def test_qc_flags_keep_every_reading_and_say_why():
     t, v = series(24)
     v = v.copy()

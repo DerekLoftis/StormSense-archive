@@ -250,7 +250,14 @@ STEP_GAP = timedelta(hours=3)        # readings further apart than this are not 
 STEP_HOLD = timedelta(hours=6)       # a jump not undone within this long is a real shift: kept
 
 
-def _spike_ok(v, window=15, tol=0.5):
+def _spike_ok(v, window=15, tol=0.5, t=None):
+    """True where a reading lies within tol ft of the running median of `window` readings. For a gauge that
+    reports less often than every 16 minutes (t given) the window is cut to the readings within 4 hours, so that
+    the tide itself is not taken for spikes (Bladensburg, hourly: 15 readings span most of a tide)."""
+    if t is not None and len(t) > 2:
+        step = float(np.median(np.diff([x.timestamp() for x in t])))
+        if step > 4 * 3600 / window:
+            window = max(3, int(4 * 3600 / step) | 1)
     if len(v) <= window:
         return np.ones(len(v), bool)
     import pandas as pd
@@ -383,7 +390,7 @@ def qc_flags(t, v, lo=-4.0, hi=14.0, floor=None, false=None):
     idx = np.where(flags == 0)[0]
     flags[idx[~_false_ok(t[idx], v[idx], false)]] = 5
     idx = np.where(flags == 0)[0]
-    flags[idx[~_spike_ok(v[idx])]] = 2
+    flags[idx[~_spike_ok(v[idx], t=t[idx])]] = 2
     idx = np.where(flags == 0)[0]
     flags[idx[~_step_ok(t[idx], v[idx])]] = 4
     idx = np.where(flags == 0)[0]
@@ -428,10 +435,12 @@ def without_bridges(v, n=BRIDGE_N, tol=0.0021):
 
 def on_six_minutes(t, v, max_gap=MAX_GAP):
     """Series on the 6-minute clock: values on it kept, others interpolated across gaps up to
-    max_gap (USGS gauges report every 15 minutes, VIMS gauges every minute)."""
+    max_gap (USGS gauges report every 15 minutes, VIMS gauges every minute), or twice the gauge's own
+    reporting step where that is longer (Bladensburg reports hourly at :55, off the 6-minute clock)."""
     if len(t) < 2:
         return t, v
     s = np.array([x.timestamp() for x in t])
+    max_gap = max(max_gap, timedelta(seconds=2 * float(np.median(np.diff(s)))))
     g0 = np.ceil(s[0] / 360) * 360
     grid = np.arange(g0, s[-1] + 1, 360)
     out = np.interp(grid, s, v)
