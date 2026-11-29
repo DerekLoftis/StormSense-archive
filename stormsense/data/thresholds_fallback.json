@@ -563,5 +563,25 @@
   "moderate": 5,
   "name": "Chesapeake Bay near Yorktown (IN MLLW)",
   "units": "ft"
+ },
+ "USBB": {
+  "action": 1.5,
+  "datum": "NAVD88",
+  "lid": "BGCV2",
+  "major": 2.5,
+  "minor": 1.8,
+  "moderate": 2.3,
+  "name": "Beggars Bridge Creek near Dawley Corners",
+  "units": "ft"
+ },
+ "USSB": {
+  "action": 2.5,
+  "datum": "MLLW",
+  "lid": "NSWV2",
+  "major": 4.5,
+  "minor": 3,
+  "moderate": 3.5,
+  "name": "Nassawadox Creek near Bayford (IN MLLW)",
+  "units": "ft"
  }
 }
