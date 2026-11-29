@@ -49,6 +49,7 @@ import numpy as np
 import pandas as pd
 
 from . import flood, releases
+from .stations import current, renamed_frame
 from .obs import without_bridges
 
 BANDS = (("0-12", 0, 12), ("12-36", 12, 36), ("36-72", 36, 72), ("0-36", 0, 36), ("0-72", 0, 72))
@@ -78,7 +79,7 @@ NOT_MEMBERS = {"observed", "astro_tide", "petss_surge", "etss_surge"}
 REFERENCE = {"tidewatch", "baseline", "tide", "stormsense_raw", "primary"}
 # Tidewatch published another gauge's observations under these ids (handoff aliasing check,
 # Oct 2026; USBB is held in ~18-min steps): scored for the record, never used to pick guidance.
-SUSPECT_OBS = {"USSC", "USAR", "USCB", "USNR", "USSB", "GS01", "USBB"}
+SUSPECT_OBS = {"USSC", "USAR", "USCB", "USNR", "NCSV", "CRAM", "USBB"}
 NAMES = {"primary": "StormSense Latest (published)", "stormsense": "StormSense model",
          "stormsense_raw": "StormSense model (uncorrected)", "petss": "NWS P-ETSS", "stofs2d": "NOAA STOFS-2D-Global",
          "stofs3d": "NOAA STOFS-3D-Atlantic", "cbofs": "NOAA CBOFS", "nwm_short": "NWM coastal (short range)",
@@ -146,6 +147,8 @@ def gather(work, local, now, rescore_all=False):
         for c in SCORE_COLS:
             if c not in scores:
                 scores[c] = np.nan
+        for df in (scores, floods, runs):       # scores written before the renaming of 2026-11-29
+            renamed_frame(df)
         print(f"cached scores: {len(scores)} rows, {runs['cycle'].nunique()} runs; {len(floods)} flood rows")
     since = now - pd.Timedelta(days=RESCORE_DAYS) if cached else pd.Timestamp(2000, 1, 1, tz="UTC")
     for assets in rel.values():
@@ -173,11 +176,12 @@ def read_run(path, navd88=None):
             n = os.path.basename(name)
             if not n.endswith("_ens72_MLLW.csv"):
                 continue
-            st = n[:-len("_ens72_MLLW.csv")]
-            info = latest["stations"].get(st)
+            was = n[:-len("_ens72_MLLW.csv")]
+            st = current(was)             # a run made before the renaming of 2026-11-29 under a former id
+            info = latest["stations"].get(was)
             if not info or not info.get("t0"):
                 continue
-            navd = f"ens72/{st}_ens72_NAVD.csv"
+            navd = f"ens72/{was}_ens72_NAVD.csv"
             if not own and navd88.get(st) is not None and navd in files:
                 df = pd.read_csv(t.extractfile(files[navd]))
                 lv = [c for c in df.columns if c.endswith("_ft") and not c.endswith("_surge_ft")]

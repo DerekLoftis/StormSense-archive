@@ -131,6 +131,9 @@ def build(prepared, latest, out, log=print):
                                "--page", os.path.join(src, "page")])
         with open(os.path.join(src, "page", "static.json")) as fh:
             st = json.load(fh)
+        renamed = json.dumps([g["id"] for g in st["stations"]])
+        st = page.renamed_static(st)
+        renamed = renamed != json.dumps([g["id"] for g in st["stations"]])   # prepared under a former id
         with open(os.path.join(src, f"{name}_prep.json")) as fh:
             prep = json.load(fh)
         if "zones" not in st:              # a page prepared before the gauge boundaries: read them off its overview
@@ -144,6 +147,9 @@ def build(prepared, latest, out, log=print):
                 shutil.copytree(p, os.path.join(dst, f), dirs_exist_ok=True)
             elif f != "page.html":
                 shutil.copy(p, dst)
+        if renamed:   # the page reads its gauges' levels by id: give it today's ids
+            with open(os.path.join(dst, "static.json"), "w") as fh:
+                json.dump(st, fh, separators=(",", ":"))
         roads = status.read_table(os.path.join(src, f"{name}_roads.csv.gz"))
         bldgs = status.read_table(os.path.join(src, f"{name}_buildings.csv.gz"))
         rings = outline(src, name, st)

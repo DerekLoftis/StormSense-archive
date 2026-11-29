@@ -274,6 +274,17 @@ def plot_gauge(lat, lon, path=None, inside=()):
     return (best[1] if best else None), ref
 
 
+def renamed_static(st):
+    """A page's static.json with its gauges under today's ids (pages prepared before the renaming of 2026-11-29)."""
+    from stormsense.stations import current
+    for g in st.get("stations", []):
+        g["id"] = current(g["id"])
+    for k in ("plot_gauge", "mllw_ref"):
+        if isinstance(st.get(k), dict) and "id" in st[k]:
+            st[k]["id"] = current(st[k]["id"])
+    return st
+
+
 def write_static(out, name, title, bounds, epsg, pieces, road_cols, roads_raw, fwd, bgeoms, bldg_cols, dem, cidx,
                  sts, sources, values=None, hucs=None, forced=None):
     """sts: [{station, name, lat, lon}] the gauges features are tethered to, in the order used for indices.
@@ -420,7 +431,7 @@ def reshape(page_dir, work):
     from shapely.geometry import shape
     from . import segments, tether
     with open(os.path.join(page_dir, "static.json")) as fh:
-        st = json.load(fh)
+        st = renamed_static(json.load(fh))
     bounds = (st["x0"], st["ytop"] - st["height_m"], st["x0"] + st["width_m"], st["ytop"])
     unit = unit_for(bounds)
     ux = lambda x: units(x, st["x0"], unit)                             # noqa: E731
@@ -517,7 +528,7 @@ def main(argv=None):
         print(f"{a.prepared}: coordinates written in units of {reshape(a.prepared, a.work)} m")
         return
     with open(os.path.join(a.prepared, "static.json")) as fh:
-        st = json.load(fh)
+        st = renamed_static(json.load(fh))
     bounds = (st["x0"], st["ytop"] - st["height_m"], st["x0"] + st["width_m"], st["ytop"])
     fwd = Transformer.from_crs(4326, st["epsg"], always_xy=True).transform
     known = {s["station"]: s for s in tether.stations()}

@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
+from . import stations as STN
 from .obs import without_bridges
 
 REPO = "DerekLoftis/StormSense-ensemble"
@@ -96,9 +97,10 @@ def read_run(path, navd88=None):
     for n, text in files.items():
         if not n.endswith("_ens72_MLLW.csv"):
             continue
-        st = n.split("_ens72_")[0]
+        was = n.split("_ens72_")[0]
+        st = STN.current(was)         # a run made before the renaming of 2026-11-29 under a former id
         add = 0.0
-        navd = f"{st}_ens72_NAVD.csv"
+        navd = f"{was}_ens72_NAVD.csv"
         if not own and navd88.get(st) is not None and navd in files:
             text, add = files[navd], navd88[st]
         rows = list(csv.reader(io.StringIO(text)))

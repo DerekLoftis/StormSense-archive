@@ -90,7 +90,7 @@ jobs:
           set -o pipefail
           ARGS=""
           if [ "$PR" = true ]; then
-            P="30d,7d,month"; ARGS="--stations SWPT,YRCG,BISH,USJT,CNRC"
+            P="30d,7d,month"; ARGS="--stations SWPT,YRCG,BISH,JSFV,CNRC"
           elif [ -n "$WANT" ]; then
             P="$WANT"
           elif [ -z "$HAVE" ]; then

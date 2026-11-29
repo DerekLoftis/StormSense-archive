@@ -55,15 +55,15 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   `stage_datum`/`stage_to_mllw_ft` convert NWPS stages; `petss_point` (P-ETSS csv point, proxies for
   stations without one); `tidewatch_id` (the Tidewatch f36 member); `alias_of`; `suspect_obs`.
   A source whose newest reading is >2 h old is filled in after it by the next source in the chain
-  (`obs._fill_stale`); USSF has `nwps:NMDV2` behind USGS (MLLW = stage - 0.112, Nov 2026 storm outage).
-  GS01/GS02 have no keyless source (GreenStream API needs Derek's key). USAR = CRSM and USNR = USSF are
+  (`obs._fill_stale`); NMDV has `nwps:NMDV2` behind USGS (MLLW = stage - 0.112, Nov 2026 storm outage).
+  CRAM/PRLL have no keyless source (GreenStream API needs Derek's key). USAR = CRSM and USNR = NMDV are
   the same USGS sites. Datums ft above MLLW in `data/datums/<ST>.json` (NOAA or VDatum).
 - Added 2026-11-29 (Derek, after the gauge inventory of 28 Nov): RESV (Jones Creek at Rescue Road, VDEM, `nwps:RESV2`
-  NAVD88), LABV (SW Branch Back River at Langley Marina, USGS 01679024 since May 2026, NWPS LABV2 in MLLW) and USWN
+  NAVD88), LABV (SW Branch Back River at Langley Marina, USGS 01679024 since May 2026, NWPS LABV2 in MLLW) and WNMV
   (West Neck Creek at Dam Neck Road, USGS 02043155, WNCV2 NAVD88; in Derek's workbook all along). VDatum is not
   reachable from a session, so their datum sheets are carried over from Sewells Point by the difference of the two
   gauges' mean high and low waters over 30 days (`_source` in the file; the same sum gave JLMV's sheet within 0.06 ft
-  and USLB's within 0.2). USCB and USSC are `alias_of` CHIV and SAXV: USGS ended its own record at Chincoteague and
+  and LONV's within 0.2). USCB and USSC are `alias_of` CHIV and SAXV: USGS ended its own record at Chincoteague and
   Saxis on 2026-04-01, the gauges report through VDEM and NWPS, and the two ids had published nothing since. An alias
   stands on its gauge's NAVD88 offset and takes its gauge's stored harmonic fit (`build.tide_for`).
 - A station that follows another gauge (`data/follows.json`, Derek's pick 2026-11-29): HPKV, Cameron Run at Huntington
@@ -95,7 +95,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   nothing starts NN or VB (the retired ids): NPHP, NPLC, NPSC, NPSK, NPSR and VALI, VACL, VALR, VACB, VALM, VAPH, VASP, VAWC. Five map sensors are
   the same sites as NWPS stations already in (Leeward Marina JLMV, Salters Creek at 25th SLRV, Warwick River WRDV and
   WRSV, Long Creek Canal BBIV, Hunts Pointe HPPV); JLMV and WRDV, whose two records agree, have the map behind NWPS.
-  Not added: Brock Center (0.3 km from USLI, its tide 0.7 ft above its neighbours), Broad Bay at N Alanton Dr (2 ft
+  Not added: Brock Center (0.3 km from LHNV, its tide 0.7 ft above its neighbours), Broad Bay at N Alanton Dr (2 ft
   above its neighbours), Rudee Inlet and Fox Run Canal (records too noisy), and Stoney Run at Old Courthouse Way, Holland
   Road Canal and Wolfsnare Creek at Laskin Road (they see only the top of the tide).
 - Just outside Virginia (Derek 2026-11-29, from the inventory's tidal candidates): BLDM, Anacostia River at Bladensburg
@@ -106,6 +106,15 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   readings rest on 0.13 to 0.18 ft) and rises with rain as well. Est. levels for both by MHHW transfer from WADC and AXTV.
   The inundation maps draw a gauge that follows another but never take their water levels from it (`inundation`
   `tether.stations` leaves out every station with `follows`).
+- Station ids renamed 2026-11-29 (Derek: the USGS gauges take the 4-character ids proposed in his workbook's StormSense
+  Ensemble tab, GS01 and GS02 become CRAM and PRLL; he moves the VIMS StormSense pages to them within a week):
+  USFM FTMV, USJT JSFV, USLI LHNV, USPT ELZV, USSF NMDV, USBK BKNV, USBC BLYV, USHR HMNV, USLB LONV, USLR LRBV, USLN LTCV, USNC NMCV, USTC THAV, USWN WNMV, USSB NCSV, USMB BCMV, USBM BMCV, USPA EREV, GS01 CRAM, GS02 PRLL.
+  `data/renamed.json` is the list. `stations.current` reads every older archive under today's id (run tarballs, scores,
+  fore72 history, obs days, CREST's cached runs, prepared inundation tables and static.json, verified state), and
+  `stations.former_files` writes each published file under its former name too (a page that forwards, a copy of each
+  CSV/JSON; CREST pages `crest_<former>.html` forward) so that outside links keep working. Tidewatch's own ids
+  (`tidewatch_id`, the aliasing notes below, tools/hindcast_ensemble.py) stay as Tidewatch has them. Not renamed (not
+  highlighted): USAR, USBB, USCB, USSC, USNR, USLN-X.
 - A sensor's false level (`data/false_levels.json`, `obs.qc_flags` flag 5; Derek 2026-11-29): Ragged Island Creek's
   radar falls back to 2.72 to 2.82 ft NAVD88 (328 readings in four months). A reading in a station's band is kept only
   where the water is passing through it (within 0.15 ft of the line between the readings outside the band on either
@@ -140,7 +149,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   them "Est. Action 3.70", the inundation maps "Est." in popups, plots and tables; flood scoring (`skill.run`) keeps NWS's
   own only. Method in the file's `_about` (mean of an MHHW transfer from the 3 nearest NWS tide gauges and impact levels
   from the inundation tables within 3 km; left-one-out MAE 0.44/0.50/0.55/0.78 ft). `same_site`: USCB, USSC, USAR are the
-  USGS sites of CHIV2, SAXV2, CRSM2 and USLN-X is USLN, so they take those NWS categories. 61 stations have NWS categories (USBB = BGCV2 and USSB = NSWV2 since
+  USGS sites of CHIV2, SAXV2, CRSM2 and USLN-X is LTCV, so they take those NWS categories. 61 stations have NWS categories (USBB = BGCV2 and NCSV = NSWV2 since
   29 Nov: NWS covered them all along, stations.csv lacked their `nws_lid`); remove a row from the file when NWS sets the gauge's own. ARPV's Moderate/Major (river gauge) are not estimated.
 - `members_run.py` + `members.py`/`petss.py`/`etss.py`/`psurge.py`: P-ETSS, ETSS (surge only, tgftp;
   403 from the sandbox), STOFS-2D/3D, CBOFS, NWM short/medium, NWS official, NHC P-Surge, Tidewatch f36
@@ -177,9 +186,9 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   (under each ens72 chart, `skill/tables/<ST>_skill_*.csv|json`) and over all stations (`skill/`),
   ordered by SS-Skill over each forecast's period. Pick: best recent skill (10 d, e-fold 3 d), must lead by
   0.01 for 2 updates; P-ETSS until 7 days verified and >=12 scores. Never picked: tidewatch, baseline,
-  tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR USSB GS01 USBB stay on P-ETSS.
+  tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR NCSV CRAM USBB stay on P-ETSS.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now
-  2026-10-27T00:20 --stations SWPT,USJT --latest /tmp/l --ensemble /tmp/e --work /tmp/w [--no-skill]`.
+  2026-10-27T00:20 --stations SWPT,JSFV --latest /tmp/l --ensemble /tmp/e --work /tmp/w [--no-skill]`.
   A pull request runs a dry build of 22 stations (plus the gauges VIMS, USCB, HPKV and CHVM stand on) on Actions and keeps the sites as an artifact.
 
 ## CREST (`crest/`, design: https://claude.ai/artifact/3nm4xQmmyPP1BMSgBUNWob)
@@ -384,7 +393,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 
 ## Datums and station facts
 
-- NOAA stations on NOAA datums (`styler/noaa_datums/<id>.json`); USGS stations plus GS01/GS02 on VDatum
+- NOAA stations on NOAA datums (`styler/noaa_datums/<id>.json`); USGS stations plus CRAM/PRLL on VDatum
   (`styler/stations_usgs/_datums/`). The 2024 Virginia VDatum releases put NAVD88 ~1 ft too high; corrected
   with an offset to MDVAchb12. Tidewatch's own MLLW-NAVD offsets differ slightly from NOAA's (DAHL 0.12,
   WMPT 0.05, BISH/YRCG 0.04, WACH 0.03 ft). NAVD charts move MLLW gauges with Tidewatch's offset.
@@ -453,7 +462,7 @@ private pipeline (2026-10-27).
 Next: Boon's remaining proposals (see the Claude Doc reviewing them, https://claude.ai/artifact/ChchgM35wx6tKVc9VfUQWf);
 phase 3 regime rules (QPF/rivers, NHC advisories, nor'easter winds); phase 4 analog and learned weights from
 the archives (ensemble releases, tidewatch_archive model/NWPS releases, AWS STOFS/NWM history, IEM NWS HML);
-GreenStream key for GS01/GS02; embeddable interactive archive viewer (iframe for pages like
+GreenStream key for CRAM/PRLL; embeddable interactive archive viewer (iframe for pages like
 https://www.vims.edu/people/loftis_jd/StormSense/forecasts/noaa/swpt/), which needs a public-read Cloudflare
 R2 or VIMS S3 bucket with its key as repo secrets (Derek creates).
 

@@ -107,7 +107,7 @@ def test_station_table():
     assert {"SWPT", "BRDH", "USLN-X", "CNRC"} <= set(table)
     assert not any(st.startswith(("NN", "VB")) or st in ("USNW", "USPF", "USSV") for st in table)
     assert all(r["navd88"] is not None for r in table.values())
-    assert table["USNR"]["alias_of"] == "USSF"
+    assert table["USNR"]["alias_of"] == "NMDV"
     # a station that is another gauge's record stands on that gauge's datum
     for st, r in table.items():
         if r["alias_of"] and not r["note"].lower().startswith("stand-in"):
@@ -115,7 +115,7 @@ def test_station_table():
     # USGS ended its own record at Chincoteague and Saxis (1 Apr 2026): the sites report as CHIV and SAXV
     assert table["USCB"]["alias_of"] == "CHIV" and table["USSC"]["alias_of"] == "SAXV"
     # the tidal gauges added 29 Nov 2026 each have a source, an NWS id and a datum sheet with a NAVD88 tie
-    for st in ("RESV", "LABV", "USWN"):
+    for st in ("RESV", "LABV", "WNMV"):
         r = table[st]
         assert r["chain"] and r["nws_lid"] and r["lat_f"] and abs(S.datums(st)["NAVD88"] - r["navd88"]) < 1e-9, st
     # a station that follows another gauge reads the same numbers above MLLW as that gauge, so its NAVD88 tie is
@@ -414,3 +414,31 @@ def test_no_step_where_a_member_or_the_picked_guidance_ends_early():
     prim, used, _ = station.primary(grid, t0, cols, {}, {"36-72": "nws"})
     r = prim["residual"][lead >= 0]
     assert used["36-72"] == "nws" and np.nanmax(np.abs(np.diff(r))) < 0.1
+
+
+def test_renamed_stations_keep_their_files_and_their_history(tmp_path):
+    # Derek, 2026-11-29: the USGS gauges take their proposed ids, GS01/GS02 become CRAM/PRLL
+    table = S.load()
+    assert S.RENAMED["USJT"] == "JSFV" and S.RENAMED["GS01"] == "CRAM" and S.RENAMED["GS02"] == "PRLL"
+    assert not set(S.RENAMED) & set(table) and set(S.RENAMED.values()) <= set(table)
+    assert all(S.datums(n) for n in S.RENAMED.values())
+    assert table["USNR"]["alias_of"] == "NMDV" and table["JSFV"]["tidewatch_id"] == "USJT"   # Tidewatch keeps its own ids
+    assert S.current("USJT") == "JSFV" and S.current("SWPT") == "SWPT" and S.current("USLN-X") == "USLN-X"
+    # a published site keeps a file under the former name: a forwarding page, copies of the data
+    d = tmp_path / "fore72"
+    d.mkdir()
+    (d / "JSFV_fore72_MLLW.html").write_text("<html>new</html>")
+    (d / "JSFV_fore72_MLLW.csv").write_text("a,b\n1,2\n")
+    (d / "SWPT_fore72_MLLW.csv").write_text("a\n")
+    assert S.former_files(str(tmp_path)) == 2
+    assert (d / "USJT_fore72_MLLW.csv").read_text() == "a,b\n1,2\n" and not (d / "USSWPT_fore72_MLLW.csv").exists()
+    page = (d / "USJT_fore72_MLLW.html").read_text()
+    assert 'url=JSFV_fore72_MLLW.html' in page and "location.search" in page
+    # an archived run made under the former id is read under the new one
+    from stormsense import archive
+    run = tmp_path / "ensemble_2026-11-20T00Z"
+    (run / "ens72").mkdir(parents=True)
+    (run / "ens72" / "USJT_ens72_MLLW.csv").write_text("date_time_z,observed_ft,petss_ft\n2026-11-20T00:00:00Z,1.0,1.1\n")
+    assert list(archive.read_run(str(run))) == ["JSFV"]
+    import pandas as pd
+    assert list(S.renamed_frame(pd.DataFrame({"station": ["USJT", "SWPT"]}))["station"]) == ["JSFV", "SWPT"]

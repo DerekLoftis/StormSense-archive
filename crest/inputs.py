@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 
 from stormsense import releases
+from stormsense.stations import current, renamed_frame
 from stormsense.obs import without_bridges
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,7 +53,7 @@ def load_table(paths, keys):
     frames = [_read_any(p) for p in paths if p and os.path.exists(p)]
     if not frames:
         return pd.DataFrame()
-    d = pd.concat(frames, ignore_index=True)
+    d = renamed_frame(pd.concat(frames, ignore_index=True))      # rows written before the renaming of 2026-11-29
     return d.drop_duplicates(keys, keep="last").reset_index(drop=True)
 
 
@@ -100,8 +101,8 @@ def reduce_run(path, navd88=None):
                 continue
             mllw, navd = f"ens72/{st}_ens72_MLLW.csv", f"ens72/{st}_ens72_NAVD.csv"
             add = 0.0
-            if not own and navd88.get(st) is not None and navd in names:
-                f, add = names[navd], navd88[st]
+            if not own and navd88.get(current(st)) is not None and navd in names:
+                f, add = names[navd], navd88[current(st)]
             elif mllw in names:
                 f = names[mllw]
             else:
@@ -136,6 +137,12 @@ def reduce_run(path, navd88=None):
     return out, picks
 
 
+def renamed_run(r):
+    """A reduced run with its stations under today's ids (runs made before the renaming of 2026-11-29)."""
+    r["stations"] = {current(st): d for st, d in r["stations"].items()}
+    return r
+
+
 def cached_runs(work, start, end, local=(), navd88=None, keep_tars=False):
     """Reduced runs with start <= cycle < end, from work/runs/<cycle>.json.gz when cached, else from
     the local tarballs or the releases. Returns ({cycle: reduced run}, picks_history csv bytes of the newest)."""
@@ -154,7 +161,7 @@ def cached_runs(work, start, end, local=(), navd88=None, keep_tars=False):
     for cyc in sorted(todo):
         cp = os.path.join(cache, f"{cyc}.json.gz")
         if os.path.exists(cp) and not (cyc == last and not os.path.exists(pick_path)):
-            runs[cyc] = json.load(gzip.open(cp))
+            runs[cyc] = renamed_run(json.load(gzip.open(cp)))
             continue
         src = todo[cyc]
         try:
@@ -166,7 +173,7 @@ def cached_runs(work, start, end, local=(), navd88=None, keep_tars=False):
             continue
         with gzip.open(cp, "wt") as f:
             json.dump(r, f, separators=(",", ":"))
-        runs[cyc] = r
+        runs[cyc] = renamed_run(r)
         if pk is not None and cyc == last:
             open(pick_path, "wb").write(pk)
         if not keep_tars and src.startswith(os.path.join(work, "tars")):
@@ -207,7 +214,7 @@ def load_obs(work, start, end, local_dir=None):
         for p in glob.glob(os.path.join(local_dir, "*.csv")):
             d = pd.read_csv(p)
             s = pd.Series(d.iloc[:, 1].to_numpy(float), index=pd.to_datetime(d.iloc[:, 0], utc=True))
-            parts.setdefault(os.path.basename(p)[:-4], []).append(s)
+            parts.setdefault(current(os.path.basename(p)[:-4]), []).append(s)
     else:
         for day, url in obs_assets(start - pd.Timedelta(days=1), end).items():
             folder = os.path.join(work, "obs", day)
@@ -221,7 +228,7 @@ def load_obs(work, start, end, local_dir=None):
                 if d.empty:
                     continue
                 s = pd.Series(d.iloc[:, 1].to_numpy(float), index=pd.to_datetime(d.iloc[:, 0], utc=True))
-                parts.setdefault(os.path.basename(p)[:-4], []).append(s)
+                parts.setdefault(current(os.path.basename(p)[:-4]), []).append(s)
     out = {}
     for st, ss in parts.items():
         s = pd.concat(ss)
@@ -252,7 +259,7 @@ def top_up_obs(obs, runs):
 def load_health(index_dir=None):
     index_dir = index_dir or os.path.join(REPO_ROOT, "data", "index", "obs")
     frames = [pd.read_csv(p) for p in sorted(glob.glob(os.path.join(index_dir, "stations_*.csv")))]
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+    return renamed_frame(pd.concat(frames, ignore_index=True)) if frames else pd.DataFrame()
 
 
 # --- flood levels -------------------------------------------------------------------------------------------
@@ -272,4 +279,4 @@ def load_levels(offline=False):
 
 
 def picks_table(raw):
-    return pd.read_csv(io.BytesIO(raw)) if raw else pd.DataFrame(columns=["cycle", "station", "band", "pick"])
+    return renamed_frame(pd.read_csv(io.BytesIO(raw))) if raw else pd.DataFrame(columns=["cycle", "station", "band", "pick"])

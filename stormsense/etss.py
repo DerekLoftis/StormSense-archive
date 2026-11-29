@@ -36,7 +36,7 @@ NAMES = {
     "WASHINGTON/ DC": "WASD2",          # 8594900
     "WACHAPREAGUE/ VA": "WAHV2",        # 8631044
     "GLOUCESTER POINT/ VA": "YKTV2",    # 8637624, across the York River from USCG Yorktown 8637689
-    "OLD PT. COMFORT/ VA": "FTMV2",     # Old Point Comfort = the USGS Fort Monroe gauge (USFM)
+    "OLD PT. COMFORT/ VA": "FTMV2",     # Old Point Comfort = the USGS Fort Monroe gauge (FTMV)
     "POTOMAC RV ALEX/ VA": "AXTV2",     # Potomac River at Alexandria
 }
 

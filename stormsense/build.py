@@ -2,7 +2,7 @@
 the archive, and write both public sites and the run's archive.
 
     python -m stormsense.build [--latest site/latest] [--ensemble site/ensemble] [--work work]
-                               [--rescore-all] [--stations SWPT,USJT]
+                               [--rescore-all] [--stations SWPT,JSFV]
 
   1. NWS flood categories (NWPS), every station's own observations (observe.py: CO-OPS, USGS,
      NWPS, the VIMS THREDDS gauge, FloodVISION, GreenStream; 40 days, no web4)
@@ -508,6 +508,10 @@ def main(argv=None):
         p = os.path.join(a.work, "skill", n)
         if os.path.exists(p):
             assets.append((f"ensemble-{cyc:%Y-%m}", p))
+    # outside links to a renamed station's former file names keep working (stations.former_files)
+    n = sum(S.former_files(d) for d in (a.latest, a.ensemble))
+    if n:
+        print(f"former names: {n} files written under the ids renamed on 2026-11-29")
     hist = U.append(hist, new_hist)
     hp = os.path.join(arc, HISTORY)
     U.write(hist, hp)

@@ -221,7 +221,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USBC": {
+  "BLYV": {
    "name": "Elizabeth River at Bailey Creek near Chesapeake VA",
    "lat": 36.8057,
    "lon": -76.4087,
@@ -234,7 +234,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USBK": {
+  "BKNV": {
    "name": "Brick Kiln Creek near Poquoson",
    "lat": 37.105,
    "lon": -76.385277777778,
@@ -247,7 +247,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USFM": {
+  "FTMV": {
    "name": "James River (VA) at Fort Monroe",
    "lat": 37.001944444444,
    "lon": -76.315,
@@ -260,7 +260,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USHR": {
+  "HMNV": {
    "name": "Hampton River near Hampton",
    "lat": 37.032222222222,
    "lon": -76.336666666667,
@@ -273,7 +273,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USJT": {
+  "JSFV": {
    "name": "James River (VA) at Jamestown/Scotland Ferry",
    "lat": 37.220139,
    "lon": -76.791453,
@@ -286,7 +286,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USLB": {
+  "LONV": {
    "name": "London Bridge Creek at Route 58 in VA Beach",
    "lat": 36.841027,
    "lon": -76.057044,
@@ -299,7 +299,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USLN": {
+  "LTCV": {
    "name": "Little Neck Creek at Pinewood Rd in Virginia Beach (MLLW)",
    "lat": 36.859269,
    "lon": -75.984473,
@@ -312,7 +312,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USLR": {
+  "LRBV": {
    "name": "Lake Rudee near Bells Rd in Virginia Beach (MLLW)",
    "lat": 36.8247258,
    "lon": -75.985253,
@@ -325,7 +325,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USNC": {
+  "NMCV": {
    "name": "New Market Creek near Hampton",
    "lat": 37.045,
    "lon": -76.367777777778,
@@ -338,7 +338,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USPA": {
+  "EREV": {
    "name": "Elizabeth River at Route 165 in Virginia Beach",
    "lat": 36.827589,
    "lon": -76.165338,
@@ -351,7 +351,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USPT": {
+  "ELZV": {
    "name": "Elizabeth River near Pinehurst in Portsmouth",
    "lat": 36.8436,
    "lon": -76.3647,
@@ -364,7 +364,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USSF": {
+  "NMDV": {
    "name": "Nansemond River at Suffolk",
    "lat": 36.739166666667,
    "lon": -76.582777777778,
@@ -377,7 +377,7 @@
    "first_z": "2016-10-07T17:54Z",
    "last_z": "2016-10-10T17:54Z"
   },
-  "USTC": {
+  "THAV": {
    "name": "Thalia Creek at Route 58 in Thalia",
    "lat": 36.843179,
    "lon": -76.124409,

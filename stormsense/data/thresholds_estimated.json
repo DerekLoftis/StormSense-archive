@@ -4,10 +4,28 @@
   "USCB": "CHIV",
   "USSC": "SAXV",
   "USAR": "CRSM",
-  "USLN-X": "USLN"
+  "USLN-X": "LTCV"
  },
- "_same_site": "Stations reading the same place as a gauge NWS covers (USCB, USSC and USAR are the same USGS sites as CHIV2, SAXV2 and CRSM2; USLN-X is the webcam at USLN): they take that gauge's NWS categories, carried over in NAVD88.",
+ "_same_site": "Stations reading the same place as a gauge NWS covers (USCB, USSC and USAR are the same USGS sites as CHIV2, SAXV2 and CRSM2; USLN-X is the webcam at LTCV): they take that gauge's NWS categories, carried over in NAVD88.",
  "stations": {
+  "BCMV": {
+   "categories": {
+    "action": 3.8,
+    "minor": 4.5,
+    "moderate": 5.4,
+    "major": 6.6
+   },
+   "basis": "MHHW transfer from LONV, THAV, LRBV; first flooded roads and buildings within 3 km (13949 road pieces, 6069 buildings at or below 10 ft)"
+  },
+  "BKNV": {
+   "categories": {
+    "action": 2.6,
+    "minor": 3.2,
+    "moderate": 4.0,
+    "major": 4.9
+   },
+   "basis": "MHHW transfer from HMNV, SLRV, FTMV; first flooded roads and buildings within 3 km (17810 road pieces, 3190 buildings at or below 10 ft)"
+  },
   "BLDM": {
    "categories": {
     "action": 2.9,
@@ -16,6 +34,21 @@
     "major": 6.1
    },
    "basis": "MHHW transfer from WADC, AXTV (the only NWS tide gauges within 25 km; this gauge's MHHW from its record against Washington Channel); no prepared roads or buildings within 3 km (Maryland; MHHW transfer only)"
+  },
+  "BLYV": {
+   "categories": {
+    "action": 3.2
+   },
+   "basis": "NWS sets Minor, Moderate and Major only; Action estimated as Minor - 0.5 ft, the spacing NWS uses at the nearby Elizabeth River gauges"
+  },
+  "BMCV": {
+   "categories": {
+    "action": 2.6,
+    "minor": 3.2,
+    "moderate": 4.0,
+    "major": 5.2
+   },
+   "basis": "MHHW transfer from MNPT, PCCV, HPPV; first flooded roads and buildings within 3 km (15770 road pieces, 3447 buildings at or below 10 ft)"
   },
   "BPAD": {
    "categories": {
@@ -33,7 +66,7 @@
     "moderate": 3.4,
     "major": 4.3
    },
-   "basis": "MHHW transfer from USHR, USFM, SLRV; first flooded roads and buildings within 3 km (6455 road pieces, 2078 buildings at or below 10 ft)"
+   "basis": "MHHW transfer from HMNV, FTMV, SLRV; first flooded roads and buildings within 3 km (6455 road pieces, 2078 buildings at or below 10 ft)"
   },
   "CHVM": {
    "categories": {
@@ -53,6 +86,15 @@
    },
    "basis": "MHHW transfer from DAHL, LSPV, AXTV; first flooded roads and buildings within 3 km (62 road pieces, 24 buildings at or below 10 ft)"
   },
+  "CRAM": {
+   "categories": {
+    "action": 2.7,
+    "minor": 3.2,
+    "moderate": 4.1,
+    "major": 5.4
+   },
+   "basis": "MHHW transfer from WSPV, JSFV, JPHV; first flooded roads and buildings within 3 km (1773 road pieces, 383 buildings at or below 10 ft)"
+  },
   "DPCV": {
    "categories": {
     "action": 3.2,
@@ -60,25 +102,7 @@
     "moderate": 4.6,
     "major": 5.6
    },
-   "basis": "MHHW transfer from MNPT, PCCV, USBC; first flooded roads and buildings within 3 km (18869 road pieces, 5280 buildings at or below 10 ft)"
-  },
-  "GS01": {
-   "categories": {
-    "action": 2.7,
-    "minor": 3.2,
-    "moderate": 4.1,
-    "major": 5.4
-   },
-   "basis": "MHHW transfer from WSPV, USJT, JPHV; first flooded roads and buildings within 3 km (1773 road pieces, 383 buildings at or below 10 ft)"
-  },
-  "GS02": {
-   "categories": {
-    "action": 2.5,
-    "minor": 3.0,
-    "moderate": 3.9,
-    "major": 4.8
-   },
-   "basis": "MHHW transfer from WSPV, JPHV, RAPV; first flooded roads and buildings within 3 km (739 road pieces, 76 buildings at or below 10 ft)"
+   "basis": "MHHW transfer from MNPT, PCCV, BLYV; first flooded roads and buildings within 3 km (18869 road pieces, 5280 buildings at or below 10 ft)"
   },
   "HHMH": {
    "categories": {
@@ -132,7 +156,7 @@
     "moderate": 4.8,
     "major": 5.8
    },
-   "basis": "MHHW transfer from USPT, NRSV, EZMV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from ELZV, NRSV, EZMV (this sensor's MHHW from its record against Sewells Point)"
   },
   "HREC": {
    "categories": {
@@ -141,7 +165,7 @@
     "moderate": 4.3,
     "major": 5.3
    },
-   "basis": "MHHW transfer from LABV, USHR, USFM (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LABV, HMNV, FTMV (this sensor's MHHW from its record against Sewells Point)"
   },
   "HRLY": {
    "categories": {
@@ -150,7 +174,7 @@
     "moderate": 4.0,
     "major": 4.8
    },
-   "basis": "MHHW transfer from LABV, YRCG, USHR (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LABV, YRCG, HMNV (this sensor's MHHW from its record against Sewells Point)"
   },
   "HRNW": {
    "categories": {
@@ -159,7 +183,7 @@
     "moderate": 4.2,
     "major": 5.1
    },
-   "basis": "MHHW transfer from LABV, USHR, YRCG (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LABV, HMNV, YRCG (this sensor's MHHW from its record against Sewells Point)"
   },
   "HRSP": {
    "categories": {
@@ -168,7 +192,7 @@
     "moderate": 4.1,
     "major": 5.1
    },
-   "basis": "MHHW transfer from USHR, USFM, LABV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from HMNV, FTMV, LABV (this sensor's MHHW from its record against Sewells Point)"
   },
   "HRSW": {
    "categories": {
@@ -177,7 +201,7 @@
     "moderate": 4.4,
     "major": 5.4
    },
-   "basis": "MHHW transfer from USHR, LABV, SLRV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from HMNV, LABV, SLRV (this sensor's MHHW from its record against Sewells Point)"
   },
   "HRWC": {
    "categories": {
@@ -186,7 +210,7 @@
     "moderate": 4.0,
     "major": 5.0
    },
-   "basis": "MHHW transfer from LABV, USHR, USFM (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LABV, HMNV, FTMV (this sensor's MHHW from its record against Sewells Point)"
   },
   "IHDM": {
    "categories": {
@@ -213,6 +237,15 @@
    },
    "basis": "NWS sets Action and Minor only; Moderate and Major estimated: MHHW transfer from AXTV, DAHL; first flooded roads and buildings within 3 km"
   },
+  "NMCV": {
+   "categories": {
+    "action": 2.2,
+    "minor": 2.7,
+    "moderate": 3.5,
+    "major": 4.6
+   },
+   "basis": "MHHW transfer from HMNV, SLRV, FTMV; first flooded roads and buildings within 3 km (27161 road pieces, 8302 buildings at or below 10 ft)"
+  },
   "NPHP": {
    "categories": {
     "action": 2.5,
@@ -238,7 +271,7 @@
     "moderate": 4.7,
     "major": 5.7
    },
-   "basis": "MHHW transfer from SLRV, SWPT, USFM (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from SLRV, SWPT, FTMV (this sensor's MHHW from its record against Sewells Point)"
   },
   "NPSK": {
    "categories": {
@@ -258,6 +291,15 @@
    },
    "basis": "MHHW transfer from WRDV, WRSV, YRCG (this sensor's MHHW from its record against Sewells Point)"
   },
+  "PRLL": {
+   "categories": {
+    "action": 2.5,
+    "minor": 3.0,
+    "moderate": 3.9,
+    "major": 4.8
+   },
+   "basis": "MHHW transfer from WSPV, JPHV, RAPV; first flooded roads and buildings within 3 km (739 road pieces, 76 buildings at or below 10 ft)"
+  },
   "TPLD": {
    "categories": {
     "action": 2.4,
@@ -267,48 +309,6 @@
    },
    "basis": "Derek's station workbook (28 Nov 2026, before the sensor had a record): MHHW transfer from WCKV, WRVV, WMPT averaged with the first flooded roads and buildings within 3 km; the sensor's first 11 days put the MHHW transfer alone at 2.1/2.6/3.3/4.0 ft"
   },
-  "USBC": {
-   "categories": {
-    "action": 3.2
-   },
-   "basis": "NWS sets Minor, Moderate and Major only; Action estimated as Minor - 0.5 ft, the spacing NWS uses at the nearby Elizabeth River gauges"
-  },
-  "USBK": {
-   "categories": {
-    "action": 2.6,
-    "minor": 3.2,
-    "moderate": 4.0,
-    "major": 4.9
-   },
-   "basis": "MHHW transfer from USHR, SLRV, USFM; first flooded roads and buildings within 3 km (17810 road pieces, 3190 buildings at or below 10 ft)"
-  },
-  "USBM": {
-   "categories": {
-    "action": 2.6,
-    "minor": 3.2,
-    "moderate": 4.0,
-    "major": 5.2
-   },
-   "basis": "MHHW transfer from MNPT, PCCV, HPPV; first flooded roads and buildings within 3 km (15770 road pieces, 3447 buildings at or below 10 ft)"
-  },
-  "USMB": {
-   "categories": {
-    "action": 3.8,
-    "minor": 4.5,
-    "moderate": 5.4,
-    "major": 6.6
-   },
-   "basis": "MHHW transfer from USLB, USTC, USLR; first flooded roads and buildings within 3 km (13949 road pieces, 6069 buildings at or below 10 ft)"
-  },
-  "USNC": {
-   "categories": {
-    "action": 2.2,
-    "minor": 2.7,
-    "moderate": 3.5,
-    "major": 4.6
-   },
-   "basis": "MHHW transfer from USHR, SLRV, USFM; first flooded roads and buildings within 3 km (27161 road pieces, 8302 buildings at or below 10 ft)"
-  },
   "VACB": {
    "categories": {
     "action": 4.1,
@@ -316,7 +316,7 @@
     "moderate": 6.0,
     "major": 7.2
    },
-   "basis": "MHHW transfer from USLB, USWN, USTC (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LONV, WNMV, THAV (this sensor's MHHW from its record against Sewells Point)"
   },
   "VACL": {
    "categories": {
@@ -325,7 +325,7 @@
     "moderate": 4.8,
     "major": 6.6
    },
-   "basis": "MHHW transfer from USLN, RDIV, USLR (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LTCV, RDIV, LRBV (this sensor's MHHW from its record against Sewells Point)"
   },
   "VALI": {
    "categories": {
@@ -334,7 +334,7 @@
     "moderate": 6.3,
     "major": 8.3
    },
-   "basis": "MHHW transfer from USLR, RDIV, USWN (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LRBV, RDIV, WNMV (this sensor's MHHW from its record against Sewells Point)"
   },
   "VALM": {
    "categories": {
@@ -343,7 +343,7 @@
     "moderate": 4.1,
     "major": 5.0
    },
-   "basis": "MHHW transfer from BBIV, USLI, USLB (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from BBIV, LHNV, LONV (this sensor's MHHW from its record against Sewells Point)"
   },
   "VALR": {
    "categories": {
@@ -352,7 +352,7 @@
     "moderate": 4.4,
     "major": 6.2
    },
-   "basis": "MHHW transfer from USLN, USLR, RDIV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LTCV, LRBV, RDIV (this sensor's MHHW from its record against Sewells Point)"
   },
   "VAPH": {
    "categories": {
@@ -361,7 +361,7 @@
     "moderate": 3.7,
     "major": 4.4
    },
-   "basis": "MHHW transfer from USLI, BBIV, USTC (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LHNV, BBIV, THAV (this sensor's MHHW from its record against Sewells Point)"
   },
   "VASP": {
    "categories": {
@@ -370,7 +370,7 @@
     "moderate": 4.7,
     "major": 5.5
    },
-   "basis": "MHHW transfer from USTC, USLI, USPA (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from THAV, LHNV, EREV (this sensor's MHHW from its record against Sewells Point)"
   },
   "VAWC": {
    "categories": {
@@ -379,7 +379,7 @@
     "moderate": 5.5,
     "major": 6.6
    },
-   "basis": "MHHW transfer from USLB, USLN, BBIV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LONV, LTCV, BBIV (this sensor's MHHW from its record against Sewells Point)"
   },
   "WHLH": {
    "categories": {

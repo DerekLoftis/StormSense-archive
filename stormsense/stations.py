@@ -23,6 +23,8 @@ data/follows.json names the stations that stand on another gauge's tide and fore
 cannot see the whole tide): load() gives them `follows` (that gauge) and `floor` (ft above MLLW, the
 lowest level published for them). data/false_levels.json names the band (ft NAVD88) a station's sensor
 falls back to when it loses the water: `false_level` (low, high in ft above MLLW; obs.qc_flags).
+data/renamed.json lists ids changed on 2026-11-29 (former -> current); current() maps a former id read back
+from the archives to today's, and former_files() writes the published files under the former names too.
 """
 import csv
 import json
@@ -33,6 +35,51 @@ DATA = os.path.join(HERE, "data")
 TABLE = os.path.join(HERE, "stations.csv")
 # Retired 2026-10-15 (Derek): never reintroduce
 RETIRED = {f"NN{i:02d}" for i in range(1, 11)} | {f"VB{i:02d}" for i in range(1, 11)} | {"USNW", "USPF", "USSV"}
+
+
+with open(os.path.join(DATA, "renamed.json")) as _fh:
+    RENAMED = json.load(_fh)["ids"]          # former id -> current id (2026-11-29)
+FORMER = {v: k for k, v in RENAMED.items()}  # current id -> former id
+
+
+def current(st):
+    """Today's id for a station id read from anything written before the renaming of 2026-11-29."""
+    return RENAMED.get(st, st)
+
+
+def renamed_frame(df, col="station"):
+    """A DataFrame with its station column under today's ids (scores, histories written before 2026-11-29)."""
+    if df is not None and len(df) and col in df:
+        df[col] = df[col].map(current)
+    return df
+
+
+FORWARD = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{new}</title>'
+           '<meta http-equiv="refresh" content="0; url={target}"><link rel="canonical" href="{target}">'
+           '<script>location.replace("{target}" + location.search + location.hash)</script></head>'
+           '<body><p>This station is now <a href="{target}">{new}</a> (formerly {old}).</p></body></html>\n')
+
+
+def former_files(folder):
+    """Under folder (a built site), a file under each renamed station's former name next to each of its
+    files named <new>_...: a page that forwards to the new one for .html, a copy for everything else.
+    Returns how many were written."""
+    import shutil
+    n = 0
+    for root, _, files in os.walk(folder):
+        for f in files:
+            new, sep, rest = f.partition("_")
+            if not sep or new not in FORMER:
+                continue
+            old = f"{FORMER[new]}_{rest}"
+            dst = os.path.join(root, old)
+            if f.endswith(".html"):
+                with open(dst, "w") as fh:
+                    fh.write(FORWARD.format(new=new, old=FORMER[new], target=f))
+            else:
+                shutil.copyfile(os.path.join(root, f), dst)
+            n += 1
+    return n
 
 
 def _f(x):

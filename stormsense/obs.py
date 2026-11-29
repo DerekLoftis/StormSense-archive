@@ -14,7 +14,7 @@ A station lists its sources in order (stations.csv obs column); the first that r
 is used. NAVD88 heights go to MLLW with stations.csv's navd88_above_mllw_ft (NOAA published datums,
 or VDatum at USGS and VIMS gauges).
 
-    python -m stormsense.obs OUT_DIR [--days 3] [--stations SWPT,USJT]   one CSV per station
+    python -m stormsense.obs OUT_DIR [--days 3] [--stations SWPT,JSFV]   one CSV per station
 """
 import csv
 import io
