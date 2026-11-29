@@ -47,7 +47,7 @@ SLRV,Salters Creek at 25th Street,36.9901,-76.3984,nwps:SLRV2,1.68,NAVD88,1.68,2
 SMSV,Pagan River at Smithfield Station,36.9823,-76.6211,nwps:SMSV2,1.536,gauge,1.1,,,SMSV2,est2347,,,,2026-10-27,"NWPS lists MLLW but the record sits 1.1 ft below MLLW at Sewells Point and Yorktown; MLLW = stage +1.10 ft, estimated from those gauges (about +/-0.2 ft)"
 SWPT,James River (VA) at Sewell's Point (IN MLLW),36.946666666667,-76.33,coops:8638610,1.61,,,,,SWPV2,8638610,SWPT,,,,
 USAR,"Little Annemessex at Crisfield, MD",37.9784722,-75.86375,nwis:01485755,1.166,,,,,,8571091,USAR,,yes,,
-USBB,"Dawley Corners, Beggars Bridge Creek, Virginia Beach",36.67980556,-75.984,nwis:0204300267,1.645,,,,,,est2301,USBB,,yes,,
+USBB,"Dawley Corners, Beggars Bridge Creek, Virginia Beach",36.67980556,-75.984,nwis:0204300267,1.645,,,,,BGCV2,est2301,USBB,,yes,,
 USBC,Elizabeth River at Bailey Creek near Chesapeake VA (IN MLLW),36.8057,-76.4087,nwis:0204288905,1.827,,,,,BLYV2,8639348,USBC,,,,
 USBK,Brick Kiln Creek near Poquoson (IN MLLW),37.105,-76.385277777778,nwis:0167862550,1.517,,,,,BKNV2,est0033,USBK,,,,
 USBM,USBM,,,nwis:0204288539,1.816,,,,,,8639348,USBM,,,,
@@ -65,7 +65,7 @@ USNC,New Market Creek near Hampton (IN MLLW),37.045,-76.367777777778,nwis:016789
 USNR,"Nansemond River at Rte 460 at Suffolk, VA",36.739111,-76.58275,nwis:02042822,1.798,,,,,,est2346,USNR,USSF,yes,,same USGS site as USSF
 USPA,Elizabeth River at Route 165 in Virginia Beach,36.827589,-76.165338,nwis:0204288721,1.797,,,,,EBRV2,est2337,USPA,,,,
 USPT,Elizabeth River near Pinehurst in Portsmouth (IN MLLW),36.8436,-76.3647,nwis:02042893,1.78,,,,,ELZV2,8638339,USPT,,,,
-USSB,USSB,,,nwis:01484812,1.302,,,,,,est2349,USSB,,yes,,
+USSB,USSB,,,nwis:01484812,1.302,,,,,NSWV2,est2349,USSB,,yes,,
 USSC,"Starling Creek at Port of Saxis at Saxis, VA",37.918828,-75.727539,nwis:01484938,1.53,,,,,,8633777,USSC,SAXV,yes,,same site as SAXV: USGS ended its own record at 01484938 on 2026-04-01 and the gauge reports through NWPS (SAXV2)
 USSF,Nansemond River at Suffolk (IN MLLW),36.739166666667,-76.582777777778,nwis:02042822;nwps:NMDV2,1.798,,-0.112,,,NMDV2,est2346,USSF,,,,"NWPS NMDV2 fills in when USGS goes stale (USGS = NWPS stage - 0.112 ft, 788 readings 22-25 Nov 2026, SD 0.000)"
 USTC,Thalia Creek at Route 58 in Thalia,36.843179,-76.124409,nwis:0204291317,1.695,,,,,THAV2,est0035,USTC,,,,
