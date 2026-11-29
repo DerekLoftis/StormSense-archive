@@ -67,9 +67,12 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Saxis on 2026-04-01, the gauges report through VDEM and NWPS, and the two ids had published nothing since. An alias
   stands on its gauge's NAVD88 offset and takes its gauge's stored harmonic fit (`build.tide_for`). Cameron Run at
   Huntington (HPKV2) was left out: its sensor only sees the top of each high tide (Alexandria's level + 0.31 ft).
-- `tools/vdem_sites.py` (workflow `vdem-sites.yml`, run by hand): the sensors on VDEM's map (vdem.greenstream.io) and
-  a named site's record, from the map's own WebSocket feed. A session cannot carry WebSockets, so this runs on Actions
-  and the list is read from the job's log.
+- `tools/vdem_sites.py` (workflow `vdem-sites.yml`, run by hand): the sensors on VDEM's map (vdem.greenstream.io), a
+  named site's whole record and a tide test of every water level sensor in tidal Virginia, from the map's own
+  WebSocket feed (no key). A session cannot carry WebSockets, so this runs on Actions and the list is read from the
+  job's log (SITE, HISTORY, DAY, LEVELS and TIDE lines). The map carries more than VDEM's own gauges: HRPDC's,
+  Virginia Beach's and Newport News's sensors and VIMS's in Mathews. A site's `latest` is the level in ft NAVD88;
+  its record is the distance down from `sensorElev`.
 - `observe.py`/`obs.py`: 40 days of every gauge's own record, QC'd, 6-minute, ft MLLW. No web4. QC: range -4..14 ft
   MLLW, rolling-median spike, step blocks (a jump > 1.5 ft + 1.5 ft/h that jumps back within 6 h, or is still open
   at the record's end; `_step_ok`, added after YRCG's 26 Nov 2026 15.4 ft NAVD plateau on web4/NWPS, which

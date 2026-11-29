@@ -1,20 +1,29 @@
-# Lists the sensors on VDEM's Virginia Flood Monitoring System map (vdem.greenstream.io) and prints
-# the record of the named ones, to check for gauges StormSense does not have yet. Run by hand; a
-# pull request that changes the reader runs it once. Nothing is published: the list is in the job's
-# log and in the `vdem-sites` artifact (sites.csv, sites.json, history_<id>.csv).
+# Lists the sensors on VDEM's Virginia Flood Monitoring System map (vdem.greenstream.io), prints the
+# record of the named ones and tests the coastal water level sensors for a tide, to check for gauges
+# StormSense does not have yet. Run by hand; a pull request that changes the reader runs it once.
+# Nothing is published: the list is in the job's log and in the `vdem-sites` artifact (sites.csv,
+# sites.json, history_<id>.csv, tide.csv).
 name: VDEM sensor list
 
 on:
   workflow_dispatch:
     inputs:
       history:
-        description: "Sites whose record to read (regular expression on the site's name and fields)"
+        description: "Sites whose record to read (regular expression on the site's name, owner and county)"
         required: false
-        default: "ragged|chincoteague"
+        default: "ragged"
       days:
         description: "Days of record to ask for"
         required: false
-        default: "60"
+        default: "730"
+      tide:
+        description: "Water level sensors to test for a tide (regular expression; empty for none)"
+        required: false
+        default: "."
+      box:
+        description: "Only test sensors inside west,south,east,north (the default is tidal Virginia)"
+        required: false
+        default: "-77.6,36.5,-75.2,39.1"
   pull_request:
     paths: [tools/vdem_sites.py, .github/workflows/vdem-sites.yml]
 
@@ -24,18 +33,20 @@ permissions:
 jobs:
   list:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q websockets
+      - run: pip install -q websockets numpy
       - name: Read the map's sensor list
         env:
-          HISTORY: ${{ inputs.history || 'ragged|chincoteague' }}
-          DAYS: ${{ inputs.days || '60' }}
-        run: python tools/vdem_sites.py --history "$HISTORY" --days "$DAYS" --out vdem
+          HISTORY: ${{ github.event_name == 'pull_request' && 'ragged' || inputs.history }}
+          DAYS: ${{ inputs.days || '730' }}
+          TIDE: ${{ github.event_name == 'pull_request' && '.' || inputs.tide }}
+          BOX: ${{ inputs.box || '-77.6,36.5,-75.2,39.1' }}
+        run: python tools/vdem_sites.py --history "$HISTORY" --days "$DAYS" --tide "$TIDE" --box="$BOX" --out vdem
       - uses: actions/upload-artifact@v4
         if: always()
         with:
