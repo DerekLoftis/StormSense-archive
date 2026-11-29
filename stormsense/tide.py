@@ -12,6 +12,12 @@ referenced to m30, the mean water level observed over the last 30 days.
 Fits are stored as JSON in harmonics/<ST>.json and refit about monthly; a station without a fit
 (a new gauge) is fitted on the fly from the observations of the run.
 
+- Under 29 days of record (a sensor just installed): no analysis of its own can separate the
+  constituents yet, so the tide is carried over from a neighbouring gauge's stored fit (`carry_over`):
+  each tidal band of the neighbour's tide (diurnal, semidiurnal, ...) is scaled and shifted in phase to
+  fit the new gauge's record, and every constituent in the band takes that factor and shift. Four days of
+  record are enough; the gauge's own analysis takes over at 29 days.
+
     python -m stormsense.tide fit [--stations SWPT,USJT] [--days 369]   fit and check against NOAA
 """
 import csv
@@ -114,6 +120,117 @@ def fit_from_obs(st, obs_t, obs_v, lat):
     return fit(t, v, lat)
 
 
+# Tidal bands in cycles per hour: diurnal, semidiurnal, third-, quarter- and sixth-diurnal
+BANDS = [(0.030, 0.050), (0.070, 0.095), (0.110, 0.135), (0.150, 0.175), (0.230, 0.255)]
+CARRY_DAYS = 4          # days of record a carried-over tide needs
+CARRY_MIN_AMP = 0.02    # ft: a band the neighbour hardly has is left out
+
+
+def _band(coef, lo, hi, quarter=False):
+    """A copy of a fit with only the constituents of one band (no mean); quarter: each a quarter cycle on."""
+    c = from_json(to_json(coef))
+    inside = (c.aux.frq >= lo) & (c.aux.frq <= hi)
+    c.A = np.where(inside, c.A, 0.0)
+    if quarter:
+        c.g = (c.g + 90.0) % 360.0
+    c.mean = 0.0
+    return c, inside
+
+
+def _highpass(x, n):
+    """x less its running mean over n points (the same filter goes over the record and the bands, so surge
+    and the fortnight's drift in mean level stay out of the fit); NaN where the window is not whole."""
+    out = np.full(len(x), np.nan)
+    if len(x) >= n:
+        k = n // 2
+        out[k:len(x) - (n - 1 - k)] = x[k:len(x) - (n - 1 - k)] - np.convolve(x, np.ones(n) / n, "valid")
+    return out
+
+
+def carry_over(ref, obs_t, obs_v):
+    """(fit, share of the record's tidal variance it explains) for a gauge with a short record: the
+    neighbour's fit `ref` with each band's amplitudes scaled and its phases shifted to fit obs_t, obs_v
+    (a gap-free hourly or finer series is not needed, but the times must be evenly stepped where present).
+    None under CARRY_DAYS days of readings."""
+    t, v = np.asarray(obs_t), np.asarray(obs_v, float)
+    ok = ~np.isnan(v)
+    t, v = t[ok], v[ok]
+    if len(t) < 2:
+        return None
+    sec = np.array([x.timestamp() for x in t])
+    step = float(np.median(np.diff(sec)))
+    if len(t) * step < CARRY_DAYS * 86400:
+        return None
+    # onto an even clock, gaps left empty, so that the running mean is over time and not over readings
+    grid = np.arange(sec[0], sec[-1] + 1, step)
+    y = np.full(len(grid), np.nan)
+    y[np.round((sec - sec[0]) / step).astype(int).clip(0, len(grid) - 1)] = v
+    times = [datetime.fromtimestamp(x, timezone.utc) for x in grid]
+    n = int(round(25 * 3600 / step)) | 1
+    cols, used = [], []
+    for lo, hi in BANDS:
+        c, inside = _band(ref, lo, hi)
+        if float(np.sum(ref.A[inside])) < CARRY_MIN_AMP:
+            continue
+        cols += [predict(c, times), predict(_band(ref, lo, hi, quarter=True)[0], times)]
+        used.append(inside)
+    if not used:
+        return None
+    filled = np.where(np.isnan(y), np.interp(grid, sec, v), y)
+    hp = _highpass(filled, n)
+    X = np.array([_highpass(c, n) for c in cols]).T
+    gap = np.convolve(np.isnan(y).astype(float), np.ones(n) / n, "same") > 0.1   # windows mostly without readings
+    sel = ~np.isnan(hp) & ~np.isnan(y) & ~gap
+    if sel.sum() * step < (CARRY_DAYS - 1.1) * 86400:
+        return None
+    w = np.ones(sel.sum())
+    for _ in range(2):  # the second pass gives less weight to the hours of a surge
+        beta = np.linalg.lstsq(X[sel] * w[:, None], hp[sel] * w, rcond=None)[0]
+        res = hp[sel] - X[sel] @ beta
+        scale = max(1.4826 * float(np.median(np.abs(res))), 1e-3)
+        w = np.minimum(1.0, 2.5 * scale / np.maximum(np.abs(res), 1e-9))
+    out = from_json(to_json(ref))
+    out.A = np.zeros_like(ref.A)
+    for i, inside in enumerate(used):
+        al, be = beta[2 * i], beta[2 * i + 1]
+        out.A = np.where(inside, ref.A * float(np.hypot(al, be)), out.A)
+        out.g = np.where(inside, (ref.g + np.degrees(np.arctan2(be, al))) % 360.0, out.g)
+    out.mean = 0.0
+    out.mean = float(np.nanmean(y - predict(out, times)))
+    return out, float(1 - np.var(res) / max(np.var(hp[sel]), 1e-12))
+
+
+def nearest_fits(st, table, n=4, folder=HARMONICS):
+    """The n nearest stations with a stored harmonic fit, nearest first (not the station itself, a stand-in
+    or a station that follows another gauge)."""
+    here = table[st]
+    if here.get("lat_f") is None or here.get("lon_f") is None:
+        return []
+    out = []
+    for other, r in table.items():
+        if other == st or r.get("alias_of") or r.get("follows") or r.get("lat_f") is None or r.get("lon_f") is None:
+            continue
+        if not os.path.exists(os.path.join(folder, f"{other}.json")):
+            continue
+        dx = (r["lon_f"] - here["lon_f"]) * np.cos(np.radians(here["lat_f"])) * 111.32
+        out.append((float(np.hypot(dx, (r["lat_f"] - here["lat_f"]) * 110.57)), other))
+    return [o for _, o in sorted(out)[:n]]
+
+
+def carried_from_neighbour(st, table, obs_t, obs_v, folder=HARMONICS):
+    """(fit, the neighbour it came from, share explained) for a new gauge: the best of its nearest
+    neighbours' fits carried over to its record, or None."""
+    best = None
+    for other in nearest_fits(st, table, folder=folder):
+        try:
+            got = carry_over(load(other, folder), obs_t, obs_v)
+        except Exception:
+            got = None
+        if got and (best is None or got[1] > best[2]):
+            best = (got[0], other, got[1])
+    return best
+
+
 def hourly(t, v):
     """Top-of-the-hour values of a 6-minute series."""
     on = np.array([x.minute == 0 for x in t], bool)
@@ -156,7 +273,7 @@ def main(argv):
         info = table[st]
         try:
             t, v = record(st, info, a, b)
-            if len(t) < 24 * 14:
+            if len(t) < 24 * 29:  # under a month the constituents cannot be told apart (the run carries a neighbour's tide over)
                 raise ValueError(f"only {len(t)} hourly heights")
             coef = fit(t, v, info["lat_f"])
             resid = v - predict(coef, t)

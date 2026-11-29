@@ -127,7 +127,7 @@ def main():
     def one(st):
         try:
             t, v = obs.fetch_raw(st, span_a, span_b, table[st], used)
-            return st, obs.qc_flags(np.array(t), np.array(v, float), floor=table[st].get("floor")), ""
+            return st, obs.qc_flags(np.array(t), np.array(v, float), floor=table[st].get("floor"), false=table[st].get("false_level")), ""
         except Exception as e:
             return st, None, f"{type(e).__name__}: {e}"[:200]
 

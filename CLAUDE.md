@@ -49,9 +49,9 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 
 ## The run (`stormsense/`)
 
-- `stations.csv` (first written by `tools/make_stations.py`, edited by hand since): 81 stations, 38 from before plus 37 added
+- `stations.csv` (first written by `tools/make_stations.py`, edited by hand since): 93 stations, 38 from before plus 37 added
   2026-10-27 (the Tidewatch stand-in stations) and RAPV (Tappahannock, NWPS MLLW stage, P-ETSS est2345) 2026-10-28, and VIMS (Gloucester Point; stand-in alias of YRCG until the boat basin GreenStream gauge is installed) 2026-10-28. `obs` is a source chain tried in order (`coops:<id>`,
-  `nwis:<site>` param 62620 NAVD88, `nwps:<LID>` stage via datum, `thredds`, `floodvision`, `greenstream`);
+  `nwis:<site>` param 62620 NAVD88, `nwps:<LID>` stage via datum, `vdem:<site id>` a sensor on VDEM's map, `thredds`, `floodvision`, `greenstream`);
   `stage_datum`/`stage_to_mllw_ft` convert NWPS stages; `petss_point` (P-ETSS csv point, proxies for
   stations without one); `tidewatch_id` (the Tidewatch f36 member); `alias_of`; `suspect_obs`.
   A source whose newest reading is >2 h old is filled in after it by the next source in the chain
@@ -74,12 +74,34 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   nothing below its floor (`build.hold`), its own readings as Observed and as the truth it is scored on, and no m30
   line. Readings resting on the floor are not a stuck sensor (`obs.qc_flags` `floor`). Its NWS levels (10/11/14/17 ft)
   are for river floods. Whether the 0.31 ft is water or the gauge's datum is not known.
-- `tools/vdem_sites.py` (workflow `vdem-sites.yml`, run by hand): the sensors on VDEM's map (vdem.greenstream.io), a
-  named site's whole record and a tide test of every water level sensor in tidal Virginia, from the map's own
-  WebSocket feed (no key). A session cannot carry WebSockets, so this runs on Actions and the list is read from the
-  job's log (SITE, HISTORY, DAY, LEVELS and TIDE lines). The map carries more than VDEM's own gauges: HRPDC's,
-  Virginia Beach's and Newport News's sensors and VIMS's in Mathews. A site's `latest` is the level in ft NAVD88;
-  its record is the distance down from `sensorElev`.
+- Sensors on VDEM's map (VFMS, vdem.greenstream.io; Derek 2026-11-29: assume every VFMS sensor broadcasts NAVD88, add
+  the VIMS Mathews sensors first, then HRPDC's, then Newport News's and Virginia Beach's GreenStream sites under new
+  ids): `stormsense/vdem.py` reads the map's own WebSocket feed (no key) for the source `vdem:<site id without SITE#>`;
+  a level is the sensor's surveyed elevation (`sensorElev`) minus the reading, and a reading of no distance is a sensor
+  not yet set up. One run asks for all its sensors at once (`observe.gather` calls `vdem.prefetch`). A session cannot
+  carry WebSockets: this source only works on Actions, so a local build needs `STORMSENSE_OBS_DIR` files for these
+  stations. Added 2026-11-29: RGIV (Ragged Island Creek at US 17; NWPS RGIV2 has NWS's levels and no readings) and
+  HRPDC's HRBT, HRCS, HRDP, HRBB, HRBF, HRLY, HRNW, HREC, HRSP, HRWC, HRSW (ids made here, Est. flood levels by MHHW
+  transfer only, datum sheets carried over from Sewells Point). Not added: Chisman Creek at Allens Mill Rd (marked
+  Local, 1.7 ft below its neighbour), Mapleton Bridge (3.9 ft below West Neck Creek), Lucas Creek at Gwynn Circle (sees
+  only the top of the tide) and three Gloucester sensors without an elevation. GreenStream's survey sheets of 17 Nov 2026
+  give the Mathews sensors' elevations (East River 5.69, Winter Harbor 5.63, Horn Harbor 7.89, Piankatank at Roane
+  Point 8.27 ft NAVD88); the map already uses the first three, and Roane Point was not on it yet.
+- A sensor's false level (`data/false_levels.json`, `obs.qc_flags` flag 5; Derek 2026-11-29): Ragged Island Creek's
+  radar falls back to 2.72 to 2.82 ft NAVD88 (328 readings in four months). A reading in a station's band is kept only
+  where the water is passing through it (within 0.15 ft of the line between the readings outside the band on either
+  side). RESV has the same band on Derek's reading of its chart.
+- A gauge under 29 days old (`tide.carry_over`, used by `build.tide_for`): its tide is the best of its four nearest
+  neighbours' stored fits with each tidal band scaled and shifted to fit its record (four days are enough; 0.03 to
+  0.07 ft off after 11 days in a test with a surge in the record). Its own 13-constituent fit takes over at 29 days,
+  and the monthly refit stores one only from 29 days on.
+- `tools/vdem_sites.py` + `tools/sensor_search.py` (workflow `vdem-sites.yml`: by hand, on a pull request that changes
+  them, and on the 1st of February, May, August and November, Derek's quarterly search for new sensors): the sensors on
+  VDEM's map, a named site's whole record, a tide test of every water level sensor in tidal Virginia with its mean
+  high and low waters and false readings (TIDE lines), then every NWPS gauge and USGS water level site in Virginia
+  against `tools/sensor_snapshot.json`, the lists at the last search (NEW and GONE lines, SNAPSHOT to commit once the
+  new ones have been looked at). Read the job's log (artifacts are not readable from a session). The map carries more
+  than VDEM's own gauges: HRPDC's, Virginia Beach's and Newport News's sensors and VIMS's in Mathews.
 - `observe.py`/`obs.py`: 40 days of every gauge's own record, QC'd, 6-minute, ft MLLW. No web4. QC: range -4..14 ft
   MLLW, rolling-median spike, step blocks (a jump > 1.5 ft + 1.5 ft/h that jumps back within 6 h, or is still open
   at the record's end; `_step_ok`, added after YRCG's 26 Nov 2026 15.4 ft NAVD plateau on web4/NWPS, which
@@ -139,7 +161,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR USSB GS01 USBB stay on P-ETSS.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now
   2026-10-27T00:20 --stations SWPT,USJT --latest /tmp/l --ensemble /tmp/e --work /tmp/w [--no-skill]`.
-  A pull request runs a dry build of 14 stations (plus the gauges VIMS, USCB and HPKV stand on) on Actions and keeps the sites as an artifact.
+  A pull request runs a dry build of 16 stations (plus the gauges VIMS, USCB and HPKV stand on) on Actions and keeps the sites as an artifact.
 
 ## CREST (`crest/`, design: https://claude.ai/artifact/3nm4xQmmyPP1BMSgBUNWob)
 
@@ -348,7 +370,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   with an offset to MDVAchb12. Tidewatch's own MLLW-NAVD offsets differ slightly from NOAA's (DAHL 0.12,
   WMPT 0.05, BISH/YRCG 0.04, WACH 0.03 ft). NAVD charts move MLLW gauges with Tidewatch's offset.
 - Retired 2026-10-15 (Derek): NN01-NN10, VB01-VB10, USNW, USPF, USSV. `DROP` in publish.py/ensemble.py.
-  Never reintroduce them.
+  Never reintroduce them. (They were a vendor's feed that stopped in 2025. The sensors GreenStream now runs at many
+  of those places are on VDEM's map and come in under new ids, on Derek's word of 2026-11-29.)
 - Aliasing: Tidewatch publishes identical obs under several ids (DAHL/USNC/USSC, WADC/USAR/USBK,
   USFM/USCB, USSF/USNR, USHR/USSB, GS01/GS02). DAHL's are New Market Creek's; USSB, USCB, USNR aren't
   their sites; GS01/GS02 is GS02 (Pamunkey). USBB repeats values in ~18-min steps. USLI's f36 px30 is

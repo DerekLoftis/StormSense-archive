@@ -17,37 +17,15 @@ TIDE (the tide test of one stage sensor's last --tide-days days, with its mean h
 """
 import argparse
 import asyncio
-import base64
 import csv
 import json
 import os
 import re
 import sys
-import urllib.request
-import zlib
 from datetime import datetime, timezone
 
-PAGE = "https://vdem.greenstream.io/"
-AGENT = "StormSense (VIMS)"
-
-
-def unpack(text):
-    """The feed's packed fields: base64 of a zlib (or gzip) stream holding JSON."""
-    return json.loads(zlib.decompress(base64.b64decode(text), 47).decode())
-
-
-def feed_url(page=PAGE):
-    """The WebSocket address the map page itself connects to (read from its script)."""
-    def get(u):
-        return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": AGENT}), timeout=120).read().decode("utf-8", "replace")
-    html = get(page)
-    found = []
-    for src in re.findall(r'<script[^>]+src="([^"]+\.js)"', html):
-        found += re.findall(r'wss://[A-Za-z0-9.-]+/[A-Za-z0-9_-]+/?', get(urllib.request.urljoin(page, src)))
-    prod = [u for u in found if "/prod" in u] or found
-    if not prod:
-        raise SystemExit("no WebSocket address in the map page's script")
-    return prod[0]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from stormsense.vdem import FAILED, Line, feed_url, levels, unpack  # noqa: E402,F401  (the run's own reader of the feed)
 
 
 def site_row(f):
@@ -91,62 +69,27 @@ def in_box(f, box):
 async def read(url, pattern, days, tide="", tide_days=30, box=None, wait=90):
     """The site list, the record of the sites matching `pattern` (the longest of `days`, then shorter
     windows, that the feed answers) and `tide_days` days of every stage sensor matching `tide` in `box`."""
-    import websockets
     out = {"sites": None, "history": {}, "tide": {}}
-    link = {"ws": None, "opened": 0}
-
-    async def ask(message, answer, wait):
-        """Send `message` and return the first reply `answer` accepts; the line is opened again if it dropped."""
-        for attempt in (1, 2):
-            try:
-                if link["ws"] is None:
-                    if link["opened"] >= 8:
-                        raise ValueError("the feed keeps closing the line")
-                    link["ws"] = await websockets.connect(url, max_size=None, open_timeout=60, user_agent_header=AGENT)
-                    link["opened"] += 1
-                ws = link["ws"]
-                await ws.send(json.dumps(message))
-                end = asyncio.get_running_loop().time() + wait
-                while True:  # the feed also sends every site's new readings as they come in
-                    m = json.loads(await asyncio.wait_for(ws.recv(), max(end - asyncio.get_running_loop().time(), 0.1)))
-                    if answer(m):
-                        return m
-                    if "action" not in m:  # the gateway's own reply when the request failed behind it
-                        raise ValueError(str(m)[:200])
-                    if m.get("action") != "siteReadings":
-                        print("other message:", str(m)[:300])
-            except websockets.ConnectionClosed as e:
-                link["ws"] = None
-                if attempt == 2:
-                    raise ValueError(f"line closed: {e}")
-
-    async def history(sid, d, wait):
-        g = (await ask({"action": "history", "siteID": sid, "hours": 24 * d},
-                       lambda m: m.get("action") == "history" and m.get("id") == sid, wait))["graphData"]
-        return unpack(g) if isinstance(g, str) else g
-
+    line = Line(url, quiet=False)
     try:
-        m = await ask({"action": "init"}, lambda m: m.get("action") == "init", 120)
-        gj = m["geoJson"]
-        feats = gj["features"] = unpack(gj["features"]) if isinstance(gj["features"], str) else gj["features"]
-        out["sites"], out["categories"] = gj, m.get("readingCategories")
+        out["sites"], out["categories"] = await line.sites()
+        feats = out["sites"]["features"]
         for f in [f for f in feats if pattern and re.search(pattern, props(f), re.I)]:
             sid = f["properties"]["id"]
             for d in dict.fromkeys([days] + [t for t in (365, 180, 90, 60, 30, 7) if t < days]):
                 try:
-                    out["history"][sid] = (d, await history(sid, d, wait))
+                    out["history"][sid] = (d, await line.history(sid, d, wait))
                     break
-                except (asyncio.TimeoutError, KeyError, ValueError, zlib.error) as e:
+                except FAILED as e:
                     print(f"no history for {sid} over {d} days: {type(e).__name__} {e}")
         for f in [f for f in feats if tide and has_stage(f) and in_box(f, box) and re.search(tide, props(f), re.I)]:
             sid = f["properties"]["id"]
             try:
-                out["tide"][sid] = await history(sid, tide_days, 45)
-            except (asyncio.TimeoutError, KeyError, ValueError, zlib.error) as e:
+                out["tide"][sid] = await line.history(sid, tide_days, 45)
+            except FAILED as e:
                 print(f"no record for {sid} ({f['properties'].get('title')}): {type(e).__name__} {e}")
     finally:
-        if link["ws"] is not None:
-            await link["ws"].close()
+        await line.close()
     return out
 
 
@@ -319,7 +262,10 @@ def main(argv=None):
     for sid, data in res["tide"].items():
         f = byid[sid]
         row = {k: v for k, v in site_row(f).items() if k in ("id", "name", "owner", "county", "lat", "lon", "stage_frame", "stage_mllw", "sensor_elev")}
-        hist = [(t, r["stage_level"]) for t, r in history_rows(f, data) if isinstance(r.get("stage_level"), (int, float))]
+        try:  # the level as the run reads it: without the readings of a sensor not yet set up
+            hist = [(t, float(v)) for t, v in zip(*levels(f, data))]
+        except ValueError:
+            hist = []
         row["n"] = len(hist)
         if hist:
             x = [y for _, y in hist]

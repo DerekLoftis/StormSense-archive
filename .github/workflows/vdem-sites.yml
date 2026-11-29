@@ -1,8 +1,10 @@
-# Lists the sensors on VDEM's Virginia Flood Monitoring System map (vdem.greenstream.io), prints the
-# record of the named ones and tests the coastal water level sensors for a tide, to check for gauges
-# StormSense does not have yet. Run by hand; a pull request that changes the reader runs it once.
-# Nothing is published: the list is in the job's log and in the `vdem-sites` artifact (sites.csv,
-# sites.json, history_<id>.csv, tide.csv).
+# The quarterly search for water level sensors StormSense does not have (Derek, 2026-11-29: at the start of
+# November, February, May and August). Lists the sensors on VDEM's Virginia Flood Monitoring System map
+# (vdem.greenstream.io), tests the coastal ones for a tide with their mean high and low waters, prints the
+# record of the named ones, then compares the map, NWS NWPS and USGS with the lists of the last search
+# (tools/sensor_snapshot.json): NEW and GONE lines. Also run by hand, and once on a pull request that changes
+# the readers. Nothing is published: the lists are in the job's log and in the `vdem-sites` artifact
+# (sites.csv, sites.json, history_<id>.csv, tide.csv, search/).
 name: VDEM sensor list
 
 on:
@@ -11,7 +13,7 @@ on:
       history:
         description: "Sites whose record to read (regular expression on the site's name, owner and county)"
         required: false
-        default: "ragged"
+        default: ""
       days:
         description: "Days of record to ask for"
         required: false
@@ -24,8 +26,10 @@ on:
         description: "Only test sensors inside west,south,east,north (the default is tidal Virginia)"
         required: false
         default: "-77.6,36.5,-75.2,39.1"
+  schedule:
+    - cron: "30 6 1 2,5,8,11 *"
   pull_request:
-    paths: [tools/vdem_sites.py, .github/workflows/vdem-sites.yml]
+    paths: [tools/vdem_sites.py, tools/sensor_search.py, stormsense/vdem.py, .github/workflows/vdem-sites.yml]
 
 permissions:
   contents: read
@@ -42,11 +46,14 @@ jobs:
       - run: pip install -q websockets numpy
       - name: Read the map's sensor list
         env:
-          HISTORY: ${{ github.event_name == 'pull_request' && 'ragged' || inputs.history }}
+          HISTORY: ${{ github.event_name == 'workflow_dispatch' && inputs.history || '' }}
           DAYS: ${{ inputs.days || '730' }}
-          TIDE: ${{ github.event_name == 'pull_request' && '.' || inputs.tide }}
+          TIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.tide || '.' }}
           BOX: ${{ inputs.box || '-77.6,36.5,-75.2,39.1' }}
         run: python tools/vdem_sites.py --history "$HISTORY" --days "$DAYS" --tide "$TIDE" --box="$BOX" --out vdem
+      - name: Compare the map, NWPS and USGS with the last search
+        if: always()
+        run: python tools/sensor_search.py $([ -f vdem/sites.json ] && echo "--vdem vdem/sites.json") --out vdem/search
       - uses: actions/upload-artifact@v4
         if: always()
         with:

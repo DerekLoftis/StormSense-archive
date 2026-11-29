@@ -52,8 +52,10 @@ def cycle_of(now):
 
 
 # --- tide ------------------------------------------------------------------------------------------
-def tide_for(st, info, ot, ov, t0):
-    """(tide function on times, m30 ft MLLW or None, description) for one station."""
+def tide_for(st, info, ot, ov, t0, table=None):
+    """(tide function on times, m30 ft MLLW or None, description) for one station. table: the station
+    table, for a new gauge whose record is too short for a fit of its own (a neighbour's tide is carried
+    over to it)."""
     coef, how = None, None
     try:  # a station that is another gauge's record takes that gauge's stored fit
         coef, how = TIDE.load(info.get("alias_of") or st), "stored harmonic fit"
@@ -62,6 +64,17 @@ def tide_for(st, info, ot, ov, t0):
             coef, how = TIDE.fit_from_obs(st, ot, ov, info["lat_f"] or 37.0), "fitted to this run's 40 days"
         except Exception as e:
             print(f"  {st}: tide fit failed ({e})")
+        if coef is None and table is not None:
+            got = None
+            try:
+                got = TIDE.carried_from_neighbour(st, table, ot, ov)
+            except Exception as e:
+                print(f"  {st}: no tide carried over ({e})")
+            if got:
+                days = (ot[-1] - ot[0]).total_seconds() / 86400
+                coef, how = got[0], (f"carried over from {table[got[1]]['name']} ({got[1]}) and fitted to this gauge's "
+                                     f"first {days:.0f} days; its own analysis starts at 29 days")
+                print(f"  {st}: tide carried over from {got[1]} ({days:.1f} days of record, {got[2]:.0%} of the tidal variance)")
     if coef is None:
         return None, None, None
     level, used = TIDE.m30(ot, ov, t0)
@@ -393,7 +406,7 @@ def main(argv=None):
             continue
         try:
             t0 = ot[-1]
-            tide_fn, m30, tide_note = tide_for(follow or st, table[follow] if follow else info, ot, ov, t0)
+            tide_fn, m30, tide_note = tide_for(follow or st, table[follow] if follow else info, ot, ov, t0, table)
             if tide_fn is None:
                 missing[st] = "under 29 days of observations for a tide fit"
                 continue

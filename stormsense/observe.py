@@ -43,6 +43,11 @@ def gather(table, now, days=DAYS, workers=8, local=None):
         else:
             errors[st] = f"no public observation source ({info['note'] or 'none listed'})"
 
+    sensors = [sid for st in todo for src, sid in table[st]["chain"] if src == "vdem"]
+    if sensors:  # VDEM's map answers for all of its sensors over a few lines, once
+        from . import vdem
+        vdem.prefetch(sensors, a, now)
+
     def one(st):
         u = {}
         return st, obs.fetch(st, a, now, table[st], u), u.get(st)

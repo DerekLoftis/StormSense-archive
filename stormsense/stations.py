@@ -4,7 +4,8 @@ from, its datums and the forecast guidance points that cover it.
     station                  StormSense id (Tidewatch's where Tidewatch had one)
     obs                      observation sources tried in order, ';'-separated, each source:id:
                              coops:<NOS id>, nwis:<USGS site> (62620, ft NAVD88), thredds:<OPeNDAP url>,
-                             archive:<folder>/<id> (FloodVISION, GreenStream archives), nwps:<NWS id>
+                             archive:<folder>/<id> (FloodVISION, GreenStream archives), nwps:<NWS id>,
+                             vdem:<site id on VDEM's map, without its "SITE#"> (ft NAVD88; vdem.py)
     navd88_above_mllw_ft     NAVD88 zero above the station's MLLW (NOAA datums or VDatum)
     stage_datum, stage_to_mllw_ft, datum_change_utc, stage_to_mllw_before_ft
                              for nwps: MLLW = NWPS stage + stage_to_mllw_ft (before datum_change_utc,
@@ -20,7 +21,8 @@ from, its datums and the forecast guidance points that cover it.
 
 data/follows.json names the stations that stand on another gauge's tide and forecast (their own sensor
 cannot see the whole tide): load() gives them `follows` (that gauge) and `floor` (ft above MLLW, the
-lowest level published for them).
+lowest level published for them). data/false_levels.json names the band (ft NAVD88) a station's sensor
+falls back to when it loses the water: `false_level` (low, high in ft above MLLW; obs.qc_flags).
 """
 import csv
 import json
@@ -41,6 +43,7 @@ def load(path=TABLE):
     """{station: row dict} with floats parsed and the obs chain split into [(source, id)]."""
     out = {}
     follow = json.load(open(os.path.join(DATA, "follows.json")))
+    false = json.load(open(os.path.join(DATA, "false_levels.json")))
     for r in csv.DictReader(open(path)):
         st = r["station"]
         if st in RETIRED:
@@ -54,6 +57,8 @@ def load(path=TABLE):
         f = follow.get(st) or {}
         r["follows"] = f.get("gauge", "")
         r["floor"] = f["floor_ft"] + r["stage_to_mllw"] if f else None
+        band = (false.get(st) or {}).get("navd88_ft")
+        r["false_level"] = (band[0] + r["navd88"], band[1] + r["navd88"]) if band and r["navd88"] is not None else None
         out[st] = r
     return out
 

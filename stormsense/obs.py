@@ -7,6 +7,8 @@ in feet above the station's MLLW, quality-controlled.
     archives         USLN-X (FloodVISION-AI), CNRC (GreenStream), ft NAVD88, kept in tidewatch_latest
     NWS NWPS         observed stage of gauges with no other public feed (VDEM, city and county
                      gauges), about 30 days, in the gauge's datum (stations.csv converts it)
+    VDEM VFMS map    the sensors GreenStream runs for VDEM, HRPDC, Virginia Beach, Newport News and
+                     VIMS, ft NAVD88, from the map's own feed (vdem.py)
 
 A station lists its sources in order (stations.csv obs column); the first that returns readings
 is used. NAVD88 heights go to MLLW with stations.csv's navd88_above_mllw_ft (NOAA published datums,
@@ -236,7 +238,7 @@ def stage_to_mllw(info, t, v):
 
 
 # --- quality control ---------------------------------------------------------------
-QC_FLAGS = {0: "ok", 1: "range", 2: "spike", 3: "flatline", 4: "step"}
+QC_FLAGS = {0: "ok", 1: "range", 2: "spike", 3: "flatline", 4: "step", 5: "false level"}
 # Step/plateau check (YRCG 26 Nov 2026: NOAA Yorktown's real-time feed on web4 and NWPS jumped from
 # ~5 ft to ~15.4 ft NAVD88 for 12 minutes and again for 72 minutes, a target close under the radar).
 # A rolling median cannot catch a plateau longer than half its window, so a reading block that jumps
@@ -302,6 +304,39 @@ def _step_ok(t, v, step=None, rate=None, gap=None, hold=None):
     return keep
 
 
+# False level (Ragged Island Creek at US 17, 2026: 328 readings of 2.72 to 2.82 ft NAVD88 in four months,
+# singly or up to seven in a row, whatever the water was doing; Derek, 2026-11-29: ignore them). A station
+# can name the band its sensor falls back to (data/false_levels.json). A reading inside the band is kept
+# only where the water is passing through it: within FALSE_TOL of the line between the nearest readings
+# outside the band on either side (or of the one side there is, allowing for the time between).
+FALSE_TOL = 0.15                     # ft
+FALSE_REACH = timedelta(minutes=90)  # how far to look for a reading outside the band
+
+
+def _false_ok(t, v, band, tol=FALSE_TOL, reach=FALSE_REACH, rate=STEP_RATE):
+    keep = np.ones(len(v), bool)
+    if band is None or not len(v):
+        return keep
+    lo, hi = band
+    inside = (v >= lo) & (v <= hi)
+    if not inside.any():
+        return keep
+    sec = np.array([x.timestamp() for x in t], float)
+    out = np.flatnonzero(~inside)
+    for i in np.flatnonzero(inside):
+        k = np.searchsorted(out, i)
+        a = out[k - 1] if k > 0 and sec[i] - sec[out[k - 1]] <= reach.total_seconds() else None
+        b = out[k] if k < len(out) and sec[out[k]] - sec[i] <= reach.total_seconds() else None
+        if a is not None and b is not None:
+            keep[i] = abs(v[i] - np.interp(sec[i], [sec[a], sec[b]], [v[a], v[b]])) <= tol
+        elif a is not None or b is not None:
+            j = a if a is not None else b
+            keep[i] = abs(v[i] - v[j]) <= tol + rate * abs(sec[i] - sec[j]) / 3600.0
+        else:
+            keep[i] = False
+    return keep
+
+
 FLOOR_TOL = 0.05     # ft: readings this close to a station's floor are its channel at rest, not a stuck sensor
 
 
@@ -331,11 +366,12 @@ def flatline(t, v, max_same=timedelta(minutes=48)):
     return t[keep], v[keep]
 
 
-def qc_flags(t, v, lo=-4.0, hi=14.0, floor=None):
+def qc_flags(t, v, lo=-4.0, hi=14.0, floor=None, false=None):
     """(times, values, flags) sorted and de-duplicated, every reading kept and flagged with a
-    QC_FLAGS code: out of a plausible range (ft MLLW), spike, a block that steps away and back
-    (longer than the spike check sees), or part of a stuck run. floor (ft MLLW): the level a station's
-    channel holds at low tide (stations.py `floor`); a run resting there is real."""
+    QC_FLAGS code: out of a plausible range (ft MLLW), the sensor's false level, spike, a block that
+    steps away and back (longer than the spike check sees), or part of a stuck run. floor (ft MLLW): the
+    level a station's channel holds at low tide (stations.py `floor`); a run resting there is real.
+    false ((low, high) ft MLLW): the band a station's sensor falls back to (stations.py `false_level`)."""
     if not len(t):
         return t, v, np.zeros(0, int)
     s = np.array([x.timestamp() for x in t])
@@ -345,6 +381,8 @@ def qc_flags(t, v, lo=-4.0, hi=14.0, floor=None):
     flags = np.zeros(len(t), int)
     flags[~(np.isfinite(v) & (v > lo) & (v < hi))] = 1
     idx = np.where(flags == 0)[0]
+    flags[idx[~_false_ok(t[idx], v[idx], false)]] = 5
+    idx = np.where(flags == 0)[0]
     flags[idx[~_spike_ok(v[idx])]] = 2
     idx = np.where(flags == 0)[0]
     flags[idx[~_step_ok(t[idx], v[idx])]] = 4
@@ -353,9 +391,9 @@ def qc_flags(t, v, lo=-4.0, hi=14.0, floor=None):
     return t, v, flags
 
 
-def qc(t, v, lo=-4.0, hi=14.0, floor=None):
+def qc(t, v, lo=-4.0, hi=14.0, floor=None, false=None):
     """Sorted, de-duplicated, in a plausible range (ft MLLW), despiked, no step blocks, no stuck runs."""
-    t, v, flags = qc_flags(t, v, lo, hi, floor)
+    t, v, flags = qc_flags(t, v, lo, hi, floor, false)
     return t[flags == 0], v[flags == 0]
 
 
@@ -422,6 +460,10 @@ def read_source(st, info, src, sid, a, b):
     if src == "nwps":
         t, v = nwps(sid, a, b)
         return t, stage_to_mllw(info, t, v)
+    if src == "vdem":
+        from . import vdem
+        t, v = vdem.record(sid, a, b)
+        return t, v + info["navd88"]
     raise ValueError(f"unknown source {src}")
 
 
@@ -476,7 +518,7 @@ def fetch(st, a, b, info=None, used=None):
     """(times, ft MLLW) for station st between a and b, quality-controlled, on the 6-minute clock.
     Raises if the station has no source of its own."""
     info = info or stations()[st]
-    return on_six_minutes(*qc(*fetch_raw(st, a, b, info, used), floor=info.get("floor")))
+    return on_six_minutes(*qc(*fetch_raw(st, a, b, info, used), floor=info.get("floor"), false=info.get("false_level")))
 
 
 def write_csv(path, t, v):

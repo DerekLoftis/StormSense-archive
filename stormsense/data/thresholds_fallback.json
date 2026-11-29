@@ -315,6 +315,16 @@
   "name": "Jones Creek at Rescue Road",
   "units": "ft"
  },
+ "RGIV": {
+  "action": 2,
+  "datum": "NAVD88",
+  "lid": "RGIV2",
+  "major": 4.5,
+  "minor": 2.5,
+  "moderate": 3.5,
+  "name": "Ragged Island Creek at US 17",
+  "units": "ft"
+ },
  "RICV": {
   "action": 6,
   "datum": "NAVD88",
