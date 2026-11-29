@@ -304,7 +304,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Impacts in the Next 72 Hours" with the nearest NOAA gauge's forecast on the left axis and roads and buildings on the
   right (his layout: keep the two right axes). `python -m inundation.page --prepared <page dir> --work <work dir>`
   redraws a prepared area's picture.
-- Derek's asks of 2026-11-28 (both pages): Datum (MLLW / NAVD88, opens on NAVD88) and Units (feet / metres) buttons
+- Derek's asks of 2026-11-28 (both pages): Datum (MLLW / NAVD88, opens on NAVD88) and Units (feet / meters) buttons
   before the forecast buttons, followed by every count caption, plot, table, popup and note (data stay ft NAVD88;
   MLLW is each gauge's own offset, `mllw` in levels.json; `?datum=`, `?units=`, remembered in the browser as
   `stormsense-datum`, `stormsense-units`); the water depth layer (tiles `raster.v` 3: a cell wet at an ordinary high
