@@ -23,6 +23,9 @@ data/follows.json names the stations that stand on another gauge's tide and fore
 cannot see the whole tide): load() gives them `follows` (that gauge) and `floor` (ft above MLLW, the
 lowest level published for them). data/false_levels.json names the band (ft NAVD88) a station's sensor
 falls back to when it loses the water: `false_level` (low, high in ft above MLLW; obs.qc_flags).
+data/sensor_offsets.json corrects a sensor whose surveyed elevation is off: `offsets` ({source: ft} added
+to every reading of that source of the station, obs.read_source). Its navd88_above_mllw_ft is set on the
+corrected readings, so its readings in ft above MLLW (and the obs archive's) are the same as before.
 data/renamed.json lists ids changed on 2026-11-29 (former -> current); current() maps a former id read back
 from the archives to today's, and former_files() writes the published files under the former names too.
 """
@@ -91,6 +94,7 @@ def load(path=TABLE):
     out = {}
     follow = json.load(open(os.path.join(DATA, "follows.json")))
     false = json.load(open(os.path.join(DATA, "false_levels.json")))
+    shift = json.load(open(os.path.join(DATA, "sensor_offsets.json")))
     for r in csv.DictReader(open(path)):
         st = r["station"]
         if st in RETIRED:
@@ -106,6 +110,7 @@ def load(path=TABLE):
         r["floor"] = f["floor_ft"] + r["stage_to_mllw"] if f else None
         band = (false.get(st) or {}).get("navd88_ft")
         r["false_level"] = (band[0] + r["navd88"], band[1] + r["navd88"]) if band and r["navd88"] is not None else None
+        r["offsets"] = {k: float(v) for k, v in ((shift.get(st) or {}).get("ft") or {}).items()}
         out[st] = r
     return out
 

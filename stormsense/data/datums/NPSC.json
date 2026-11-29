@@ -5,7 +5,7 @@
  "MHW": 2.67,
  "MHHW": 2.92,
  "MSL": 1.4,
- "NAVD88": 0.98,
+ "NAVD88": 1.65,
  "HAT": 3.85,
  "LAT": -0.94,
  "_estimated": [
@@ -18,5 +18,5 @@
   "LAT",
   "NAVD88"
  ],
- "_source": "tidal datums carried over from NOAA Sewells Point (8638610, 1983-2001) by the difference of the two gauges' mean high and low waters, 30 Oct to 29 Nov 2026 (29 days of this sensor's record on VDEM's map)"
+ "_source": "tidal datums carried over from NOAA Sewells Point (8638610, 1983-2001) by the difference of the two gauges' mean high and low waters, 30 Oct to 29 Nov 2026 (29 days of this sensor's record on VDEM's map); NAVD88 moved from 0.98 to 1.65 ft on 2026-11-29 when 0.67 ft was taken off the sensor's readings (data/sensor_offsets.json): the other datums, in ft above MLLW, are unchanged"
 }

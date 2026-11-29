@@ -12,3 +12,4 @@ date,label,detail
 2026-11-29,Three VIMS sensors in Mathews County added,"East River at Town Point Landing (TPLD), Winter Harbor Landing (WHLH) and Horn Harbor Marina (HHMH), installed 17-18 Nov, forecast on a neighbour's tide until they have 29 days of record"
 2026-11-29,Newport News and Virginia Beach sensors added,"Thirteen GreenStream sensors on VDEM's map (NPHP NPLC NPSC NPSK NPSR VALI VACL VALR VACB VALM VAPH VASP VAWC), ft NAVD88; JLMV and WRDV read the map when NWPS goes stale"
 2026-11-29,Anacostia at Bladensburg and Beaverdam Creek added,"BLDM (NWPS BLDM2, NGVD29 stage moved to NAVD88) and CHVM (USGS 01651730), just outside Virginia; CHVM stands on Washington Channel's tide and forecast plus 0.07 ft with a 0.15 ft floor"
+2026-11-29,Salters Creek at 16th St corrected,"NPSC readings lowered 0.67 ft (sensor surveyed too high against Fort Monroe, Sewells Point and Leeward Marina); ft NAVD88 from this run on, ft MLLW unchanged"
