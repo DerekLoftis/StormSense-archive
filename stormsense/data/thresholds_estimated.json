@@ -1,5 +1,5 @@
 {
- "_about": "Estimated flood categories (ft NAVD88) for StormSense stations where the National Weather Service has not set them. Charts, JSON and the inundation maps label them 'Est.'. Method (2026-11-28): the mean of (1) the NWS categories of the three nearest NWS tide gauges carried over as heights above mean higher high water (inverse-distance weights) and (2) impact levels read from the inundation tables (CoNED 1 m topobathy DEM, VGIN road centrelines and building footprints within 3 km of the gauge): Action from the level flooding the first 1% of low roads, 0.25 mi of road and 10 buildings; Minor, Moderate and Major from the same plus the first 100 buildings, each shifted by its median offset from the NWS categories at the gauges NWS does cover. Checked by leaving each of the 51 NWS tide gauges out: mean absolute error 0.44 ft (Action), 0.50 (Minor), 0.55 (Moderate), 0.78 (Major). Categories at least 0.25 ft apart. Replace a row when NWS sets the gauge's own.",
+ "_about": "Estimated flood categories (ft NAVD88) for StormSense stations where the National Weather Service has not set them. Charts, JSON and the inundation maps label them 'Est.'. Method (2026-11-28): the mean of (1) the NWS categories of the three nearest NWS tide gauges carried over as heights above mean higher high water (inverse-distance weights) and (2) impact levels read from the inundation tables (CoNED 1 m topobathy DEM, VGIN road centrelines and building footprints within 3 km of the gauge): Action from the level flooding the first 1% of low roads, 0.25 mi of road and 10 buildings; Minor, Moderate and Major from the same plus the first 100 buildings, each shifted by its median offset from the NWS categories at the gauges NWS does cover. Checked by leaving each of the 51 NWS tide gauges out: mean absolute error 0.44 ft (Action), 0.50 (Minor), 0.55 (Moderate), 0.78 (Major). Rechecked 29 Nov 2026 with the 56 NWS tide gauges StormSense then read: 0.50, 0.56, 0.60, 0.83 ft. A sensor within 1 km of an NWS gauge on the same creek takes that gauge's categories (NPSC, VALM). Categories at least 0.25 ft apart. Replace a row when NWS sets the gauge's own.",
  "same_site": {
   "USCB": "CHIV",
   "USSC": "SAXV",
@@ -87,106 +87,106 @@
     "moderate": 3.1,
     "major": 4.0
    },
-   "basis": "Derek's station workbook (28 Nov 2026, before the sensor had a record): MHHW transfer from WRVV, WCKV, YRCG averaged with the first flooded roads and buildings within 3 km; the sensor's first 11 days put the MHHW transfer alone at 2.0/2.5/3.2/4.0 ft"
+   "basis": "MHHW transfer from WRVV, WCKV, YRCG; first flooded roads and buildings within 3 km (11815 road pieces, 1360 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HRBB": {
    "categories": {
-    "action": 2.2,
-    "minor": 2.7,
-    "moderate": 3.7,
+    "action": 2.4,
+    "minor": 2.8,
+    "moderate": 3.8,
     "major": 4.7
    },
-   "basis": "MHHW transfer from MNPT, PCCV, ELGV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from MNPT, PCCV, ELGV; first flooded roads and buildings within 3 km (12388 road pieces, 3053 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HRBF": {
    "categories": {
-    "action": 2.6,
-    "minor": 3.3,
-    "moderate": 4.2,
-    "major": 5.5
+    "action": 2.3,
+    "minor": 2.9,
+    "moderate": 3.7,
+    "major": 4.9
    },
-   "basis": "MHHW transfer from MNPT, PCCV, HPPV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from MNPT, PCCV, HPPV; first flooded roads and buildings within 3 km (8673 road pieces, 2220 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HRBT": {
    "categories": {
-    "action": 3.1,
-    "minor": 3.6,
-    "moderate": 4.4,
-    "major": 5.2
+    "action": 2.5,
+    "minor": 3.0,
+    "moderate": 3.8,
+    "major": 4.7
    },
-   "basis": "MHHW transfer from YRCG, LABV, WRSV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from YRCG, LABV, WRSV; first flooded roads and buildings within 3 km (6864 road pieces, 2173 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HRCS": {
    "categories": {
     "action": 3.2,
-    "minor": 3.7,
-    "moderate": 4.4,
-    "major": 5.2
+    "minor": 3.5,
+    "moderate": 4.3,
+    "major": 5.1
    },
-   "basis": "MHHW transfer from YRCG, WRSV, WRDV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from YRCG, WRSV, WRDV; first flooded roads and buildings within 3 km (7399 road pieces, 2099 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HRDP": {
    "categories": {
-    "action": 3.3,
-    "minor": 3.8,
-    "moderate": 4.8,
-    "major": 5.8
+    "action": 3.8,
+    "minor": 4.3,
+    "moderate": 5.6,
+    "major": 6.5
    },
-   "basis": "MHHW transfer from USPT, NRSV, EZMV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from USBC, USPT, NRSV; first flooded roads and buildings within 3 km (1443 road pieces, 345 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HREC": {
    "categories": {
-    "action": 2.8,
-    "minor": 3.3,
-    "moderate": 4.3,
-    "major": 5.3
+    "action": 2.3,
+    "minor": 2.8,
+    "moderate": 3.7,
+    "major": 4.6
    },
-   "basis": "MHHW transfer from LABV, USHR, USFM (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LABV, USHR, USFM; first flooded roads and buildings within 3 km (9114 road pieces, 2835 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HRLY": {
    "categories": {
-    "action": 2.6,
-    "minor": 3.1,
-    "moderate": 4.0,
-    "major": 4.8
+    "action": 2.4,
+    "minor": 2.9,
+    "moderate": 3.7,
+    "major": 4.6
    },
-   "basis": "MHHW transfer from LABV, YRCG, USHR (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LABV, YRCG, USHR; first flooded roads and buildings within 3 km (19094 road pieces, 4882 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HRNW": {
    "categories": {
-    "action": 2.8,
-    "minor": 3.3,
-    "moderate": 4.2,
-    "major": 5.1
+    "action": 2.3,
+    "minor": 2.8,
+    "moderate": 3.6,
+    "major": 4.5
    },
-   "basis": "MHHW transfer from LABV, USHR, YRCG (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LABV, USHR, YRCG; first flooded roads and buildings within 3 km (20305 road pieces, 5277 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HRSP": {
    "categories": {
     "action": 2.6,
-    "minor": 3.1,
-    "moderate": 4.1,
-    "major": 5.1
+    "minor": 2.9,
+    "moderate": 3.9,
+    "major": 4.9
    },
-   "basis": "MHHW transfer from USHR, USFM, LABV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from USHR, USFM, LABV; first flooded roads and buildings within 3 km (30174 road pieces, 12598 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HRSW": {
    "categories": {
-    "action": 3.0,
-    "minor": 3.5,
-    "moderate": 4.4,
-    "major": 5.4
+    "action": 2.7,
+    "minor": 3.2,
+    "moderate": 4.0,
+    "major": 5.1
    },
-   "basis": "MHHW transfer from USHR, LABV, SLRV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from USHR, LABV, SLRV; first flooded roads and buildings within 3 km (25716 road pieces, 7748 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "HRWC": {
    "categories": {
-    "action": 2.5,
-    "minor": 3.0,
-    "moderate": 4.0,
-    "major": 5.0
+    "action": 2.1,
+    "minor": 2.7,
+    "moderate": 3.5,
+    "major": 4.5
    },
-   "basis": "MHHW transfer from LABV, USHR, USFM (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from LABV, USHR, USFM; first flooded roads and buildings within 3 km (13337 road pieces, 5488 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "IHDM": {
    "categories": {
@@ -215,30 +215,30 @@
   },
   "NPHP": {
    "categories": {
-    "action": 2.5,
-    "minor": 3.0,
-    "moderate": 3.8,
-    "major": 4.8
+    "action": 4.2,
+    "minor": 4.4,
+    "moderate": 5.4,
+    "major": 6.0
    },
-   "basis": "MHHW transfer from SLRV, RGIV, RESV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from SLRV, RGIV, RESV; first flooded roads and buildings within 3 km (189 road pieces, 26 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point; low confidence: the two halves disagree (MHHW transfer 2.5, roads and buildings 5.8 ft at Action) and Leeward Marina (JLMV2) 2 km away has NWS Action at 7.0 ft"
   },
   "NPLC": {
    "categories": {
-    "action": 3.5,
-    "minor": 4.0,
-    "moderate": 4.7,
-    "major": 5.7
+    "action": 3.6,
+    "minor": 4.1,
+    "moderate": 5.4,
+    "major": 5.8
    },
-   "basis": "MHHW transfer from WRDV, WRSV, YRCG (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from WRDV, WRSV, YRCG; first flooded roads and buildings within 3 km (308 road pieces, 177 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "NPSC": {
    "categories": {
-    "action": 3.6,
-    "minor": 4.1,
-    "moderate": 4.7,
-    "major": 5.7
+    "action": 3.0,
+    "minor": 3.5,
+    "moderate": 4.0,
+    "major": 5.0
    },
-   "basis": "MHHW transfer from SLRV, SWPT, USFM (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "NWS categories of Salters Creek at 25th Street (SLRV2), 0.8 km up the same creek; the full method gives 3.0/3.6/4.3/5.3. Caution: this sensor's tide reads 0.7 to 1 ft above SLRV's, so check its datum before trusting a flag"
   },
   "NPSK": {
    "categories": {
@@ -247,25 +247,25 @@
     "moderate": 5.3,
     "major": 6.3
    },
-   "basis": "MHHW transfer from WRSV, WRDV, YRCG (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from WRSV, WRDV, YRCG; no prepared roads or buildings within 3 km (MHHW transfer only); this sensor's MHHW from its record against Sewells Point; low confidence: below Skiffe's Creek dam"
   },
   "NPSR": {
    "categories": {
-    "action": 4.0,
-    "minor": 4.5,
-    "moderate": 5.2,
+    "action": 3.6,
+    "minor": 4.2,
+    "moderate": 5.4,
     "major": 6.3
    },
-   "basis": "MHHW transfer from WRDV, WRSV, YRCG (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from WRDV, WRSV, YRCG; first flooded roads and buildings within 3 km (449 road pieces, 222 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "TPLD": {
    "categories": {
-    "action": 2.4,
-    "minor": 2.8,
-    "moderate": 3.7,
-    "major": 4.4
+    "action": 2.6,
+    "minor": 2.9,
+    "moderate": 3.8,
+    "major": 4.6
    },
-   "basis": "Derek's station workbook (28 Nov 2026, before the sensor had a record): MHHW transfer from WCKV, WRVV, WMPT averaged with the first flooded roads and buildings within 3 km; the sensor's first 11 days put the MHHW transfer alone at 2.1/2.6/3.3/4.0 ft"
+   "basis": "MHHW transfer from WCKV, WRVV, WMPT; first flooded roads and buildings within 3 km (6499 road pieces, 1086 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "USBC": {
    "categories": {
@@ -311,84 +311,84 @@
   },
   "VACB": {
    "categories": {
-    "action": 4.1,
-    "minor": 5.0,
-    "moderate": 6.0,
-    "major": 7.2
+    "action": 4.0,
+    "minor": 4.5,
+    "moderate": 5.5,
+    "major": 6.7
    },
-   "basis": "MHHW transfer from USLB, USWN, USTC (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from USLB, USWN, USTC; first flooded roads and buildings within 3 km (20425 road pieces, 7448 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "VACL": {
    "categories": {
-    "action": 2.8,
-    "minor": 3.9,
-    "moderate": 4.8,
-    "major": 6.6
+    "action": 2.3,
+    "minor": 3.2,
+    "moderate": 4.0,
+    "major": 5.5
    },
-   "basis": "MHHW transfer from USLN, RDIV, USLR (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from USLN, RDIV, USLR; first flooded roads and buildings within 3 km (10461 road pieces, 2224 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "VALI": {
    "categories": {
-    "action": 3.6,
-    "minor": 5.0,
-    "moderate": 6.3,
-    "major": 8.3
+    "action": 2.9,
+    "minor": 3.9,
+    "moderate": 5.9,
+    "major": 7.9
    },
-   "basis": "MHHW transfer from USLR, RDIV, USWN (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from Rudee Inlet (RDIV2), the nearest NWS gauge on the open ocean; the roads within 3 km drain to Back Bay, not the ocean, so their levels (about 1.8 ft) are left out; low confidence"
   },
   "VALM": {
    "categories": {
-    "action": 2.7,
-    "minor": 3.2,
-    "moderate": 4.1,
-    "major": 5.0
+    "action": 2.1,
+    "minor": 2.6,
+    "moderate": 3.6,
+    "major": 4.6
    },
-   "basis": "MHHW transfer from BBIV, USLI, USLB (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "NWS categories of Long Creek Canal at Canal Road (BBIV2), 0.7 km away on the same creek; the full method gives 2.2/2.8/3.6/4.5"
   },
   "VALR": {
    "categories": {
     "action": 2.2,
-    "minor": 3.4,
-    "moderate": 4.4,
-    "major": 6.2
+    "minor": 3.1,
+    "moderate": 4.0,
+    "major": 5.5
    },
-   "basis": "MHHW transfer from USLN, USLR, RDIV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from USLN, USLR, RDIV; first flooded roads and buildings within 3 km (11775 road pieces, 2128 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "VAPH": {
    "categories": {
-    "action": 2.5,
-    "minor": 3.0,
-    "moderate": 3.7,
-    "major": 4.4
+    "action": 2.3,
+    "minor": 2.8,
+    "moderate": 3.5,
+    "major": 4.3
    },
-   "basis": "MHHW transfer from USLI, BBIV, USTC (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from USLI, BBIV, LCEV; first flooded roads and buildings within 3 km (7102 road pieces, 1700 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "VASP": {
    "categories": {
-    "action": 3.3,
-    "minor": 3.8,
-    "moderate": 4.7,
-    "major": 5.5
+    "action": 4.0,
+    "minor": 4.5,
+    "moderate": 5.6,
+    "major": 6.4
    },
-   "basis": "MHHW transfer from USTC, USLI, USPA (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from USTC, USLI, USPA; first flooded roads and buildings within 3 km (1140 road pieces, 254 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "VAWC": {
    "categories": {
-    "action": 3.7,
-    "minor": 4.6,
-    "moderate": 5.5,
-    "major": 6.6
+    "action": 4.2,
+    "minor": 4.8,
+    "moderate": 5.7,
+    "major": 6.7
    },
-   "basis": "MHHW transfer from USLB, USLN, BBIV (this sensor's MHHW from its record against Sewells Point)"
+   "basis": "MHHW transfer from USLB, USLN, BBIV; first flooded roads and buildings within 3 km (2838 road pieces, 745 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
   "WHLH": {
    "categories": {
-    "action": 1.6,
-    "minor": 2.1,
-    "moderate": 2.9,
-    "major": 3.6
+    "action": 1.4,
+    "minor": 1.9,
+    "moderate": 2.6,
+    "major": 3.4
    },
-   "basis": "Derek's station workbook (28 Nov 2026, before the sensor had a record): MHHW transfer from WCKV, WRVV, YRCG averaged with the first flooded roads and buildings within 3 km; the sensor's first 11 days put the MHHW transfer alone at 1.5/2.0/2.7/3.4 ft"
+   "basis": "MHHW transfer from WCKV, WRVV, YRCG; first flooded roads and buildings within 3 km (4768 road pieces, 619 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   }
  }
 }
