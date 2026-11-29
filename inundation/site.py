@@ -185,7 +185,8 @@ def build(prepared, latest, out, log=print):
                    "stations": {k: {"name": known[k]["name"].replace(" (IN MLLW)", ""), "lat": known[k]["lat"], "lon": known[k]["lon"],
                                     "mllw": known[k]["navd88_above_mllw_ft"], "noaa": known[k]["noaa"],
                                     "used": any(k in a["stations"] for a in doc),
-                                    **({"follows": known[k]["follows"]} if known[k].get("follows") else {})} for k in levels if k in known},
+                                    **({"follows": known[k]["follows"]} if known[k].get("follows") else {}),
+                                    **({"sets_inundation": True} if known[k].get("sets_inundation") else {})} for k in levels if k in known},
                    "areas": doc}, fh, separators=(",", ":"))
     for logo in ("stormsense_logo.png", "ccrm_logo.png"):
         shutil.copy(os.path.join(HERE, "..", "crest", "branding", logo), out)

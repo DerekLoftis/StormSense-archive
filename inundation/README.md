@@ -559,10 +559,19 @@ watersheds it covers (a code ending in `*` covers every HUC-12 that starts with 
 | `02080207*` | Appomattox | ARPV, JPHV |
 | `020802071002` | the lower Appomattox, Ashton Creek to City Point | JPHV (Pocahontas, at the falls, stands about a foot above the James) |
 | `02070010*` | tidal Potomac from Occoquan Bay to Little Falls, the Anacostia, Four Mile Run | WADC, GTND, AXTV, ALEV, BPAD, LSPV, IHDM |
+| `020700100302` | Cameron Run and Hunting Creek, with Hooff Run (Derek, 2026-11-29: these drainage canals stand 0.31 ft above the Potomac) | HPKV, AXTV |
 
 The seaside gauges ran far above the bay on 26 Nov 2026: Wachapreague reached 8.44 ft NAVD88 (NOAA preliminary) and
 Oyster 6.55 ft before its record stopped, against 4.93 ft at Kiptopeke and 5.21 ft at Chincoteague, so which side
 of the peninsula a road is tied to decides whether it floods.
+
+A gauge that follows another because its low tides hit bottom (`stormsense/data/follows.json`) is drawn on the maps
+but sets no water, except one marked `sets_inundation`, whose own water is known to stand above its gauge's: Cameron
+Run at Huntington (HPKV), published as Alexandria's Potomac forecast (AXTV) plus 0.31 ft with a 1.57 ft floor. With
+Cameron Run's watershed on the nearer of HPKV and AXTV the split falls at about Route 1: Huntington, the Eisenhower
+Avenue and Route 1 / I-95 ramps, Old Town south of Duke Street (Hooff Run) and the George Washington Parkway at Belle
+Haven follow HPKV; Jones Point and the river front stay on AXTV. Alexandria's side of the watershed had been on Four
+Mile Run (ALEV) until then. Beaverdam Creek (CHVM) is not marked: whether its 0.07 ft is water has not been asked.
 
 ## Counties that are mostly water
 
