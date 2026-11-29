@@ -119,7 +119,7 @@ def small_overview(page_dir, raster):
 def build(prepared, latest, out, log=print):
     os.makedirs(out, exist_ok=True)
     doc, levels, summaries = [], {}, {}
-    known = {s["station"]: s for s in tether.stations()}
+    known = {s["station"]: s for s in tether.stations(shown=True)}
     for a in areas():
         name, src = a["name"], os.path.join(prepared, a["name"])
         if not os.path.exists(os.path.join(src, f"{name}_prep.json")):
@@ -178,7 +178,8 @@ def build(prepared, latest, out, log=print):
                    "ponded_ft": status.PONDED_FT, "flooded_ft": status.FLOODED_FT, "disclaimer": page.DISCLAIMER,
                    "stations": {k: {"name": known[k]["name"].replace(" (IN MLLW)", ""), "lat": known[k]["lat"], "lon": known[k]["lon"],
                                     "mllw": known[k]["navd88_above_mllw_ft"], "noaa": known[k]["noaa"],
-                                    "used": any(k in a["stations"] for a in doc)} for k in levels if k in known},
+                                    "used": any(k in a["stations"] for a in doc),
+                                    **({"follows": known[k]["follows"]} if known[k].get("follows") else {})} for k in levels if k in known},
                    "areas": doc}, fh, separators=(",", ":"))
     for logo in ("stormsense_logo.png", "ccrm_logo.png"):
         shutil.copy(os.path.join(HERE, "..", "crest", "branding", logo), out)

@@ -117,6 +117,10 @@ def test_nearest_gauge_and_huc12_override():
     ok = {s["station"] for s in tether.stations()}
     assert all(set(tether.group(v)) <= ok for v in tether.overrides().values() if v != "-")
     assert all(s["lat"] and not s["station"].startswith(("NN", "VB")) for s in tether.stations())
+    # a gauge whose low tides hit bottom is drawn on the map but never sets the water on roads and buildings
+    assert {"HPKV", "CHVM"} <= set(tether.followers()) and not {"HPKV", "CHVM"} & ok
+    shown = {s["station"]: s for s in tether.stations(shown=True)}
+    assert shown["CHVM"]["follows"] == "WADC" and shown["HPKV"]["follows"] == "AXTV" and "follows" not in shown["SWPT"]
 
 
 def test_station_levels_reads_the_published_navd_files(tmp_path):

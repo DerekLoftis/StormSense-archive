@@ -1,0 +1,16 @@
+{
+ "HAT": 4.005,
+ "MHHW": 3.329,
+ "MSL": 1.628,
+ "MLLW": 0.0,
+ "LAT": -0.643,
+ "NAVD88": 1.437,
+ "_estimated": [
+  "HAT",
+  "MHHW",
+  "MSL",
+  "LAT",
+  "NAVD88"
+ ],
+ "_source": "Carried over from Washington Channel (WADC, NOAA CO-OPS 8594900) by the two gauges' mean high and low waters, 30 Oct to 29 Nov 2026 (58 tides; range ratio 1.050); the stage read in NAVD88 as stage - 0.76 ft (NOAA VERTCON NGVD29 to NAVD88 at the gauge)"
+}

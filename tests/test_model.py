@@ -107,7 +107,7 @@ def test_station_table():
     # a station that follows another gauge reads the same numbers above MLLW as that gauge, so its NAVD88 tie is
     # the gauge's less the height it stands above it, and it has readings of its own and a floor
     follows = json.load(open(os.path.join(S.DATA, "follows.json")))
-    assert [st for st, r in table.items() if r["follows"]] == ["HPKV"] and table["SWPT"]["floor"] is None
+    assert [st for st, r in table.items() if r["follows"]] == ["CHVM", "HPKV"] and table["SWPT"]["floor"] is None
     for st, r in table.items():
         if r["follows"]:
             g, f = table[r["follows"]], follows[st]
