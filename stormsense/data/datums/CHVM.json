@@ -1,0 +1,12 @@
+{
+ "HAT": 3.814,
+ "MHHW": 3.17,
+ "MSL": 1.55,
+ "MLLW": 0.0,
+ "LAT": -0.612,
+ "NAVD88": 1.33,
+ "_estimated": [
+  "NAVD88"
+ ],
+ "_source": "Washington Channel's sheet (WADC, NOAA CO-OPS 8594900) with NAVD88 lowered 0.07 ft: at high water this gauge reads Washington Channel's level plus 0.07 ft (data/follows.json)"
+}

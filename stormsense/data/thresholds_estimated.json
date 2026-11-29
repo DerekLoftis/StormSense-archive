@@ -8,6 +8,15 @@
  },
  "_same_site": "Stations reading the same place as a gauge NWS covers (USCB, USSC and USAR are the same USGS sites as CHIV2, SAXV2 and CRSM2; USLN-X is the webcam at USLN): they take that gauge's NWS categories, carried over in NAVD88.",
  "stations": {
+  "BLDM": {
+   "categories": {
+    "action": 2.9,
+    "minor": 3.8,
+    "moderate": 4.9,
+    "major": 6.1
+   },
+   "basis": "MHHW transfer from WADC, AXTV (the only NWS tide gauges within 25 km; this gauge's MHHW from its record against Washington Channel); no prepared roads or buildings within 3 km (Maryland; MHHW transfer only)"
+  },
   "BPAD": {
    "categories": {
     "action": 3.7,
@@ -25,6 +34,15 @@
     "major": 4.3
    },
    "basis": "MHHW transfer from USHR, USFM, SLRV; first flooded roads and buildings within 3 km (6455 road pieces, 2078 buildings at or below 10 ft)"
+  },
+  "CHVM": {
+   "categories": {
+    "action": 2.8,
+    "minor": 3.8,
+    "moderate": 4.9,
+    "major": 6.1
+   },
+   "basis": "MHHW transfer from WADC, AXTV (the only NWS tide gauges within 25 km; this gauge's MHHW is Washington Channel's plus 0.07 ft, data/follows.json); no prepared roads or buildings within 3 km (Maryland; MHHW transfer only)"
   },
   "CNRC": {
    "categories": {
