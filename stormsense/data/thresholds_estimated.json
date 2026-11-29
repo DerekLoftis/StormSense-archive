@@ -195,6 +195,51 @@
    },
    "basis": "NWS sets Action and Minor only; Moderate and Major estimated: MHHW transfer from AXTV, DAHL; first flooded roads and buildings within 3 km"
   },
+  "NPHP": {
+   "categories": {
+    "action": 2.5,
+    "minor": 3.0,
+    "moderate": 3.8,
+    "major": 4.8
+   },
+   "basis": "MHHW transfer from SLRV, RGIV, RESV (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "NPLC": {
+   "categories": {
+    "action": 3.5,
+    "minor": 4.0,
+    "moderate": 4.7,
+    "major": 5.7
+   },
+   "basis": "MHHW transfer from WRDV, WRSV, YRCG (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "NPSC": {
+   "categories": {
+    "action": 3.6,
+    "minor": 4.1,
+    "moderate": 4.7,
+    "major": 5.7
+   },
+   "basis": "MHHW transfer from SLRV, SWPT, USFM (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "NPSK": {
+   "categories": {
+    "action": 3.9,
+    "minor": 4.4,
+    "moderate": 5.3,
+    "major": 6.3
+   },
+   "basis": "MHHW transfer from WRSV, WRDV, YRCG (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "NPSR": {
+   "categories": {
+    "action": 4.0,
+    "minor": 4.5,
+    "moderate": 5.2,
+    "major": 6.3
+   },
+   "basis": "MHHW transfer from WRDV, WRSV, YRCG (this sensor's MHHW from its record against Sewells Point)"
+  },
   "TPLD": {
    "categories": {
     "action": 2.4,
@@ -245,6 +290,78 @@
     "major": 4.6
    },
    "basis": "MHHW transfer from USHR, SLRV, USFM; first flooded roads and buildings within 3 km (27161 road pieces, 8302 buildings at or below 10 ft)"
+  },
+  "VACB": {
+   "categories": {
+    "action": 4.1,
+    "minor": 5.0,
+    "moderate": 6.0,
+    "major": 7.2
+   },
+   "basis": "MHHW transfer from USLB, USWN, USTC (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "VACL": {
+   "categories": {
+    "action": 2.8,
+    "minor": 3.9,
+    "moderate": 4.8,
+    "major": 6.6
+   },
+   "basis": "MHHW transfer from USLN, RDIV, USLR (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "VALI": {
+   "categories": {
+    "action": 3.6,
+    "minor": 5.0,
+    "moderate": 6.3,
+    "major": 8.3
+   },
+   "basis": "MHHW transfer from USLR, RDIV, USWN (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "VALM": {
+   "categories": {
+    "action": 2.7,
+    "minor": 3.2,
+    "moderate": 4.1,
+    "major": 5.0
+   },
+   "basis": "MHHW transfer from BBIV, USLI, USLB (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "VALR": {
+   "categories": {
+    "action": 2.2,
+    "minor": 3.4,
+    "moderate": 4.4,
+    "major": 6.2
+   },
+   "basis": "MHHW transfer from USLN, USLR, RDIV (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "VAPH": {
+   "categories": {
+    "action": 2.5,
+    "minor": 3.0,
+    "moderate": 3.7,
+    "major": 4.4
+   },
+   "basis": "MHHW transfer from USLI, BBIV, USTC (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "VASP": {
+   "categories": {
+    "action": 3.3,
+    "minor": 3.8,
+    "moderate": 4.7,
+    "major": 5.5
+   },
+   "basis": "MHHW transfer from USTC, USLI, USPA (this sensor's MHHW from its record against Sewells Point)"
+  },
+  "VAWC": {
+   "categories": {
+    "action": 3.7,
+    "minor": 4.6,
+    "moderate": 5.5,
+    "major": 6.6
+   },
+   "basis": "MHHW transfer from USLB, USLN, BBIV (this sensor's MHHW from its record against Sewells Point)"
   },
   "WHLH": {
    "categories": {
