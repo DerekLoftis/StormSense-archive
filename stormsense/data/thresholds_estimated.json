@@ -62,6 +62,15 @@
    },
    "basis": "MHHW transfer from WSPV, JPHV, RAPV; first flooded roads and buildings within 3 km (739 road pieces, 76 buildings at or below 10 ft)"
   },
+  "HHMH": {
+   "categories": {
+    "action": 1.9,
+    "minor": 2.4,
+    "moderate": 3.1,
+    "major": 4.0
+   },
+   "basis": "Derek's station workbook (28 Nov 2026, before the sensor had a record): MHHW transfer from WRVV, WCKV, YRCG averaged with the first flooded roads and buildings within 3 km; the sensor's first 11 days put the MHHW transfer alone at 2.0/2.5/3.2/4.0 ft"
+  },
   "HRBB": {
    "categories": {
     "action": 2.2,
@@ -186,6 +195,15 @@
    },
    "basis": "NWS sets Action and Minor only; Moderate and Major estimated: MHHW transfer from AXTV, DAHL; first flooded roads and buildings within 3 km"
   },
+  "TPLD": {
+   "categories": {
+    "action": 2.4,
+    "minor": 2.8,
+    "moderate": 3.7,
+    "major": 4.4
+   },
+   "basis": "Derek's station workbook (28 Nov 2026, before the sensor had a record): MHHW transfer from WCKV, WRVV, WMPT averaged with the first flooded roads and buildings within 3 km; the sensor's first 11 days put the MHHW transfer alone at 2.1/2.6/3.3/4.0 ft"
+  },
   "USBC": {
    "categories": {
     "action": 3.2
@@ -227,6 +245,15 @@
     "major": 4.6
    },
    "basis": "MHHW transfer from USHR, SLRV, USFM; first flooded roads and buildings within 3 km (27161 road pieces, 8302 buildings at or below 10 ft)"
+  },
+  "WHLH": {
+   "categories": {
+    "action": 1.6,
+    "minor": 2.1,
+    "moderate": 2.9,
+    "major": 3.6
+   },
+   "basis": "Derek's station workbook (28 Nov 2026, before the sensor had a record): MHHW transfer from WCKV, WRVV, YRCG averaged with the first flooded roads and buildings within 3 km; the sensor's first 11 days put the MHHW transfer alone at 1.5/2.0/2.7/3.4 ft"
   }
  }
 }

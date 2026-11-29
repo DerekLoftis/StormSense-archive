@@ -19,6 +19,7 @@ FEDV,Rappahannock River at Fredericksburg,38.3049,-77.4562,nwps:FEDV2,1.877,gaug
 GS01,Chickahominy River at Mamanahunt,37.38845,-76.93164,,1.344,,,,,,8637712,GS01,,yes,,GreenStream API needs a key; not fetched yet
 GS02,Pamunkey River at Lay Landing Rd,37.57611,-76.99236,,1.651,,,,,,8637689,GS02,,,,GreenStream API needs a key; not fetched yet
 GTND,Potomac River at Georgetown / Wisconsin Ave,38.9033611,-77.0676667,nwis:01647600;nwps:GTND2,1.384,gauge,-0.9,,,GTND2,8594900,,,,2026-10-27,"stage on a local gauge datum with no published tie; MLLW = stage -0.90 ft, estimated from low waters at the nearest NOAA gauge (about +/-0.2 ft)"
+HHMH,Horn Harbor Marina,37.3690169,-76.3022804,vdem:6b6b0970-a726-469d-b585-a114a26b2277,1.26,,,,,,est2336,,,,2026-11-29,"VIMS sensor in Mathews County on VDEM's map (GreenStream, installed 17-18 Nov 2026; surveyed sensor face 7.89 ft NAVD88, which the map already applies); tide carried over from a neighbour until 29 days of record; datums from its first 11 days against Sewells Point (about +/-0.3 ft)"
 HPKV,Cameron Run at Huntington,38.798312,-77.073373,nwps:HPKV2,1.011,NAVD88,1.011,,,HPKV2,8634214,,,,2026-11-29,"Fairfax County gauge at the Metro bridge; its sensor sees only the top of each high tide, so it stands on the Potomac at Alexandria's tide and forecast (AXTV + 0.31 ft, data/follows.json); stage has no published datum and is read as NAVD88; NWS levels are for river floods"
 HPPV,Elizabeth River at Hunts Pointe Park,36.8294401,-76.2040757,nwps:HPPV2,1.76,MLLW,0.0,,,HPPV2,est2337,,,,2026-10-27,
 HRBB,Elizabeth River at Bainbridge Boulevard,36.7837624,-76.2826569,vdem:1ea90435-ae05-476e-94e0-3816851b7e4d,2.37,,,,,,8639348,,,,2026-11-29,"HRPDC sensor on VDEM's map (vdem.greenstream.io), ft NAVD88; datums estimated from its Nov 2026 record against Sewells Point (about +/-0.15 ft)"
@@ -49,7 +50,7 @@ PCCV,Elizabeth River at Scuffeltown Creek,36.808608,-76.287114,nwps:PCCV2,1.84,M
 PRTV,Chesapeake Bay at Port Isobel/Tangier Island,37.834596,-75.979416,nwps:PRTV2,1.3,MLLW,0.0,,,PRTV2,est2350,,,,2026-10-27,
 RAPV,Rappahannock River at Tappahannock,37.9504,-76.8867,nwps:RAPV2,1.295,MLLW,0.0,,,RAPV2,est2345,,,,2026-10-28,NWPS stage in MLLW (gauge has no NAVD88 tie); NAVD88 1.295 ft above MLLW from NOAA VDatum MDVAchb12
 RDIV,Atlantic Coast near Rudee Inlet,36.82927,-75.97029,nwps:RDIV2,2.25,MLLW,0.0,,,RDIV2,est2341,,,,2026-10-27,
-RESV,Jones Creek at Rescue Road,36.994398,-76.5627241,nwps:RESV2,1.61,NAVD88,1.61,,,RESV2,est2347,,,,2026-11-29,VDEM gauge new in 2026; datums estimated from its Nov 2026 record against Sewells Point (about +/-0.15 ft)
+RESV,Jones Creek at Rescue Road,36.994398,-76.5627241,nwps:RESV2;vdem:33f7a5c6-577d-4cdb-8680-79fb59f1d071,1.61,NAVD88,1.61,,,RESV2,est2347,,,,2026-11-29,VDEM gauge new in 2026 (the map's own feed fills in when NWPS goes stale); datums estimated from its Nov 2026 record against Sewells Point (about +/-0.15 ft)
 RGIV,Ragged Island Creek at US 17,36.9599653,-76.5219148,vdem:eb680231-b2a3-4fca-892f-8e1e2d432c83,1.09,NAVD88,1.09,,,RGIV2,est2347,,,,2026-11-29,"HRPDC sensor on VDEM's map (NWPS RGIV2 carries NWS's levels but no readings); the creek holds its water near -0.4 ft NAVD88 at low tide, so its lows are cut off; false readings near 2.77 ft NAVD88 are dropped (data/false_levels.json)"
 RICV,James River (VA) at Richmond Locks,37.525,-77.421111111111,nwis:02037705;nwps:RICV2,1.675,NAVD88,1.675,,,RICV2,8637712,,,,2026-10-27,
 SAXV,Chesapeake Bay near Starling Creek at Saxis,37.9188,-75.7275,nwps:SAXV2,1.53,MLLW,0.0,,,SAXV2,8633777,,,,2026-10-27,
@@ -58,6 +59,7 @@ SLIM,Patuxent River at Solomons Island,38.32,-76.45,coops:8577330;nwps:SLIM2,0.8
 SLRV,Salters Creek at 25th Street,36.9901,-76.3984,nwps:SLRV2,1.68,NAVD88,1.68,2026-10-15T13:54:00Z,0.0,SLRV2,8638610,,,,2026-10-27,gauge switched from MLLW to NAVD88 at 2026-10-15T13:54Z (a 1.68 ft step); earlier readings are MLLW
 SMSV,Pagan River at Smithfield Station,36.9823,-76.6211,nwps:SMSV2,1.536,gauge,1.1,,,SMSV2,est2347,,,,2026-10-27,"NWPS lists MLLW but the record sits 1.1 ft below MLLW at Sewells Point and Yorktown; MLLW = stage +1.10 ft, estimated from those gauges (about +/-0.2 ft)"
 SWPT,James River (VA) at Sewell's Point (IN MLLW),36.946666666667,-76.33,coops:8638610,1.61,,,,,SWPV2,8638610,SWPT,,,,
+TPLD,East River at Town Point Landing,37.414733,-76.337505,vdem:9c7de60d-6708-492a-a525-27afd85b7ab4,1.7,,,,,,est2348,,,,2026-11-29,"VIMS sensor in Mathews County on VDEM's map (GreenStream, installed 17-18 Nov 2026; surveyed sensor face 5.69 ft NAVD88, which the map already applies); tide carried over from a neighbour until 29 days of record; datums from its first 11 days against Sewells Point (about +/-0.3 ft)"
 USAR,"Little Annemessex at Crisfield, MD",37.9784722,-75.86375,nwis:01485755,1.166,,,,,,8571091,USAR,,yes,,
 USBB,"Dawley Corners, Beggars Bridge Creek, Virginia Beach",36.67980556,-75.984,nwis:0204300267,1.645,,,,,BGCV2,est2301,USBB,,yes,,
 USBC,Elizabeth River at Bailey Creek near Chesapeake VA (IN MLLW),36.8057,-76.4087,nwis:0204288905,1.827,,,,,BLYV2,8639348,USBC,,,,
@@ -86,6 +88,7 @@ VIMS,Virginia Institute of Marine Science at Gloucester Point,37.248188,-76.5046
 WACH,Atlantic Coast at Wachapreague (IN MLLW),37.6083333,-75.685,coops:8631044,2.61,,,,,WAHV2,8631044,WACH,,,,
 WADC,Washington Channel at SW Waterfront (IN MLLW),38.873333333333,-77.021111111111,coops:8594900,1.4,,,,,WASD2,8594900,,,,,
 WCKV,Piankatank River above Wharf Creek near Hudgins VA,37.489189,-76.310231,nwps:WCKV2,1.1,MLLW,0.0,,,WCKV2,est2348,,,,2026-10-27,
+WHLH,Winter Harbor Landing at Potato Neck,37.3768107,-76.2628082,vdem:4b4cdb38-6a4f-4ce0-bd21-5e229c345559,0.86,,,,,,est2348,,,,2026-11-29,"VIMS sensor in Mathews County on VDEM's map (GreenStream, installed 17-18 Nov 2026; surveyed sensor face 5.63 ft NAVD88, which the map already applies); tide carried over from a neighbour until 29 days of record; datums from its first 11 days against Sewells Point (about +/-0.3 ft)"
 WMPT,Chesapeake Bay at Windmill Point (IN MLLW),37.615,-76.29,coops:8636580,1.18,,,,,WNDV2,8636580,WMPT,,,,
 WRDV,Warwick River at Denbigh Blvd,37.1235,-76.568,nwps:WRDV2,1.66,NAVD88,1.66,2026-10-15T14:00:00Z,0.0,WRDV2,est2347,,,,2026-10-27,gauge switched from MLLW to NAVD88 at 2026-10-15T14:00Z (a 1.66 ft step); earlier readings are MLLW
 WRSV,Warwick River at Shellabarger Dr,37.1582,-76.5644,nwps:WRSV2,1.7,NAVD88,1.7,2026-10-15T14:18:00Z,0.0,WRSV2,est2347,,,,2026-10-27,gauge switched from MLLW to NAVD88 at 2026-10-15T14:18Z (a 1.70 ft step); earlier readings are MLLW

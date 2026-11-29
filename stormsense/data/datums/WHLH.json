@@ -1,0 +1,22 @@
+{
+ "MLLW": 0.0,
+ "MLW": 0.05,
+ "MTL": 0.49,
+ "MHW": 0.94,
+ "MHHW": 1.02,
+ "MSL": 0.56,
+ "NAVD88": 0.86,
+ "HAT": 1.51,
+ "LAT": -0.35,
+ "_estimated": [
+  "HAT",
+  "MHHW",
+  "MHW",
+  "MTL",
+  "MSL",
+  "MLW",
+  "LAT",
+  "NAVD88"
+ ],
+ "_source": "tidal datums carried over from NOAA Sewells Point (8638610, 1983-2001) by the difference of the two gauges' mean high and low waters, 17 Nov to 29 Nov 2026 (11 days of this sensor's record on VDEM's map); MHHW and MLLW from Sewells Point's diurnal inequality scaled by the range; to be done again at 30 days"
+}

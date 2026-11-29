@@ -196,7 +196,7 @@ def carry_over(ref, obs_t, obs_v):
         out.A = np.where(inside, ref.A * float(np.hypot(al, be)), out.A)
         out.g = np.where(inside, (ref.g + np.degrees(np.arctan2(be, al))) % 360.0, out.g)
     out.mean = 0.0
-    out.mean = float(np.nanmean(y - predict(out, times)))
+    out.mean = float(np.nanmedian(y - predict(out, times)))   # the median: a surge in a short record must not lift the tide
     return out, float(1 - np.var(res) / max(np.var(hp[sel]), 1e-12))
 
 

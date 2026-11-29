@@ -49,7 +49,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 
 ## The run (`stormsense/`)
 
-- `stations.csv` (first written by `tools/make_stations.py`, edited by hand since): 93 stations, 38 from before plus 37 added
+- `stations.csv` (first written by `tools/make_stations.py`, edited by hand since): 96 stations, 38 from before plus 37 added
   2026-10-27 (the Tidewatch stand-in stations) and RAPV (Tappahannock, NWPS MLLW stage, P-ETSS est2345) 2026-10-28, and VIMS (Gloucester Point; stand-in alias of YRCG until the boat basin GreenStream gauge is installed) 2026-10-28. `obs` is a source chain tried in order (`coops:<id>`,
   `nwis:<site>` param 62620 NAVD88, `nwps:<LID>` stage via datum, `vdem:<site id>` a sensor on VDEM's map, `thredds`, `floodvision`, `greenstream`);
   `stage_datum`/`stage_to_mllw_ft` convert NWPS stages; `petss_point` (P-ETSS csv point, proxies for
@@ -86,7 +86,11 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Local, 1.7 ft below its neighbour), Mapleton Bridge (3.9 ft below West Neck Creek), Lucas Creek at Gwynn Circle (sees
   only the top of the tide) and three Gloucester sensors without an elevation. GreenStream's survey sheets of 17 Nov 2026
   give the Mathews sensors' elevations (East River 5.69, Winter Harbor 5.63, Horn Harbor 7.89, Piankatank at Roane
-  Point 8.27 ft NAVD88); the map already uses the first three, and Roane Point was not on it yet.
+  Point 8.27 ft NAVD88); the map already uses the first three, and Roane Point was not on it yet. TPLD (East River at
+  Town Point Landing), WHLH (Winter Harbor Landing) and HHMH (Horn Harbor Marina) joined on 2026-11-29 with 11 days of
+  record: a neighbour's tide carried over, datum sheets from MHW and MLW against Sewells Point with its diurnal
+  inequality scaled by the range (do them again at 30 days), Est. flood levels from Derek's workbook. Add RPLP (Roane
+  Point) when the map shows it. RESV has the map's feed (`vdem:`) behind NWPS.
 - A sensor's false level (`data/false_levels.json`, `obs.qc_flags` flag 5; Derek 2026-11-29): Ragged Island Creek's
   radar falls back to 2.72 to 2.82 ft NAVD88 (328 readings in four months). A reading in a station's band is kept only
   where the water is passing through it (within 0.15 ft of the line between the readings outside the band on either
@@ -161,7 +165,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR USSB GS01 USBB stay on P-ETSS.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now
   2026-10-27T00:20 --stations SWPT,USJT --latest /tmp/l --ensemble /tmp/e --work /tmp/w [--no-skill]`.
-  A pull request runs a dry build of 16 stations (plus the gauges VIMS, USCB and HPKV stand on) on Actions and keeps the sites as an artifact.
+  A pull request runs a dry build of 18 stations (plus the gauges VIMS, USCB and HPKV stand on) on Actions and keeps the sites as an artifact.
 
 ## CREST (`crest/`, design: https://claude.ai/artifact/3nm4xQmmyPP1BMSgBUNWob)
 
