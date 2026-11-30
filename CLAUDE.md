@@ -51,7 +51,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 
 ## The run (`stormsense/`)
 
-- `stations.csv` (first written by `tools/make_stations.py`, edited by hand since): 111 stations, 38 from before plus 37 added
+- `stations.csv` (first written by `tools/make_stations.py`, edited by hand since): 112 stations, 38 from before plus 37 added
   2026-10-27 (the Tidewatch stand-in stations) and RAPV (Tappahannock, NWPS MLLW stage, P-ETSS est2345) 2026-10-28, and VIMS (Gloucester Point; stand-in alias of YRCG until the boat basin GreenStream gauge is installed) 2026-10-28. `obs` is a source chain tried in order (`coops:<id>`,
   `nwis:<site>` param 62620 NAVD88, `nwps:<LID>` stage via datum, `vdem:<site id>` a sensor on VDEM's map, `thredds`, `floodvision`, `greenstream`);
   `stage_datum`/`stage_to_mllw_ft` convert NWPS stages; `petss_point` (P-ETSS csv point, proxies for
@@ -94,8 +94,10 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Point 8.27 ft NAVD88); the map already uses the first three, and Roane Point was not on it yet. TPLD (East River at
   Town Point Landing), WHLH (Winter Harbor Landing) and HHMH (Horn Harbor Marina) joined on 2026-11-29 with 11 days of
   record: a neighbor's tide carried over, datum sheets from MHW and MLW against Sewells Point with its diurnal
-  inequality scaled by the range (do them again at 30 days), Est. flood levels from Derek's workbook. Add RPLP (Roane
-  Point) when the map shows it. RESV has the map's feed (`vdem:`) behind NWPS. Newport News's and Virginia Beach's GreenStream sensors
+  inequality scaled by the range (do them again at 30 days), Est. flood levels from Derek's workbook. RPLP (Piankatank
+  River at Roane Point Landing) joined on 2026-11-30, when the map showed it, the same way (13 days of record; it reads
+  0.30 ft above WCKV with the same range; Est. levels by MHHW transfer only; its storm readings include waves and
+  readings at its face, which `vdem.levels` drops as readings of no distance). RESV has the map's feed (`vdem:`) behind NWPS. Newport News's and Virginia Beach's GreenStream sensors
   (Derek 2026-11-29: all NAVD88) joined the same day under new ids NP (Newport News) and VA (Virginia Beach), so that
   nothing starts NN or VB (the retired ids): NPHP, NPLC, NPSC, NPSK, NPSR and VALI, VACL, VALR, VACB, VALM, VAPH, VASP, VAWC. Five map sensors are
   the same sites as NWPS stations already in (Leeward Marina JLMV, Salters Creek at 25th SLRV, Warwick River WRDV and

@@ -258,6 +258,15 @@
    },
    "basis": "MHHW transfer from WRDV, WRSV, YRCG; first flooded roads and buildings within 3 km (449 road pieces, 222 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point"
   },
+  "RPLP": {
+   "categories": {
+    "action": 1.4,
+    "minor": 1.9,
+    "moderate": 2.5,
+    "major": 3.1
+   },
+   "basis": "MHHW transfer only from WCKV, WMPT, WRVV (inverse-distance weights) on this sensor's MHHW from its record against Sewells Point (0.19 ft NAVD88); the impact levels from the inundation tables are not in it yet. WCKV's own NWS categories, 7 km downriver, are 1.4, 1.9, 2.4, 2.9 ft NAVD88"
+  },
   "TPLD": {
    "categories": {
     "action": 2.6,
