@@ -119,6 +119,37 @@ def history_rows(feature, data):
     return rows
 
 
+def odd_rows(sid, hist, keys, lv, window=7, level_tol=0.5, other_tol=5.0):
+    """Log every stream the feed sends for a site (STREAM lines: min, median, max) and each reading where the
+    level or another stream leaves its running median (ODD lines, all streams): to see whether a sensor's
+    other streams (the control box's temperature, its voltage) mark the level's false readings."""
+    num = {k: [r.get(k) if isinstance(r.get(k), (int, float)) else None for _, r in hist] for k in keys}
+    for k, v in num.items():
+        x = sorted(y for y in v if y is not None)
+        if x:
+            print(f"STREAM {sid} {k} n={len(x)} min={x[0]:g} median={x[len(x) // 2]:g} max={x[-1]:g}")
+    def med(v, i):
+        w = [y for y in v[max(0, i - window):i + window + 1] if y is not None]
+        return sorted(w)[len(w) // 2] if w else None
+    names = [k for k in keys if num[k] and any(y is not None for y in num[k])]
+    print(f"ODDCOLS {sid} " + json.dumps(names))
+    n = 0
+    for i, (t, r) in enumerate(hist):
+        why = []
+        for k in names:
+            v = num[k][i]
+            if v is None:
+                continue
+            m = med(num[k], i)
+            tol = level_tol if k in (lv, "stage.stage") else other_tol
+            if m is not None and abs(v - m) > tol:
+                why.append(k)
+        if why:
+            n += 1
+            print(f"ODD {sid} {t:%Y-%m-%dT%H:%MZ} " + ",".join(why) + " " + json.dumps([r.get(k) for k in names]))
+    print(f"ODDCOUNT {sid} {n}")
+
+
 PERIODS = dict(M2=12.4206, S2=12.0, N2=12.6583, K1=23.9345, O1=25.8193)  # hours
 OFF_TIDE = [10.3, 11.1, 13.9, 15.1, 9.3, 16.5]  # periods no tide has: what the record holds there is noise
 
@@ -258,6 +289,7 @@ def main(argv=None):
             print(f"DAY {sid} {d} n={len(x)} min={min(x):.2f} mean={sum(x) / len(x):.2f} max={max(x):.2f} ({lv})")
         for d, v in sorted(days_seen.items()):
             print(f"LEVELS {sid} {d} " + " ".join(f"{t:%H%M}:{y:g}" for t, y in v))
+        odd_rows(sid, hist, keys, lv)
     tides = []
     for sid, data in res["tide"].items():
         f = byid[sid]
