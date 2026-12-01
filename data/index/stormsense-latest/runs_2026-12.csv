@@ -1,2 +1,3 @@
 cycle,updated_utc,archived_utc,tag,asset,bytes,sha256,files,missing,stations,fore72_petss,fore72_tidewatch,petss_cycle,upstream_failed
 2026-12-01T00Z,2026-12-01 00:20,2026-12-01 00:39,stormsense-2026-12,stormsense_2026-12-01T0020Z.tar.xz,40642576,f566ed20de4d286be1688ed53f5e9b5748bea88032ff9b0f9753d708523a154d,1978,0,109,0,0,,0
+2026-12-01T06Z,2026-12-01 06:20,2026-12-01 06:37,stormsense-2026-12,stormsense_2026-12-01T0620Z.tar.xz,40571544,ef82e7e0e25f74eb5600a877764159eaeec3e9f995c777a317948090f0793e78,1978,0,109,0,0,,0
