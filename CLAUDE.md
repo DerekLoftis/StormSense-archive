@@ -97,7 +97,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   inequality scaled by the range (do them again at 30 days), Est. flood levels from Derek's workbook. RPLP (Piankatank
   River at Roane Point Landing) joined on 2026-11-30, when the map showed it, the same way (13 days of record; it reads
   0.30 ft above WCKV with the same range; Est. levels by MHHW transfer only; its storm readings include waves and
-  readings at its face, which `vdem.levels` drops as readings of no distance). RESV has the map's feed (`vdem:`) behind NWPS. Newport News's and Virginia Beach's GreenStream sensors
+  readings at its face, which `vdem.levels` drops as readings of no distance; Derek 2026-11-30 saw the control box temperature dip at those times: every no-distance reading carries an error temperature, -40 F at TPLD/WHLH, 30.2 F at RPLP, so it marks the same readings and needs no rule of its own; TPLD's and WHLH's peak gaps were such readings, the water within the sensor's minimum range). RESV has the map's feed (`vdem:`) behind NWPS. Newport News's and Virginia Beach's GreenStream sensors
   (Derek 2026-11-29: all NAVD88) joined the same day under new ids NP (Newport News) and VA (Virginia Beach), so that
   nothing starts NN or VB (the retired ids): NPHP, NPLC, NPSC, NPSK, NPSR and VALI, VACL, VALR, VACB, VALM, VAPH, VASP, VAWC. Five map sensors are
   the same sites as NWPS stations already in (Leeward Marina JLMV, Salters Creek at 25th SLRV, Warwick River WRDV and

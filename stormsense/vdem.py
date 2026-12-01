@@ -6,7 +6,12 @@ answered with every site as GeoJSON (base64 of zlib), {"action": "history", "sit
 one site's readings. A stage sensor's record is the distance from the sensor down to the water, so the level
 is the sensor's surveyed elevation (`sensorElev`, ft NAVD88: VDEM's requirement for every VFMS sensor, Derek
 2026-11-29) minus the reading; `latest` is that level already. A reading of no distance at all (the level
-equal to the sensor's elevation) is the sensor before it was set up, not water.
+equal to the sensor's elevation) is the sensor before it was set up, not water. The same no-distance reading is
+what a sensor sends when it gets no echo at all: GreenStream's packet then carries an error value for the control
+box's temperature as well (`stage.sensorTemp` -40 F at East River and Winter Harbor, 30.2 F at Roane Point; the
+sensor search's STREAM and ODD lines, 1 Dec 2026). In the Thanksgiving nor'easter of 26 Nov 2026 East River's
+and Winter Harbor's gaps at the peak were such readings, and Roane Point's 8.27 ft spikes too: dropping them takes
+out no water, and no real level is ever dropped for being high.
 
 stations.csv names a sensor as vdem:<site id without its "SITE#">. One run asks for all of its sensors at
 once (`prefetch`, a few lines in parallel); anything else asks for one site at a time. Needs the
