@@ -201,6 +201,11 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   ordered by SS-Skill over each forecast's period. Pick: best recent skill (10 d, e-fold 3 d), must lead by
   0.01 for 2 updates; P-ETSS until 7 days verified and >=12 scores. Never picked: tidewatch, baseline,
   tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR NCSV CRAM USBB stay on P-ETSS.
+- Index pages (Derek, 2026-12-03): the Latest and Ensemble index tables list the stations in the order and groups of the
+  Tidewatch Latest index (NOAA, USGS, VDEM, StormSense and Other, Legacy Feeds), from `data/index_order.json`
+  (`tools/tidewatch_order.py` rewrites it from Tidewatch's index.html; `notes` are by hand). StormSense-group names take
+  Tidewatch's source in parentheses ("(HRPDC) ..."), former ids show in gray, and a station without a chart this update
+  (or not in StormSense: GNTD, NSWV, CRAM/PRLL until GreenStream fixes the VIMS API) keeps a gray empty row.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now
   2026-10-27T00:20 --stations SWPT,JSFV --latest /tmp/l --ensemble /tmp/e --work /tmp/w [--no-skill]`.
   A pull request runs a dry build of 22 stations (plus the gauges VIMS, USCB, HPKV and CHVM stand on) on Actions and keeps the sites as an artifact.
