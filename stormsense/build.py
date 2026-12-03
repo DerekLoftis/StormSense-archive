@@ -19,6 +19,7 @@ the archive, and write both public sites and the run's archive.
 import argparse
 import json
 import os
+import re
 import shutil
 import tarfile
 import traceback
@@ -212,9 +213,56 @@ thead th{background:#eef6fa;text-align:center}
 .code{font-family:ui-monospace,monospace;font-weight:normal;color:#555}
 a{color:#0d6e8a}
 td.small{font-size:5pt;line-height:1.25;white-space:normal;width:18em;min-width:18em;max-width:18em}
-td.small.src{overflow-wrap:anywhere}"""
+td.small.src{overflow-wrap:anywhere}
+tr.sec th{background:#14285a;color:#fff;text-align:left;font-size:.95rem}
+tr.empty th,tr.empty td{color:#8a96a3;background:#f7f9fb}"""
 DISC = ('<p class="disc">Disclaimer: StormSense&trade; Predictive Plots are computer-generated operational storm tide '
         'forecasts; the user assumes any and all risk.</p>')
+
+
+def index_order(stations):
+    """The index pages' station groups in the Tidewatch Latest index's order (data/index_order.json):
+    [(group title, [(station id, source or None, Tidewatch's name), ...]), ...]. A station of `stations` that the
+    file does not list goes at the end under "Other Tide Gauges"."""
+    doc = json.load(open(os.path.join(os.path.dirname(__file__), "data", "index_order.json")))
+    groups, seen = [], set()
+    notes = doc.get("notes", {})
+    for g in doc["groups"]:
+        rows = [(s["id"], s.get("source"), notes.get(s["id"], s.get("tidewatch_name", ""))) for s in g["stations"]]
+        seen.update(r[0] for r in rows)
+        groups.append((g["title"], rows))
+    rest = [(st, None, "") for st in sorted(stations) if st not in seen]
+    if rest:
+        groups.append(("Other Tide Gauges", rest))
+    return groups
+
+
+def index_rows(table, have, ncols, cells, name_class="small"):
+    """Table rows in Tidewatch's order: a heading row per group, a row per station; a station StormSense does not
+    publish this update keeps an empty row in its place. `cells(st)` gives the cells after the name."""
+    import html as H
+    former = {}
+    try:
+        for old, new in json.load(open(os.path.join(os.path.dirname(__file__), "data", "renamed.json")))["ids"].items():
+            former[new] = old
+    except (OSError, KeyError, ValueError):
+        pass
+    out = []
+    for title, rows in index_order(have):
+        out.append(f'<tr class="sec"><th colspan="{ncols + 2}">{H.escape(title)}</th></tr>')
+        for st, src, tw_name in rows:
+            name = table[st]["name"] if st in table else (re.sub(r"^\([^)]+\) ", "", tw_name) or st)
+            name = H.escape(f"({src}) {name}" if src else name)
+            sid = st + (f' <span class="code">({former[st]})</span>' if st in former else "")
+            if st in have:
+                out.append(f"<tr><th>{sid}</th>{name_cell(name, name_class)}{cells(st)}</tr>")
+            else:
+                out.append(f'<tr class="empty"><th>{sid}</th>{name_cell(name, name_class)}' + "<td></td>" * ncols + "</tr>")
+    return out
+
+
+def name_cell(name, cls):
+    return f'<td class="{cls}">{name}</td>' if cls else f"<td>{name}</td>"
 
 
 def links(site, prod, st, datum):
@@ -230,8 +278,7 @@ def latest_index(site, table, built, missing, thr, updated):
     prods = (("fore72", "72-hour forecast"), ("7day", "7-day observations"), ("30day", "30-day observations"))
     head1 = "".join(f'<th colspan="2">{lab}<br><span class="code">{p}</span></th>' for p, lab in prods)
     head2 = "".join("<th>MLLW</th><th>NAVD88</th>" for _ in prods)
-    rows = []
-    for st in sorted(built):
+    def row_cells(st):
         cells = "".join(f"<td>{links(site, p, st, d)}</td>" for p, _ in prods for d in ("MLLW", "NAVD"))
         t = thr.get(st)
         nws = f'<a href="https://water.noaa.gov/gauges/{t["lid"]}">{t["lid"]}</a>' if t and t.get("lid") else ""
@@ -239,7 +286,8 @@ def latest_index(site, table, built, missing, thr, updated):
             nws += (" " if nws else "") + "Est. " + ", ".join(k.title() for k in t["estimated"])
         src = H.escape(built[st])
         src = f'<td class="small src">{src}</td>' if len(built[st]) > 20 else f"<td>{src}</td>"
-        rows.append(f"<tr><th>{st}</th><td class=\"small\">{H.escape(table[st]['name'])}</td>{cells}<td>{nws}</td>{src}</tr>")
+        return f"{cells}<td>{nws}</td>{src}"
+    rows = index_rows(table, built, 2 * len(prods) + 2, row_cells)
     miss = "".join(f"<li>{st} ({H.escape(table[st]['name'])}): {H.escape(why)}</li>" for st, why in sorted(missing.items()))
     meta = "; ".join(f'{p}: MLLW <a href="metadata/stormsense-metadata-for-{p}-csv-data.pdf">PDF</a> '
                      f'<a href="metadata/stormsense-metadata-for-{p}-csv-data.json">JSON</a>, NAVD88 '
@@ -264,6 +312,8 @@ none (from the nearest NWS tide gauges' heights above MHHW and the first roads a
 near the gauge; flood_levels_estimated in the JSON). MLLW charts show the tidal datums. Forecast high waters within 0.5 ft of
 Action stage (NAVD88 charts) or above HAT (MLLW charts) are labelled XHW. Click a line's label to hide or show it.</p>
 <p class="disc">Field descriptions for the CSV and JSON downloads: {meta}.</p>
+<p class="disc">Stations are listed in the order and groups of the <a href="https://derekloftis.github.io/tidewatch_latest/">Tidewatch
+pages</a>, former ids in gray; a gray row is a station without a chart this update.</p>
 <div class="wrap"><table><thead><tr><th rowspan="2">Station</th><th rowspan="2">Name</th>{head1}<th rowspan="2">NWS gauge</th><th rowspan="2">Observations</th></tr>
 <tr>{head2}</tr></thead><tbody>
 {chr(10).join(rows)}
@@ -276,10 +326,8 @@ Action stage (NAVD88 charts) or above HAT (MLLW charts) are labelled XHW. Click 
 
 def ensemble_index(site, table, summary, runs, updated):
     import html as H
-    rows = []
-    for st in sorted(summary):
-        cells = "".join(f"<td>{links(site, 'ens72', st, d)}</td>" for d in ("MLLW", "NAVD"))
-        rows.append(f"<tr><th>{st}</th><td>{H.escape(table[st]['name'])}</td>{cells}<td>{len(summary[st]['members'])}</td></tr>")
+    rows = index_rows(table, summary, 3, lambda st: "".join(
+        f"<td>{links(site, 'ens72', st, d)}</td>" for d in ("MLLW", "NAVD")) + f"<td>{len(summary[st]['members'])}</td>", name_class="")
     run_list = "".join(f"<li>{H.escape(STN.MEMBERS[k][0])}: {v or 'unavailable'}</li>" for k, v in runs.items() if k in STN.MEMBERS)
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -299,6 +347,8 @@ published StormSense Latest forecast. Click a legend entry to hide or show it.</
 <p class="disc"><a href="skill/">Skill of each forecast</a> against the observations that came in after it, over all stations,
 and which guidance drives the StormSense Latest forecast at each station.</p>
 <p class="disc">Newest runs used (UTC):</p><ul class="disc">{run_list}</ul>
+<p class="disc">Stations are listed in the order and groups of the <a href="https://derekloftis.github.io/tidewatch_latest/">Tidewatch
+pages</a>, former ids in gray; a gray row is a station without a chart this update.</p>
 <div class="wrap"><table><thead><tr><th>Station</th><th>Name</th><th>MLLW</th><th>NAVD88</th><th>Forecasts</th></tr></thead>
 <tbody>
 {chr(10).join(rows)}
