@@ -14,3 +14,4 @@ date,label,detail
 2026-11-29,Anacostia at Bladensburg and Beaverdam Creek added,"BLDM (NWPS BLDM2, NGVD29 stage moved to NAVD88) and CHVM (USGS 01651730), just outside Virginia; CHVM stands on Washington Channel's tide and forecast plus 0.07 ft with a 0.15 ft floor"
 2026-11-29,Salters Creek at 16th St corrected,"NPSC readings lowered 0.67 ft (sensor surveyed too high against Fort Monroe, Sewells Point and Leeward Marina); ft NAVD88 from this run on, ft MLLW unchanged"
 2026-11-30,Roane Point added,"Piankatank River at Roane Point Landing (RPLP), the fourth VIMS sensor in Mathews County (installed 17 Nov, on VDEM's map since 30 Nov), forecast on a neighbor's tide until it has 29 days of record"
+2026-12-03,Charts scaled from LAT to HAT,"fore72, 7day, 30day, ens72 and the CREST forecast chart run from LAT to HAT in both datums; HAT+n (to 10 ft) and LAT-n (to 5 ft) only where the water plotted reaches them; NAVD88 charts show HAT and LAT"

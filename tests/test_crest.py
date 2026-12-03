@@ -145,7 +145,7 @@ def test_station_doc_feeds_and_page(tmp_path):
     lv = {"action": 3.5, "minor": 4.0}
     d = stats.station_doc("TEST", info, period, sc, pd.DataFrame(), pd.DataFrame(), runs, {"TEST": o}, lv, pd.DataFrame(), [])
     json.dumps(d, allow_nan=False)
-    assert d["runs"][0]["series"]["primary"] and d["card"]["primary"] == 0.85 and d["events"]
+    assert d["datums"] == {} and d["runs"][0]["series"]["primary"] and d["card"]["primary"] == 0.85 and d["events"]
     net = stats.network_doc(period, [d], [])
     out = tmp_path / "site"
     (out / "data").mkdir(parents=True)

@@ -2,8 +2,11 @@
 the site's own jslib/ (no CDN), with the StormSense styling that used to be added to Tidewatch's
 pages afterwards (styler/add_datums.py in StormSense-latest):
 
-  * gray tidal datum lines (HAT+n ... LAT, NAVD88) on MLLW charts; NWS Action/Minor/Moderate/Major
-    plus the MLLW line on NAVD88 charts; Boon's 30-day mean water level (m30) in VIMS teal on the
+  * gray tidal datum lines (HAT, MHHW, MSL, MLLW, LAT, NAVD88) on MLLW charts; HAT, LAT, the MLLW line
+    and NWS Action/Minor/Moderate/Major on NAVD88 charts. The y axis runs from LAT to HAT (Derek,
+    2026-12-03); HAT+1 ... HAT+10 ft are drawn only when the observations, a forecast or its cone
+    reach them, up to the first one above the highest value plotted, and LAT-1 ... LAT-5 ft the same
+    way below. A line beyond that range (a flood category the water stays well under) is not drawn; Boon's 30-day mean water level (m30) in VIMS teal on the
     72-hour forecasts. A flood line may carry the forecast's chance of reaching it within 72 h,
     shown in parentheses after its label, e.g. "Action 4.50 (12%)".
   * every reference line's label hides or shows the line when clicked
@@ -33,9 +36,10 @@ FLOOD = (("action", "Action", "#FFFF00"), ("minor", "Minor", "#FF9900"),
 STYLE = {
     "HAT": ("Dash", 1, "#8a8a8a"), "MHHW": ("ShortDash", 1, "#8a8a8a"), "MSL": ("LongDash", 1, "#8a8a8a"),
     "LAT": ("Dash", 1, "#8a8a8a"), "MLLW": ("Solid", 1, "#8a8a8a"), "NAVD88": ("Solid", 1, "#8a8a8a"),
-    "m30": ("DashDot", 1.5, TEAL), "HAT+": ("Dot", 1, "#b0b0b0"),
+    "m30": ("DashDot", 1.5, TEAL), "HAT+": ("Dot", 1, "#b0b0b0"), "LAT-": ("Dot", 1, "#b0b0b0"),
 }
 STYLE.update({name: ("Solid", 2, color) for _, name, color in FLOOD})
+HAT_STEPS, LAT_STEPS = 10, 5   # at most HAT+10 ft and LAT-5 ft
 SCRIPTS = ("jquery.min.js", "highcharts.js", "highcharts-more.js", "exporting.js")
 
 
@@ -73,18 +77,28 @@ def datum_lines(d, datum, navd88, flood=None, chances=None, m30=None, estimated=
     """Reference lines for one chart. d: datums ft above MLLW; datum: 'MLLW' or 'NAVD'; navd88: NAVD88
     zero above MLLW; flood: {category: ft MLLW}; chances: {category: 0-1}; m30: ft MLLW; estimated: the
     flood categories that are StormSense estimates, not NWS's own (labelled "Est. Action 2.40").
-    Returns (lines, hat, hat name) in the chart's datum."""
+    Returns (lines, hat, hat name) in the chart's datum: hat is the top of the chart's default range
+    (HAT, or MHHW or MSL where a station has none; None without datums: the chart then fits its data
+    and lines). The bottom is the line keyed LAT (MLLW where there is none)."""
+    if datum == "NAVD" and navd88 is None:
+        d = {}                             # no way to put the tidal datums on NAVD88
     shift = 0.0 if datum == "MLLW" else -(navd88 or 0.0)
     est = set(d.get("_estimated", []))
     lines = []
+
+    def tidal(name):
+        if d.get(name) is not None:
+            lines.append({"name": name + (" (est.)" if name in est else ""), "key": name, "value": round(d[name] + shift, 2)})
+
     if datum == "MLLW":
         for name in ("HAT", "MHHW", "MSL", "MLLW", "LAT"):
-            if d.get(name) is not None:
-                lines.append({"name": name + (" (est.)" if name in est else ""), "key": name, "value": round(d[name], 2)})
+            tidal(name)
         if navd88 is not None:
             lines.append({"name": "NAVD88", "key": "NAVD88", "value": round(navd88, 2)})
     else:
+        tidal("HAT")
         lines.append({"name": "MLLW", "key": "MLLW", "value": round(shift, 2)})
+        tidal("LAT")
         for key, name, _ in FLOOD:
             v = (flood or {}).get(key)
             if v is not None:
@@ -94,8 +108,8 @@ def datum_lines(d, datum, navd88, flood=None, chances=None, m30=None, estimated=
                 lines.append(line)
     if m30 is not None:
         lines.append({"name": "m30", "key": "m30", "value": round(m30 + shift, 2)})
-    hk = next((k for k in ("HAT", "MHHW", "MSL") if d.get(k) is not None), None) if datum == "MLLW" else None
-    return lines, (round(d[hk], 2) if hk else None), hk
+    hk = next((k for k in ("HAT", "MHHW", "MSL") if d.get(k) is not None), None)
+    return lines, (round(d[hk] + shift, 2) if hk else None), hk
 
 
 def xhw_points(times, vals, idx):
@@ -121,17 +135,18 @@ STYLER = r"""
     chart.series.forEach(function (s) {
         if (s.name === 'Residual' || s.name === 'Residual Forecast') s.update({color: cfg.residual}, false);
     });
-    var dmax = -1e9, dmin = 1e9;
-    chart.series.forEach(function (s) {  // residuals set the floor, not the HAT+n steps
+    // water levels (observations, forecasts, cones) set the range; residuals only keep themselves in view
+    var wmax = -1e9, wmin = 1e9, rmax = -1e9, rmin = 1e9;
+    chart.series.forEach(function (s) {
         var res = /^Residual/.test(s.name);
         s.yData.forEach(function (v) {
             (Array.isArray(v) ? v : [v]).forEach(function (y) {
-                if (y !== null && !isNaN(y)) { if (!res) dmax = Math.max(dmax, y); dmin = Math.min(dmin, y); }
+                if (y === null || isNaN(y)) return;
+                if (res) { rmax = Math.max(rmax, y); rmin = Math.min(rmin, y); }
+                else { wmax = Math.max(wmax, y); wmin = Math.min(wmin, y); }
             });
         });
     });
-    var hiLine = cfg.lines.reduce(function (a, l) { return Math.max(a, l.value); }, -1e9);
-    var top = cfg.hat === null ? 0 : Math.max(2, Math.ceil(dmax - cfg.hat));
     var pl = [];
     function add(name, value, key, label) {
         var st = cfg.style[key], flood = /^(Action|Minor|Moderate|Major)$/.test(key);
@@ -145,15 +160,34 @@ STYLER = r"""
         if (l.chance !== undefined && l.chance !== null) text += ' (' + Math.round(l.chance * 100) + '%%)';
         add(l.name, l.value, l.key || l.name, text);
     });
-    for (var n = 1; cfg.hat !== null && n <= top; n++) {
-        var v = cfg.hat + n;
-        add(cfg.hatName + '+' + n, v, 'HAT+', cfg.hatName + '+' + n + ' ' + v.toFixed(2));
+    var pad = 0.25, ymax, ymin;
+    if (cfg.hat !== null) {
+        // LAT to HAT, then one foot more for each foot the water goes past them (HAT+10 / LAT-5 at most)
+        var latLine = cfg.lines.filter(function (l) { return l.key === 'LAT'; })[0] ||
+                      cfg.lines.filter(function (l) { return l.key === 'MLLW'; })[0];
+        var lat = latLine ? latLine.value : null, latName = latLine ? latLine.key : null;
+        var up = wmax > cfg.hat ? Math.min(cfg.hatSteps, Math.ceil(wmax - cfg.hat - 1e-6)) : 0;
+        for (var n = 1; n <= up; n++) {
+            var v = cfg.hat + n;
+            add(cfg.hatName + '+' + n, v, 'HAT+', cfg.hatName + '+' + n + ' ' + v.toFixed(2));
+        }
+        var dn = lat !== null && wmin < lat ? Math.min(cfg.latSteps, Math.ceil(lat - wmin - 1e-6)) : 0;
+        for (var m = 1; m <= dn; m++) {
+            var w = lat - m;
+            add(latName + '-' + m, w, 'LAT-', latName + '-' + m + ' ' + w.toFixed(2));
+        }
+        ymax = Math.max(cfg.hat + up, wmax, rmax) + pad;
+        ymin = Math.min(lat === null ? cfg.hat : lat - dn, wmin, rmin) - pad;
+    } else {  // no tidal datums: fit the data and every line
+        var hiLine = cfg.lines.reduce(function (a, l) { return Math.max(a, l.value); }, -1e9);
+        var loLine = cfg.lines.reduce(function (a, l) { return Math.min(a, l.value); }, 1e9);
+        ymax = Math.ceil(Math.max(wmax, rmax, hiLine) * 2) / 2 + pad;
+        ymin = Math.floor(Math.min(wmin, rmin, loLine) * 2) / 2 - pad;
     }
-    var lo = Math.min(dmin, cfg.lines.reduce(function (a, l) { return Math.min(a, l.value); }, 1e9));
     var ax = chart.yAxis[0];
     chart.update({chart: {marginRight: cfg.marginRight}}, false);
-    var ymax = cfg.hat === null ? Math.ceil(Math.max(dmax, hiLine) * 2) / 2 + 0.25 : cfg.hat + top + 0.25;
-    ax.update({max: ymax, min: Math.floor(lo * 2) / 2 - 0.25, tickInterval: 1, startOnTick: false, endOnTick: false});
+    ax.update({max: ymax, min: ymin, tickInterval: 1, startOnTick: false, endOnTick: false});
+    pl = pl.filter(function (p) { return p.value >= ymin && p.value <= ymax; });   // a line off the chart has no label
     // labels sit in the right margin; nudge apart any that would overlap
     var order = pl.slice().sort(function (a, b) { return b.value - a.value; });
     var prev = -1e9, gap = 11;
@@ -236,7 +270,7 @@ def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, gui
         "xAxis": {"type": "datetime", "title": {"text": f"Latest Observation {label}"}},
         "yAxis": {"title": {"text": "Water Level (feet above %s)" % ("MLLW" if datum == "MLLW" else "NAVD88")}},
     }
-    cfg = {"lines": lines, "hat": hat, "hatName": hat_name, "style": STYLE, "disclaimer": DISCLAIMER,
+    cfg = {"lines": lines, "hat": hat, "hatName": hat_name, "hatSteps": HAT_STEPS, "latSteps": LAT_STEPS, "style": STYLE, "disclaimer": DISCLAIMER,
            "residual": RESIDUAL, "guidance": guidance, "note": note,
            "marginRight": 136 if any(str(l.get("name", "")).startswith("Est. ") for l in lines) else 112,
            "logo": f"{jsdir}/stormsense_logo.png", "logoAspect": logo_aspect()}
