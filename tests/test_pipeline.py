@@ -79,3 +79,19 @@ def test_estimated_flood_categories_fill_only_what_nws_leaves_unset(tmp_path):
     lines, _, _ = C.datum_lines({}, "NAVD", 1.5, a["mllw"], estimated=set(a["estimated"]))
     names = [l["name"] for l in lines]
     assert "Est. Action" in names and "Minor" in names and all(l["key"] != "Est. Action" for l in lines)
+
+
+def test_charts_run_from_lat_to_hat_in_both_datums():
+    from stormsense import charts as C
+    d = {"HAT": 3.70, "MHHW": 2.76, "MSL": 1.36, "MLLW": 0.0, "LAT": -0.87, "NAVD88": 1.61}
+    lines, hat, hk = C.datum_lines(d, "MLLW", 1.61, {"action": 4.5})
+    keys = {l["key"]: l["value"] for l in lines}
+    assert (hat, hk) == (3.70, "HAT") and keys["LAT"] == -0.87 and "Action" not in keys
+    # NAVD88: no tidal datums; the MLLW line to the Action line, always in view
+    lines, top, hk = C.datum_lines(d, "NAVD", 1.61, {"action": 4.5, "minor": 5.0})
+    keys = {l["key"]: l["value"] for l in lines}
+    assert (top, hk) == (2.89, None) and "HAT" not in keys and "LAT" not in keys and keys["MLLW"] == -1.61
+    assert C.datum_lines(d, "NAVD", 1.61)[1:] == (2.09, None)                            # no Action: up to HAT
+    assert C.datum_lines({"MSL": 1.0, "MLLW": 0.0}, "MLLW", None)[1:] == (1.0, "MSL")    # no HAT: the top is MSL
+    assert C.datum_lines(d, "NAVD", None)[1] is None                                     # no NAVD88: fit the data
+    assert "hatSteps" in open(C.__file__).read() and C.HAT_STEPS == 10 and C.LAT_STEPS == 5

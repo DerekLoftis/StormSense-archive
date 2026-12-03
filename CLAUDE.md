@@ -446,8 +446,14 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 - StormSense logo, cyan #00E5EE residual, header "StormSense Latest Forecasts and Sensor Observations".
 - Disclaimer on every chart: "StormSense(TM) Predictive Plots are computer-generated operational storm
   tide forecasts; the user assumes any and all risk." Guidance name goes on the line below it.
-- MLLW charts: gray datum lines (HAT+n ... LAT, NAVD88). NAVD charts: NWPS Action/Minor/Moderate/Major plus
-  the MLLW line. Line labels click to hide/show. Pages are self-contained (libraries inlined in `styler/jslib`)
+- MLLW charts: gray datum lines (HAT, MHHW, MSL, MLLW, LAT, NAVD88). NAVD charts: NWPS Action/Minor/Moderate/Major plus
+  the MLLW line, no tidal datums. Y axis (Derek, 2026-12-03; fore72, 7day, 30day, ens72, CREST's forecast chart;
+  Tidewatch's charts follow the same rule): MLLW charts LAT to HAT by default; HAT+1 ... HAT+10 ft only when
+  observations, a forecast or its cone reach them, up to the first line above the highest value plotted; LAT-1 ...
+  LAT-5 ft the same way below. NAVD charts: MLLW and Action always visible (Derek): the MLLW line to the Action line
+  (HAT where no Action), stretched only for the water. Never stretch to a line the water stays well under (Minor and up
+  are not drawn until the range reaches them). Residuals stay in view but add no lines. `charts.STYLER`, `crest/templates/station.html` `runAxis`.
+  Line labels click to hide/show. Pages are self-contained (libraries inlined in `styler/jslib`)
   because Derek's browser hung on CDN scripts. Tidewatch charts keep VIMS teal #16687E m30 and their own
   disclaimer; don't mix the brands.
 - Disclosures (PDF + html source): `handoff/disclosures/` (one "[Derek: confirm]" on GOES telemetry).
