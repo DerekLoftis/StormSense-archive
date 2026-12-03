@@ -87,9 +87,11 @@ def test_charts_run_from_lat_to_hat_in_both_datums():
     lines, hat, hk = C.datum_lines(d, "MLLW", 1.61, {"action": 4.5})
     keys = {l["key"]: l["value"] for l in lines}
     assert (hat, hk) == (3.70, "HAT") and keys["LAT"] == -0.87 and "Action" not in keys
-    lines, hat, hk = C.datum_lines(d, "NAVD", 1.61, {"action": 4.5, "minor": 5.0})
+    # NAVD88: no tidal datums; the MLLW line to the Action line, always in view
+    lines, top, hk = C.datum_lines(d, "NAVD", 1.61, {"action": 4.5, "minor": 5.0})
     keys = {l["key"]: l["value"] for l in lines}
-    assert (hat, hk) == (2.09, "HAT") and keys["LAT"] == -2.48 and keys["MLLW"] == -1.61 and keys["Action"] == 2.89
+    assert (top, hk) == (2.89, None) and "HAT" not in keys and "LAT" not in keys and keys["MLLW"] == -1.61
+    assert C.datum_lines(d, "NAVD", 1.61)[1:] == (2.09, None)                            # no Action: up to HAT
     assert C.datum_lines({"MSL": 1.0, "MLLW": 0.0}, "MLLW", None)[1:] == (1.0, "MSL")    # no HAT: the top is MSL
     assert C.datum_lines(d, "NAVD", None)[1] is None                                     # no NAVD88: fit the data
     assert "hatSteps" in open(C.__file__).read() and C.HAT_STEPS == 10 and C.LAT_STEPS == 5

@@ -2,11 +2,13 @@
 the site's own jslib/ (no CDN), with the StormSense styling that used to be added to Tidewatch's
 pages afterwards (styler/add_datums.py in StormSense-latest):
 
-  * gray tidal datum lines (HAT, MHHW, MSL, MLLW, LAT, NAVD88) on MLLW charts; HAT, LAT, the MLLW line
-    and NWS Action/Minor/Moderate/Major on NAVD88 charts. The y axis runs from LAT to HAT (Derek,
-    2026-12-03); HAT+1 ... HAT+10 ft are drawn only when the observations, a forecast or its cone
-    reach them, up to the first one above the highest value plotted, and LAT-1 ... LAT-5 ft the same
-    way below. A line beyond that range (a flood category the water stays well under) is not drawn; Boon's 30-day mean water level (m30) in VIMS teal on the
+  * gray tidal datum lines (HAT, MHHW, MSL, MLLW, LAT, NAVD88) on MLLW charts; the MLLW line and NWS
+    Action/Minor/Moderate/Major on NAVD88 charts. MLLW charts run from LAT to HAT (Derek, 2026-12-03);
+    HAT+1 ... HAT+10 ft are drawn only when the observations, a forecast or its cone reach them, up to
+    the first one above the highest value plotted, and LAT-1 ... LAT-5 ft the same way below. NAVD88
+    charts show no tidal datums, so they run from the MLLW line to the Action line (HAT where a gauge
+    has no Action) and stretch only for the water plotted (Derek, 2026-12-03: MLLW and Action always
+    visible). A line beyond the range (Minor and up while the water stays well under them) is not drawn; Boon's 30-day mean water level (m30) in VIMS teal on the
     72-hour forecasts. A flood line may carry the forecast's chance of reaching it within 72 h,
     shown in parentheses after its label, e.g. "Action 4.50 (12%)".
   * every reference line's label hides or shows the line when clicked
@@ -77,9 +79,11 @@ def datum_lines(d, datum, navd88, flood=None, chances=None, m30=None, estimated=
     """Reference lines for one chart. d: datums ft above MLLW; datum: 'MLLW' or 'NAVD'; navd88: NAVD88
     zero above MLLW; flood: {category: ft MLLW}; chances: {category: 0-1}; m30: ft MLLW; estimated: the
     flood categories that are StormSense estimates, not NWS's own (labelled "Est. Action 2.40").
-    Returns (lines, hat, hat name) in the chart's datum: hat is the top of the chart's default range
-    (HAT, or MHHW or MSL where a station has none; None without datums: the chart then fits its data
-    and lines). The bottom is the line keyed LAT (MLLW where there is none)."""
+    Returns (lines, top, top name) in the chart's datum. MLLW charts: top is HAT (MHHW or MSL where a
+    station has none), the HAT+n lines count from it, and the bottom is the line keyed LAT (MLLW where
+    there is none). NAVD88 charts: top is the Action line (HAT where there is none), top name None (no
+    HAT+n lines), and the bottom is the MLLW line. top None (no datums or flood levels): the chart fits
+    its data and lines."""
     if datum == "NAVD" and navd88 is None:
         d = {}                             # no way to put the tidal datums on NAVD88
     shift = 0.0 if datum == "MLLW" else -(navd88 or 0.0)
@@ -96,9 +100,7 @@ def datum_lines(d, datum, navd88, flood=None, chances=None, m30=None, estimated=
         if navd88 is not None:
             lines.append({"name": "NAVD88", "key": "NAVD88", "value": round(navd88, 2)})
     else:
-        tidal("HAT")
         lines.append({"name": "MLLW", "key": "MLLW", "value": round(shift, 2)})
-        tidal("LAT")
         for key, name, _ in FLOOD:
             v = (flood or {}).get(key)
             if v is not None:
@@ -109,6 +111,11 @@ def datum_lines(d, datum, navd88, flood=None, chances=None, m30=None, estimated=
     if m30 is not None:
         lines.append({"name": "m30", "key": "m30", "value": round(m30 + shift, 2)})
     hk = next((k for k in ("HAT", "MHHW", "MSL") if d.get(k) is not None), None)
+    if datum == "NAVD":
+        action = next((l["value"] for l in lines if l["key"] == "Action"), None)
+        if action is not None:
+            return lines, action, None
+        return lines, (round(d[hk] + shift, 2) if d.get("HAT") is not None else None), None
     return lines, (round(d[hk] + shift, 2) if hk else None), hk
 
 
@@ -162,16 +169,18 @@ STYLER = r"""
     });
     var pad = 0.25, ymax, ymin;
     if (cfg.hat !== null) {
-        // LAT to HAT, then one foot more for each foot the water goes past them (HAT+10 / LAT-5 at most)
+        // MLLW charts: LAT to HAT, then one foot more for each foot the water goes past them (HAT+10 / LAT-5 at
+        // most); NAVD88 charts (no hatName): the MLLW line to the Action line, stretched only for the water
+        var steps = cfg.hatName !== null;
         var latLine = cfg.lines.filter(function (l) { return l.key === 'LAT'; })[0] ||
                       cfg.lines.filter(function (l) { return l.key === 'MLLW'; })[0];
         var lat = latLine ? latLine.value : null, latName = latLine ? latLine.key : null;
-        var up = wmax > cfg.hat ? Math.min(cfg.hatSteps, Math.ceil(wmax - cfg.hat - 1e-6)) : 0;
+        var up = steps && wmax > cfg.hat ? Math.min(cfg.hatSteps, Math.ceil(wmax - cfg.hat - 1e-6)) : 0;
         for (var n = 1; n <= up; n++) {
             var v = cfg.hat + n;
             add(cfg.hatName + '+' + n, v, 'HAT+', cfg.hatName + '+' + n + ' ' + v.toFixed(2));
         }
-        var dn = lat !== null && wmin < lat ? Math.min(cfg.latSteps, Math.ceil(lat - wmin - 1e-6)) : 0;
+        var dn = steps && lat !== null && wmin < lat ? Math.min(cfg.latSteps, Math.ceil(lat - wmin - 1e-6)) : 0;
         for (var m = 1; m <= dn; m++) {
             var w = lat - m;
             add(latName + '-' + m, w, 'LAT-', latName + '-' + m + ' ' + w.toFixed(2));
