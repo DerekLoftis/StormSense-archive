@@ -215,7 +215,8 @@ a{color:#0d6e8a}
 td.small{font-size:5pt;line-height:1.25;white-space:normal;width:18em;min-width:18em;max-width:18em}
 td.small.src{overflow-wrap:anywhere}
 tr.sec th{background:#14285a;color:#fff;text-align:left;font-size:.95rem}
-tr.empty th,tr.empty td{color:#8a96a3;background:#f7f9fb}"""
+tr.empty th,tr.empty td{color:#8a96a3;background:#f7f9fb}
+td.num{text-align:right;color:#555}"""
 DISC = ('<p class="disc">Disclaimer: StormSense&trade; Predictive Plots are computer-generated operational storm tide '
         'forecasts; the user assumes any and all risk.</p>')
 
@@ -247,17 +248,19 @@ def index_rows(table, have, ncols, cells, name_class="small"):
             former[new] = old
     except (OSError, KeyError, ValueError):
         pass
-    out = []
+    out, n = [], 0
     for title, rows in index_order(have):
-        out.append(f'<tr class="sec"><th colspan="{ncols + 2}">{H.escape(title)}</th></tr>')
-        for st, src, tw_name in rows:
+        out.append(f'<tr class="sec"><th colspan="{ncols + 4}">{H.escape(title)}</th></tr>')
+        for k, (st, src, tw_name) in enumerate(rows, 1):
+            n += 1
+            num = f'<td class="num">{n}</td><td class="num">{k}</td>'
             name = table[st]["name"] if st in table else (re.sub(r"^\([^)]+\) ", "", tw_name) or st)
             name = H.escape(f"({src}) {name}" if src else name)
             sid = st + (f' <span class="code">({former[st]})</span>' if st in former else "")
             if st in have:
-                out.append(f"<tr><th>{sid}</th>{name_cell(name, name_class)}{cells(st)}</tr>")
+                out.append(f"<tr>{num}<th>{sid}</th>{name_cell(name, name_class)}{cells(st)}</tr>")
             else:
-                out.append(f'<tr class="empty"><th>{sid}</th>{name_cell(name, name_class)}' + "<td></td>" * ncols + "</tr>")
+                out.append(f'<tr class="empty">{num}<th>{sid}</th>{name_cell(name, name_class)}' + "<td></td>" * ncols + "</tr>")
     return out
 
 
@@ -283,7 +286,8 @@ def latest_index(site, table, built, missing, thr, updated):
         t = thr.get(st)
         nws = f'<a href="https://water.noaa.gov/gauges/{t["lid"]}">{t["lid"]}</a>' if t and t.get("lid") else ""
         if t and t.get("estimated"):
-            nws += (" " if nws else "") + "Est. " + ", ".join(k.title() for k in t["estimated"])
+            what = ", ".join(k.title() for k in t["estimated"])
+            nws += (" " if nws else "") + f'<span title="Estimated {H.escape(what)}">Est.</span>'
         src = H.escape(built[st])
         src = f'<td class="small src">{src}</td>' if len(built[st]) > 20 else f"<td>{src}</td>"
         return f"{cells}<td>{nws}</td>{src}"
@@ -307,14 +311,15 @@ tide the storm surge of the guidance with the best recent skill at the station a
 <a href="{ENSEMBLE_URL}skill/">skill page</a>), starting from the residual the gauge shows now; each chart names its guidance
 below the disclaimer. The shaded cone is the 10%&ndash;90% range of StormSense's own past errors at each lead time.</p>
 <p class="disc">NAVD88 charts show the NWS flood categories (Action, Minor, Moderate, Major) with the chance of reaching each
-within 72 hours in parentheses, and the MLLW line; a category labelled "Est." is StormSense's estimate where NWS has set
+within 72 hours in parentheses, and the MLLW line; a category labeled "Est." is StormSense's estimate where NWS has set
 none (from the nearest NWS tide gauges' heights above MHHW and the first roads and buildings the elevation data floods
 near the gauge; flood_levels_estimated in the JSON). MLLW charts show the tidal datums. Forecast high waters within 0.5 ft of
-Action stage (NAVD88 charts) or above HAT (MLLW charts) are labelled XHW. Click a line's label to hide or show it.</p>
+Action stage (NAVD88 charts) or above HAT (MLLW charts) are labeled XHW. Click a line's label to hide or show it.</p>
 <p class="disc">Field descriptions for the CSV and JSON downloads: {meta}.</p>
 <p class="disc">Stations are listed in the order and groups of the <a href="https://derekloftis.github.io/tidewatch_latest/">Tidewatch
-pages</a>, former ids in gray; a gray row is a station without a chart this update.</p>
-<div class="wrap"><table><thead><tr><th rowspan="2">Station</th><th rowspan="2">Name</th>{head1}<th rowspan="2">NWS gauge</th><th rowspan="2">Observations</th></tr>
+pages</a>, former ids in gray; a gray row is a station without a chart this update. # counts every row, No. the rows
+in each group. "Est." in the NWS gauge column means StormSense estimates that gauge's flood categories (point at it to see which).</p>
+<div class="wrap"><table><thead><tr><th rowspan="2">#</th><th rowspan="2">No.</th><th rowspan="2">Station</th><th rowspan="2">Name</th>{head1}<th rowspan="2">NWS gauge</th><th rowspan="2">Observations</th></tr>
 <tr>{head2}</tr></thead><tbody>
 {chr(10).join(rows)}
 </tbody></table></div>
@@ -349,7 +354,7 @@ and which guidance drives the StormSense Latest forecast at each station.</p>
 <p class="disc">Newest runs used (UTC):</p><ul class="disc">{run_list}</ul>
 <p class="disc">Stations are listed in the order and groups of the <a href="https://derekloftis.github.io/tidewatch_latest/">Tidewatch
 pages</a>, former ids in gray; a gray row is a station without a chart this update.</p>
-<div class="wrap"><table><thead><tr><th>Station</th><th>Name</th><th>MLLW</th><th>NAVD88</th><th>Forecasts</th></tr></thead>
+<div class="wrap"><table><thead><tr><th>#</th><th>No.</th><th>Station</th><th>Name</th><th>MLLW</th><th>NAVD88</th><th>Forecasts</th></tr></thead>
 <tbody>
 {chr(10).join(rows)}
 </tbody></table></div></body></html>

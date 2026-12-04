@@ -205,7 +205,9 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Tidewatch Latest index (NOAA, USGS, VDEM, StormSense and Other, Legacy Feeds), from `data/index_order.json`
   (`tools/tidewatch_order.py` rewrites it from Tidewatch's index.html; `notes` are by hand). StormSense-group names take
   Tidewatch's source in parentheses ("(HRPDC) ..."), former ids show in gray, and a station without a chart this update
-  (or not in StormSense: GNTD, NSWV, CRAM/PRLL until GreenStream fixes the VIMS API) keeps a gray empty row.
+  (or not in StormSense: GNTD, NSWV, CRAM/PRLL until GreenStream fixes the VIMS API) keeps a gray empty row. As on Tidewatch, `#`
+  counts every row and `No.` the rows of each group (Derek, 2026-12-04); the NWS gauge column says just "Est." (its
+  categories in a hover title) to keep the column narrow.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now
   2026-10-27T00:20 --stations SWPT,JSFV --latest /tmp/l --ensemble /tmp/e --work /tmp/w [--no-skill]`.
   A pull request runs a dry build of 22 stations (plus the gauges VIMS, USCB, HPKV and CHVM stand on) on Actions and keeps the sites as an artifact.
@@ -407,6 +409,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   from raw.githubusercontent.
 - CNRC (Accokeek Creek at Crow's Nest): GreenStream/VDEM sensor archived by tidewatch_latest
   `greenstream.py` to `greenstream/CNRC_YYYY-MM.csv` (level NAVD = 5.89 - stage), NAVD88 0.691 above MLLW.
+  Since 2026-12-04 (Derek) read first from VDEM's map feed (`vdem:6b097ffa-6db1-4a73-a87d-44acd7c422a8`, whose
+  `sensorElev` is the same 5.89 ft), with that archive behind it (Tidewatch's capture stopped 3 Dec 12:00Z).
 - Station ids may contain '-'. **USLN-X and CNRC history lives in tidewatch_latest**; moving those
   scrapers here is a decision for Derek.
 
