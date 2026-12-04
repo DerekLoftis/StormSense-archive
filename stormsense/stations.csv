@@ -15,7 +15,7 @@ CBBT,Chesapeake Bay at Chesapeake Bay Bridge Tunnel (IN MLLW),37.03291,-76.08325
 CCHV,Atlantic Coast near Anheuser Busch Coastal Res. Center,37.2889694,-75.923545553,nwps:CCHV2,2.857,MLLW,0.0,,,CCHV2,8631044,,,,2026-10-27,
 CHIV,Chincoteague Channel near Chincoteague Bay Inlet,37.9023,-75.4078,nwps:CHIV2,1.54,MLLW,0.0,,,CHIV2,8631044,,,,2026-10-27,
 CHVM,Beaverdam Creek near Cheverly,38.916389,-76.934444,nwps:CHVM2,1.33,NAVD88,1.33,,,CHVM2,8594900,,,,2026-11-29,"USGS 01651730 (gage datum 0.0 ft NAVD88) through NWPS, just outside Virginia (Maryland); its sensor sees only the top of each high tide, so it stands on Washington Channel's tide and forecast (WADC + 0.07 ft, data/follows.json); the creek also rises with rain"
-CNRC,Accokeek Creek at Crow's Nest Research Center (GreenStream sensor),38.36258,-77.30022,archive:greenstream/CNRC,0.691,,,,,,8635027,,,,,GreenStream level_ft_navd88
+CNRC,Accokeek Creek at Crow's Nest Research Center (GreenStream sensor),38.36258,-77.30022,vdem:6b097ffa-6db1-4a73-a87d-44acd7c422a8;archive:greenstream/CNRC,0.691,,,,,,8635027,,,,,VDEM map feed (sensorElev 5.89 ft NAVD88 minus the reading; the same 5.89 Tidewatch's GreenStream archive uses) with Tidewatch's GreenStream archive behind it
 CRAM,Chickahominy River at Mamanahunt,37.38845,-76.93164,,1.344,,,,,,8637712,GS01,,yes,,GreenStream API needs a key; not fetched yet
 CRSM,Chesapeake Bay above Little Annemessex River at Crisfield MD,37.9783,-75.8636,nwis:01485755;nwps:CRSM2,1.16,MLLW,0.0,,,CRSM2,8571091,,,,2026-10-27,
 DAHL,Upper Machodoc Creek near Dahlgren (IN MLLW),38.319722222222,-77.036666666667,coops:8635027,1.04,,,,,NCDV2,8635027,,,,,
