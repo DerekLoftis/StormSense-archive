@@ -9,6 +9,8 @@ in feet above the station's MLLW, quality-controlled.
                      gauges), about 30 days, in the gauge's datum (stations.csv converts it)
     VDEM VFMS map    the sensors GreenStream runs for VDEM, HRPDC, Virginia Beach, Newport News and
                      VIMS, ft NAVD88, from the map's own feed (vdem.py)
+    GreenStream      VIMS's Chickahominy and Pamunkey sensors (CRAM, PRLL), ft NAVD88, from the charts
+    dashboard        of GreenStream's public dashboard (gsdash.py)
 
 A station lists its sources in order (stations.csv obs column); the first that returns readings
 is used. NAVD88 heights go to MLLW with stations.csv's navd88_above_mllw_ft (NOAA published datums,
@@ -479,6 +481,10 @@ def _read_source(st, info, src, sid, a, b):
     if src == "vdem":
         from . import vdem
         t, v = vdem.record(sid, a, b)
+        return t, v + info["navd88"]
+    if src == "gsdash":
+        from . import gsdash
+        t, v = gsdash.record(sid, a, b)
         return t, v + info["navd88"]
     raise ValueError(f"unknown source {src}")
 
