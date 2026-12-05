@@ -47,6 +47,10 @@ def gather(table, now, days=DAYS, workers=8, local=None):
     if sensors:  # VDEM's map answers for all of its sensors over a few lines, once
         from . import vdem
         vdem.prefetch(sensors, a, now)
+    boards = [sid for st in todo for src, sid in table[st]["chain"] if src == "gsdash"]
+    if boards:  # GreenStream's dashboard: one browser reads all of its sensors
+        from . import gsdash
+        gsdash.prefetch(boards, a, now)
 
     def one(st):
         u = {}

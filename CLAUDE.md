@@ -58,7 +58,11 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   stations without one); `tidewatch_id` (the Tidewatch f36 member); `alias_of`; `suspect_obs`.
   A source whose newest reading is >2 h old is filled in after it by the next source in the chain
   (`obs._fill_stale`); NMDV has `nwps:NMDV2` behind USGS (MLLW = stage - 0.112, Nov 2026 storm outage).
-  CRAM/PRLL have no keyless source (GreenStream API needs Derek's key). USAR = CRSM and USNR = NMDV are
+  CRAM/PRLL (VIMS's own sensors, not on VDEM's map) come from GreenStream's public dashboard since 2026-12-05 (Derek):
+  `gsdash:<site id>`, `stormsense/gsdash.py` reads the page's ApexCharts `stageChart` with headless Chromium
+  (Playwright, installed in stormsense.yml, archive-obs.yml and harmonics.yml), setting the Filter dates for 40+ days;
+  readings are ft NAVD88 (Chickahominy matched Tidewatch's GS01/GS02 NAVD88 record to 0.01 ft). A session cannot
+  reach the dashboard (proxy 403); Derek's built-in browser can. USAR = CRSM and USNR = NMDV are
   the same USGS sites. Datums ft above MLLW in `data/datums/<ST>.json` (NOAA or VDatum).
 - Added 2026-11-29 (Derek, after the gauge inventory of 28 Nov): RESV (Jones Creek at Rescue Road, VDEM, `nwps:RESV2`
   NAVD88), LABV (SW Branch Back River at Langley Marina, USGS 01679024 since May 2026, NWPS LABV2 in MLLW) and WNMV
@@ -205,7 +209,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Tidewatch Latest index (NOAA, USGS, VDEM, StormSense and Other, Legacy Feeds), from `data/index_order.json`
   (`tools/tidewatch_order.py` rewrites it from Tidewatch's index.html; `notes` are by hand). StormSense-group names take
   Tidewatch's source in parentheses ("(HRPDC) ..."), former ids show in gray, and a station without a chart this update
-  (or not in StormSense: NSWV, CRAM/PRLL until GreenStream fixes the VIMS API; GNTD, a typo for GTND, dropped 2026-12-05) keeps a gray empty row. As on Tidewatch, `#`
+  (or not in StormSense: NSWV; GNTD, a typo for GTND, dropped 2026-12-05) keeps a gray empty row. As on Tidewatch, `#`
   counts every row and `No.` the rows of each group (Derek, 2026-12-04); the NWS gauge column says just "Est." (its
   categories in a hover title) to keep the column narrow.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now
@@ -425,7 +429,9 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   of those places are on VDEM's map and come in under new ids, on Derek's word of 2026-11-29.)
 - Aliasing: Tidewatch publishes identical obs under several ids (DAHL/USNC/USSC, WADC/USAR/USBK,
   USFM/USCB, USSF/USNR, USHR/USSB, GS01/GS02). DAHL's are New Market Creek's; USSB, USCB, USNR aren't
-  their sites; GS01/GS02 is GS02 (Pamunkey). USBB repeats values in ~18-min steps. USLI's f36 px30 is
+  their sites; Tidewatch's GS01 and GS02 both carry Chickahominy at Mamanahunt (CRAM; checked against
+  GreenStream's dashboard 5 Dec 2026), so PRLL's Tidewatch member is Chickahominy's forecast (PRLL is not `suspect_obs`: that would
+  also take it off the inundation maps' gauges). USBB repeats values in ~18-min steps. USLI's f36 px30 is
   empty. Exclude Tidewatch's DAHL/WADC from skill comparisons. Details: `handoff/skill/tidewatch-asa/output/aliasing/`.
 - NWPS observation datum shifts vs Tidewatch: WMPT +0.044, YRCG +0.045, BISH -0.036, WACH -0.035 ft.
 - Model datum gotchas: STOFS SHEF MLLW ft; NWM SHEF NAVD88 ft and 0.6-0.7 ft low everywhere; CBOFS zeta m
@@ -485,7 +491,7 @@ private pipeline (2026-10-27).
 Next: Boon's remaining proposals (see the Claude Doc reviewing them, https://claude.ai/artifact/ChchgM35wx6tKVc9VfUQWf);
 phase 3 regime rules (QPF/rivers, NHC advisories, nor'easter winds); phase 4 analog and learned weights from
 the archives (ensemble releases, tidewatch_archive model/NWPS releases, AWS STOFS/NWM history, IEM NWS HML);
-GreenStream key for CRAM/PRLL; embeddable interactive archive viewer (iframe for pages like
+embeddable interactive archive viewer (iframe for pages like
 https://www.vims.edu/people/loftis_jd/StormSense/forecasts/noaa/swpt/), which needs a public-read Cloudflare
 R2 or VIMS S3 bucket with its key as repo secrets (Derek creates).
 
