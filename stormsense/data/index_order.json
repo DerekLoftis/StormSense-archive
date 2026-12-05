@@ -1,7 +1,6 @@
 {
  "_about": "Station order and groups of the StormSense Latest and Ensemble index pages, copied from the Tidewatch Latest index (https://derekloftis.github.io/tidewatch_latest/) by tools/tidewatch_order.py (Derek, 2026-12-03: match the Tidewatch pages exactly). Ids are Tidewatch's current ones; `source` is put in parentheses before the name on the StormSense pages. A listed station StormSense does not publish keeps an empty row in its place; a StormSense station not listed here goes at the end under 'Other Tide Gauges'. `notes` (by hand) replace Tidewatch's name on an empty row.",
  "notes": {
-  "GNTD": "Georgetown (same gauge as GTND, published under GTND)",
   "NSWV": "Nassawadox Creek near Bayford (NWS gauge NSWV2, published under NCSV)"
  },
  "groups": [
@@ -136,10 +135,6 @@
     {
      "id": "GTND",
      "tidewatch_name": "Georgetown"
-    },
-    {
-     "id": "GNTD",
-     "tidewatch_name": "Georgetown (same gauge as GTND, the id the VIMS page uses)"
     },
     {
      "id": "AXTV",

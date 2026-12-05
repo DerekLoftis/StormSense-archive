@@ -209,7 +209,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Tidewatch Latest index (NOAA, USGS, VDEM, StormSense and Other, Legacy Feeds), from `data/index_order.json`
   (`tools/tidewatch_order.py` rewrites it from Tidewatch's index.html; `notes` are by hand). StormSense-group names take
   Tidewatch's source in parentheses ("(HRPDC) ..."), former ids show in gray, and a station without a chart this update
-  (or not in StormSense: GNTD, NSWV) keeps a gray empty row. As on Tidewatch, `#`
+  (or not in StormSense: NSWV; GNTD, a typo for GTND, dropped 2026-12-05) keeps a gray empty row. As on Tidewatch, `#`
   counts every row and `No.` the rows of each group (Derek, 2026-12-04); the NWS gauge column says just "Est." (its
   categories in a hover title) to keep the column narrow.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now
