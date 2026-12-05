@@ -204,7 +204,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   (under each ens72 chart, `skill/tables/<ST>_skill_*.csv|json`) and over all stations (`skill/`),
   ordered by SS-Skill over each forecast's period. Pick: best recent skill (10 d, e-fold 3 d), must lead by
   0.01 for 2 updates; P-ETSS until 7 days verified and >=12 scores. Never picked: tidewatch, baseline,
-  tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR NCSV CRAM PRLL USBB stay on P-ETSS.
+  tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR NCSV CRAM USBB stay on P-ETSS.
 - Index pages (Derek, 2026-12-03): the Latest and Ensemble index tables list the stations in the order and groups of the
   Tidewatch Latest index (NOAA, USGS, VDEM, StormSense and Other, Legacy Feeds), from `data/index_order.json`
   (`tools/tidewatch_order.py` rewrites it from Tidewatch's index.html; `notes` are by hand). StormSense-group names take
@@ -430,7 +430,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 - Aliasing: Tidewatch publishes identical obs under several ids (DAHL/USNC/USSC, WADC/USAR/USBK,
   USFM/USCB, USSF/USNR, USHR/USSB, GS01/GS02). DAHL's are New Market Creek's; USSB, USCB, USNR aren't
   their sites; Tidewatch's GS01 and GS02 both carry Chickahominy at Mamanahunt (CRAM; checked against
-  GreenStream's dashboard 5 Dec 2026), so PRLL's Tidewatch member is CRAM's and PRLL is `suspect_obs`. USBB repeats values in ~18-min steps. USLI's f36 px30 is
+  GreenStream's dashboard 5 Dec 2026), so PRLL's Tidewatch member is Chickahominy's forecast (PRLL is not `suspect_obs`: that would
+  also take it off the inundation maps' gauges). USBB repeats values in ~18-min steps. USLI's f36 px30 is
   empty. Exclude Tidewatch's DAHL/WADC from skill comparisons. Details: `handoff/skill/tidewatch-asa/output/aliasing/`.
 - NWPS observation datum shifts vs Tidewatch: WMPT +0.044, YRCG +0.045, BISH -0.036, WACH -0.035 ft.
 - Model datum gotchas: STOFS SHEF MLLW ft; NWM SHEF NAVD88 ft and 0.6-0.7 ft low everywhere; CBOFS zeta m
