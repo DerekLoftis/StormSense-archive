@@ -16,7 +16,7 @@ CCHV,Atlantic Coast near Anheuser Busch Coastal Res. Center,37.2889694,-75.92354
 CHIV,Chincoteague Channel near Chincoteague Bay Inlet,37.9023,-75.4078,nwps:CHIV2,1.54,MLLW,0.0,,,CHIV2,8631044,,,,2026-10-27,
 CHVM,Beaverdam Creek near Cheverly,38.916389,-76.934444,nwps:CHVM2,1.33,NAVD88,1.33,,,CHVM2,8594900,,,,2026-11-29,"USGS 01651730 (gage datum 0.0 ft NAVD88) through NWPS, just outside Virginia (Maryland); its sensor sees only the top of each high tide, so it stands on Washington Channel's tide and forecast (WADC + 0.07 ft, data/follows.json); the creek also rises with rain"
 CNRC,Accokeek Creek at Crow's Nest Research Center (GreenStream sensor),38.36258,-77.30022,vdem:6b097ffa-6db1-4a73-a87d-44acd7c422a8;archive:greenstream/CNRC,0.691,,,,,,8635027,,,,,VDEM map feed (sensorElev 5.89 ft NAVD88 minus the reading; the same 5.89 Tidewatch's GreenStream archive uses) with Tidewatch's GreenStream archive behind it
-CRAM,Chickahominy River at Mamanahunt,37.38845,-76.93164,,1.344,,,,,,8637712,GS01,,yes,,GreenStream API needs a key; not fetched yet
+CRAM,Chickahominy River at Mamanahunt,37.38845,-76.93164,gsdash:2d4b9e98-b49a-4785-9762-e06698a64abc,1.344,,,,,,8637712,GS01,,yes,,GreenStream dashboard (VIMS section) since 2026-12-05
 CRSM,Chesapeake Bay above Little Annemessex River at Crisfield MD,37.9783,-75.8636,nwis:01485755;nwps:CRSM2,1.16,MLLW,0.0,,,CRSM2,8571091,,,,2026-10-27,
 DAHL,Upper Machodoc Creek near Dahlgren (IN MLLW),38.319722222222,-77.036666666667,coops:8635027,1.04,,,,,NCDV2,8635027,,,,,
 DPCV,Deep Creek at Deep Creek Lock Park,36.746388888889,-76.340555555556,nwps:DPCV2,1.657,gauge,-0.9,,,DPCV2,8639348,,,,2026-10-27,"stage on a local gauge datum with no published tie; MLLW = stage -0.90 ft, estimated from low waters at the nearest NOAA gauge (about +/-0.2 ft)"
@@ -69,7 +69,7 @@ NPSR,Stoney Run at Beechmont Dr,37.135953,-76.5576208,vdem:57e2d40c-8c4f-491a-8e
 NRSV,Nansemond River at Sleepy Hole Park,36.8424132,-76.5224197,nwps:NRSV2,1.8,MLLW,0.0,,,NRSV2,est2346,,,,2026-10-27,
 ONAV,South Branch Onancock Creek at Onancock,37.71112,-75.7545,nwps:ONAV2,1.6,MLLW,0.0,,,ONAV2,est2349,,,,2026-10-27,
 PCCV,Elizabeth River at Scuffeltown Creek,36.808608,-76.287114,nwps:PCCV2,1.84,MLLW,0.0,,,PCCV2,8639348,,,,2026-10-27,
-PRLL,Pamunkey River at Lay Landing Rd,37.57611,-76.99236,,1.651,,,,,,8637689,GS02,,,,GreenStream API needs a key; not fetched yet
+PRLL,Pamunkey River at Lay Landing Rd,37.57611,-76.99236,gsdash:d3906d8a-46a1-423b-8e12-dc37022b8cef,1.651,,,,,,8637689,GS02,,yes,,GreenStream dashboard (VIMS section) since 2026-12-05
 PRTV,Chesapeake Bay at Port Isobel/Tangier Island,37.834596,-75.979416,nwps:PRTV2,1.3,MLLW,0.0,,,PRTV2,est2350,,,,2026-10-27,
 RAPV,Rappahannock River at Tappahannock,37.9504,-76.8867,nwps:RAPV2,1.295,MLLW,0.0,,,RAPV2,est2345,,,,2026-10-28,NWPS stage in MLLW (gauge has no NAVD88 tie); NAVD88 1.295 ft above MLLW from NOAA VDatum MDVAchb12
 RDIV,Atlantic Coast near Rudee Inlet,36.82927,-75.97029,nwps:RDIV2,2.25,MLLW,0.0,,,RDIV2,est2341,,,,2026-10-27,

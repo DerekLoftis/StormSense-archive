@@ -5,7 +5,8 @@ from, its datums and the forecast guidance points that cover it.
     obs                      observation sources tried in order, ';'-separated, each source:id:
                              coops:<NOS id>, nwis:<USGS site> (62620, ft NAVD88), thredds:<OPeNDAP url>,
                              archive:<folder>/<id> (FloodVISION, GreenStream archives), nwps:<NWS id>,
-                             vdem:<site id on VDEM's map, without its "SITE#"> (ft NAVD88; vdem.py)
+                             vdem:<site id on VDEM's map, without its "SITE#"> (ft NAVD88; vdem.py),
+                             gsdash:<site id on GreenStream's dashboard, without its "SITE#"> (ft NAVD88; gsdash.py)
     navd88_above_mllw_ft     NAVD88 zero above the station's MLLW (NOAA datums or VDatum)
     stage_datum, stage_to_mllw_ft, datum_change_utc, stage_to_mllw_before_ft
                              for nwps: MLLW = NWPS stage + stage_to_mllw_ft (before datum_change_utc,

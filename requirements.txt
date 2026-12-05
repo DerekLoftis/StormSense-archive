@@ -1,6 +1,7 @@
 numpy
 pandas
 websockets
+playwright
 utide
 netCDF4
 pytest
