@@ -332,6 +332,24 @@ python -m inundation.status --prepared prepared --name norfolk --site <StormSens
   Hampton, Yorktown for Newport News, Money Point for Chesapeake, the Bay Bridge Tunnel for Virginia Beach), with
   its 10-90% band and NWS stages on the left axis, road miles and buildings on two right axes (Derek's layout,
   2026-11-27).
+- Derek's refinements of 2026-12-05 (both pages): titled "StormSense Inundation Map | <place>", subtitled "Projected
+  Storm Tide Impacts to Roadways and Buildings in the Next 72 Hours" (the pilot note stays in "How to read this"), "|"
+  for every separator. The map's card stretches to the height of the plot and notes beside it (the canvas or Leaflet
+  map fills it; below 980 px wide the map keeps its own shape). A click on a gauge puts its forecast in the plot and
+  counts only the roads and buildings nearest it ("Whole locality" / "Nearest <gauge>" above the plot); the gauge in
+  the plot wears a pulsing cyan ring (still under reduced motion). The clicked building (and road piece) is outlined
+  in white. The plot and the slider run only over the hours where the plot's gauge and every gauge counted have a
+  level (`span()`: each gauge's forecast starts at its own run time, and outside the common hours the counts fell to
+  nothing); the slider is as wide as the plot area, and the road and building axes have five divisions, each column's
+  title and numbers centered.
+- "Show Stormwater Drainage" (Derek, 2026-12-05; on by default on a locality's page, off on the map of all
+  localities, where it draws from zoom 13 in): `page/drains.json` from `python -m inundation.drains --page <page dir>
+  --fips <fips> [--box ...] [--low]`, the same layers `drainage_sources.json` gives prep, in the page's 16-bit units:
+  pipes (purple), ditches (dashed), openings (purple squares) and outfalls or free pipe ends (teal triangles: a
+  structure whose type names an outfall, endwall, headwall, end section or outlet, or a pipe end with no structure).
+  Manholes and other closed structures are not drawn. The workflow adds it when it prepares a locality, and its
+  `drains` input adds it to localities already prepared without preparing them again (Norfolk: 37,541 lines, 29,999
+  openings, 0.8 MB).
 
 ## The site and the map of all localities
 
