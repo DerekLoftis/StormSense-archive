@@ -402,6 +402,10 @@ NOAA's gauges keep theirs); from zoom 10.5 in, the label also carries the level.
 locality follows is at Action, a note under the map says that no land is flooded and the blue is the water in the
 rivers and the bay.
 
+`index.html?plot=1&gauge=<id>` shows only the plot, its controls and the four counts for that gauge (the
+`<id>` may be left out for the whole coastal zone): the ArcGIS Online app embeds it beside its map
+(`agol/README.md`).
+
 `.github/workflows/inundation.yml` runs it after every StormSense run and publishes to GitHub Pages at
 https://derekloftis.github.io/StormSense-archive/inundation/ (and to release `inundation-pages`). GitHub Pages
 holds one site per repository, so this workflow and `crest.yml` each unpack the other's newest site zip beside their
