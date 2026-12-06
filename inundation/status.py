@@ -82,6 +82,12 @@ def station_levels(site, st):
             if r.get("water_level_ft") is not None:
                 out["obs_ft"], out["obs_time"] = float(r["water_level_ft"]), parse_time(r["date_time_z"])
                 break
+        # the hours before the forecast (Derek, 2026-12-06: the plot shows the last 24 hours observed, as the Latest and
+        # Ensemble charts do): readings, and the tide that fills an outage for the map (never drawn as observed)
+        rows = [r for r in o.get("data", []) if r.get("astro_tide_ft") is not None or r.get("water_level_ft") is not None]
+        out["past"] = {"t": [parse_time(r["date_time_z"]) for r in rows],
+                       "obs": np.array([np.nan if r.get("water_level_ft") is None else r["water_level_ft"] for r in rows], float),
+                       "tide": np.array([np.nan if r.get("astro_tide_ft") is None else r["astro_tide_ft"] for r in rows], float)}
     k = int(np.argmax(out["f"]))
     out.update(peak_ft=float(out["f"][k]), peak_time=out["t"][k], peak_p10_ft=float(out["p10"][k]), peak_p90_ft=float(out["p90"][k]))
     return out

@@ -15,6 +15,7 @@ and last observation, the plot gauge's forecast, and events.json (the historical
 redraws the raster tiles and the page of an area already prepared, from the grids prep left in its work folder.
 """
 import base64
+import datetime as dt
 import json
 import os
 import shutil
@@ -274,6 +275,70 @@ def plot_gauge(lat, lon, path=None, inside=()):
     return (best[1] if best else None), ref
 
 
+def home_gauge(rings, latest, path=None):
+    """The gauge a locality's plot opens on (Derek, 2026-12-06): one inside the locality, a NOAA tide gauge first,
+    then a USGS gauge, then any other, the nearest to the locality's center within each; with none inside, the gauge
+    nearest the center. Only gauges with a forecast in the published site (`latest`) and that see the whole tide
+    (no stand-in, suspect or follower) are taken. rings: [[[lon, lat], ...], ...]. Returns the plot_gauge dict, or
+    None. Richmond opens on RICV (USGS, James River at Richmond Locks), Prince George on JPHV, Norfolk on SWPT."""
+    import csv
+    from . import tether
+    rings = [np.asarray(r, float) for r in rings if len(r) >= 4]      # plain geometry: the publishing job has no shapely
+    if not rings:
+        return None
+
+    def inside(x, y):                                                   # even-odd over every ring
+        hit = False
+        for r in rings:
+            x0, y0, x1, y1 = r[:-1, 0], r[:-1, 1], r[1:, 0], r[1:, 1]
+            k = (y0 > y) != (y1 > y)
+            hit ^= bool(np.sum(x < x0[k] + (y - y0[k]) * (x1[k] - x0[k]) / (y1[k] - y0[k])) % 2)
+        return hit
+
+    a = cx = cy = 0.0
+    for r in rings:                                                     # area-weighted centroid (shoelace)
+        x0, y0, x1, y1 = r[:-1, 0], r[:-1, 1], r[1:, 0], r[1:, 1]
+        w = x0 * y1 - x1 * y0
+        a += w.sum() / 2
+        cx += ((x0 + x1) * w).sum() / 6
+        cy += ((y0 + y1) * w).sum() / 6
+    if a == 0:
+        return None
+    cx, cy = cx / a, cy / a
+    if not inside(cx, cy):                                              # a crescent: the middle of the widest span at that latitude
+        xs = []
+        for r in rings:
+            x0, y0, x1, y1 = r[:-1, 0], r[:-1, 1], r[1:, 0], r[1:, 1]
+            k = (y0 > cy) != (y1 > cy)
+            xs += list(x0[k] + (cy - y0[k]) * (x1[k] - x0[k]) / (y1[k] - y0[k]))
+        xs.sort()
+        spans = [(xs[q + 1] - xs[q], (xs[q] + xs[q + 1]) / 2) for q in range(0, len(xs) - 1, 2)]
+        if spans:
+            cx = max(spans)[1]
+
+    class c:
+        x, y = cx, cy
+    follow = tether.followers()
+    best = None
+    with open(path or tether.STATIONS, newline="") as fh:
+        for r in csv.DictReader(fh):
+            if not r["lat"] or r.get("alias_of") or r.get("suspect_obs") or r["station"] in follow:
+                continue
+            if latest and not os.path.exists(os.path.join(latest, "fore72", f"{r['station']}_fore72_NAVD.json")):
+                continue
+            lat, lon = float(r["lat"]), float(r["lon"])
+            km = float(np.hypot((lon - c.x) * np.cos(np.radians(c.y)), lat - c.y) * 111.2)
+            obs = r.get("obs") or ""
+            kind = 0 if "coops:" in obs else 1 if "nwis:" in obs else 2
+            key = (0, kind, km) if inside(lon, lat) else (1, 0, km)
+            if best is None or key < best[0]:
+                noaa = [q.split(":")[1] for q in obs.split(";") if q.strip().startswith("coops:")]
+                best = (key, {"id": r["station"], "name": NOAA_NAMES.get(noaa[0], r["name"].replace(" (IN MLLW)", "")) if noaa else r["name"].replace(" (IN MLLW)", ""),
+                              **({"noaa_id": noaa[0]} if noaa else {}), "lat": lat, "lon": lon,
+                              "navd88_above_mllw_ft": float(r["navd88_above_mllw_ft"]) if r.get("navd88_above_mllw_ft") else None})
+    return best[1] if best else None
+
+
 def renamed_static(st):
     """A page's static.json with its gauges under today's ids (pages prepared before the renaming of 2026-11-29)."""
     from stormsense.stations import current
@@ -484,31 +549,75 @@ def write_index(out, title):
                  '</head>\n<body>\n' + body + "\n</body>\n</html>\n")
 
 
+PAST_H = 24         # hours observed before the forecast on the pages' plots (Derek, 2026-12-06)
+
+
+def past_fill(sec, obs, tide, grid, gap_s):
+    """(observed on the grid with None where the gauge was silent, levels for the map with outages filled by the tide plus
+    the surge carried straight across): the plot draws only the first; the map and the counts need a level every step."""
+    ok = np.isfinite(obs)
+    if not ok.any():
+        return [None] * len(grid), np.full(len(grid), np.nan)
+    ts, vs = sec[ok], obs[ok]
+    if len(ts) > 1:
+        gap_s = max(gap_s, 2 * float(np.median(np.diff(ts))))     # an hourly gauge is not silent between its readings
+    k = np.clip(np.searchsorted(ts, grid), 1, max(1, len(ts) - 1)) if len(ts) > 1 else np.zeros(len(grid), int)
+    near = np.minimum(np.abs(ts[np.clip(k - 1, 0, len(ts) - 1)] - grid), np.abs(ts[np.clip(k, 0, len(ts) - 1)] - grid))
+    seen = (near <= gap_s / 2) & (grid >= ts[0]) & (grid <= ts[-1])
+    o = np.interp(grid, ts, vs, left=np.nan, right=np.nan)
+    o[~seen] = np.nan
+    tk = np.isfinite(tide)
+    fill = np.full(len(grid), np.nan)
+    if tk.sum() > 1:
+        tg = np.interp(grid, sec[tk], tide[tk], left=np.nan, right=np.nan)
+        both = ok & tk
+        if both.any():
+            res = np.interp(grid, sec[both], obs[both] - tide[both])
+            fill = tg + res
+    lv = np.where(np.isfinite(o), o, fill)
+    lv[grid > ts[-1]] = np.nan
+    lv[grid < ts[0]] = np.nan
+    return [None if not np.isfinite(x) else round(float(x), 2) for x in o], lv
+
+
 def write_levels(out, levels, summary):
-    """levels: {station: status.station_levels()}. One time base for all gauges (the forecast's own step)."""
+    """levels: {station: status.station_levels()}. One time base for all gauges (the forecast's own step), starting
+    PAST_H hours before the earliest forecast: before its own forecast a gauge's levels are its readings (`o`, what the
+    plot draws as observed), with an outage filled by the tide for the map; `fi` is where its forecast starts."""
     ts = sorted({t for lv in levels.values() for t in lv["t"]})
     if not ts:
         return
     step = min((b - a).total_seconds() for a, b in zip(ts, ts[1:])) if len(ts) > 1 else 360
-    t0 = ts[0]
+    back = int(round(PAST_H * 3600 / step))
+    t0 = ts[0] - dt.timedelta(seconds=back * step)
     n = int(round((ts[-1] - t0).total_seconds() / step)) + 1
     grid = np.arange(n) * step
 
-    def on_grid(lv, key):
+    def on_grid(lv, key, past=None):
         sec = np.array([(t - t0).total_seconds() for t in lv["t"]])
         v = np.interp(grid, sec, lv[key], left=np.nan, right=np.nan)
+        if past is not None:
+            v = np.where(np.isfinite(v), v, np.where(grid < sec[0], past, np.nan))
         return [None if not np.isfinite(x) else round(float(x), 2) for x in v]
 
     from . import tether
     mllw = {s["station"]: s["navd88_above_mllw_ft"] for s in tether.stations()}      # NAVD88 above MLLW at each gauge, ft
-    doc = {"made_utc": summary.get("made_utc"), "t0": t0.strftime("%Y-%m-%dT%H:%M:%SZ"), "step_min": step / 60, "n": n,
-           "stations": {st: {"updated": lv["updated"], "guidance": lv["guidance"], "obs_ft": lv["obs_ft"], "mllw": mllw.get(st),
-                             "obs_time": lv["obs_time"].strftime("%Y-%m-%dT%H:%M:%SZ") if lv["obs_time"] else None,
-                             "flood_levels_ft": lv["flood_levels_ft"],
-                             "flood_levels_estimated": lv.get("flood_levels_estimated") or [], "follows": lv.get("follows"),
-                             "f": on_grid(lv, "f"), "p10": on_grid(lv, "p10"), "p90": on_grid(lv, "p90")}
-                        for st, lv in levels.items()},
-           "missing": summary.get("stations_without_forecast", [])}
+    stations = {}
+    for st, lv in levels.items():
+        fi = int(round((lv["t"][0] - t0).total_seconds() / step))
+        o, past = [None] * n, None
+        p = lv.get("past")
+        if p and len(p["t"]):
+            psec = np.array([(t - t0).total_seconds() for t in p["t"]])
+            o, past = past_fill(psec, p["obs"], p["tide"], grid, 1800)
+            o = [x if q < fi + 1 else None for q, x in enumerate(o)]       # the readings up to the forecast's start
+        stations[st] = {"updated": lv["updated"], "guidance": lv["guidance"], "obs_ft": lv["obs_ft"], "mllw": mllw.get(st),
+                        "obs_time": lv["obs_time"].strftime("%Y-%m-%dT%H:%M:%SZ") if lv["obs_time"] else None,
+                        "flood_levels_ft": lv["flood_levels_ft"],
+                        "flood_levels_estimated": lv.get("flood_levels_estimated") or [], "follows": lv.get("follows"), "fi": fi,
+                        "f": on_grid(lv, "f", past), "p10": on_grid(lv, "p10", past), "p90": on_grid(lv, "p90", past), "o": o}
+    doc = {"made_utc": summary.get("made_utc"), "t0": t0.strftime("%Y-%m-%dT%H:%M:%SZ"), "step_min": step / 60, "n": n, "f0": back,
+           "stations": stations, "missing": summary.get("stations_without_forecast", [])}
     with open(os.path.join(out, "levels.json"), "w") as fh:
         json.dump(doc, fh, separators=(",", ":"))
 

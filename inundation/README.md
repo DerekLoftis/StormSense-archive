@@ -327,11 +327,44 @@ python -m inundation.status --prepared prepared --name norfolk --site <StormSens
   2026-11-28; both ends of the axis are labelled; with MLLW it is MLLW at the plot's gauge, and the same NAVD88
   level everywhere), and the roads, buildings and damage follow it; it opens at the step nearest 7 ft above MLLW at
   Sewells Point.
-- "StormSense Prediction Plot / Anticipated Impacts in the Next 72 Hours": the forecast at the NOAA tide gauge nearest
-  the area's centre, one inside the area first (`static.json` `plot_gauge`: Sewells Point for Norfolk, Portsmouth and
-  Hampton, Yorktown for Newport News, Money Point for Chesapeake, the Bay Bridge Tunnel for Virginia Beach), with
+- "StormSense Prediction Plot / Anticipated Impacts in the Next 72 Hours": the forecast at the plot gauge
+  (`static.json` `plot_gauge`, since 2026-12-06 `page.home_gauge`, below), with
   its 10-90% band and NWS stages on the left axis, road miles and buildings on two right axes (Derek's layout,
   2026-11-27).
+- Derek's refinements of 2026-12-05 (both pages): titled "StormSense Inundation Map | <place>", subtitled "Projected
+  Storm Tide Impacts to Roadways and Buildings in the Next 72 Hours" (the pilot note stays in "How to read this"), "|"
+  for every separator. The map's card stretches to the height of the plot and notes beside it (the canvas or Leaflet
+  map fills it; below 980 px wide the map keeps its own shape). A click on a gauge puts its forecast in the plot and
+  counts only the roads and buildings nearest it ("Whole locality" / "Nearest <gauge>" above the plot); the gauge in
+  the plot wears a pulsing cyan ring (still under reduced motion). The clicked building (and road piece) is outlined
+  in white. The plot and the slider run only over the hours where the plot's gauge and every gauge counted have a
+  level (`span()`: each gauge's forecast starts at its own run time, and outside the common hours the counts fell to
+  nothing); the slider is as wide as the plot area, and the road and building axes have five divisions, each column's
+  title and numbers centered.
+- "Show Stormwater Drainage" (Derek, 2026-12-05; on by default on a locality's page, off on the map of all
+  localities, where it draws from zoom 13 in): `page/drains.json` from `python -m inundation.drains --page <page dir>
+  --fips <fips> [--box ...] [--low]`, the same layers `drainage_sources.json` gives prep, in the page's 16-bit units:
+  pipes (purple), ditches (dashed), openings (purple squares) and outfalls or free pipe ends (teal triangles: a
+  structure whose type names an outfall, endwall, headwall, end section or outlet, or a pipe end with no structure).
+  Manholes and other closed structures are not drawn. The workflow adds it when it prepares a locality, and its
+  `drains` input adds it to localities already prepared without preparing them again (Norfolk: 37,541 lines, 29,999
+  openings, 0.8 MB).
+- Derek's asks of 2026-12-06 (both pages):
+  - The view buttons are one "View" menu (Now / Forecast peak / Last observed / Historical Floods / Scenario) that opens
+    on "Forecast peak"; a time picked on the slider or the plot reads "Selected time".
+  - The plot begins 24 hours before the forecast, like the Latest and Ensemble charts: `levels.json`'s grid starts
+    `page.PAST_H` hours before the earliest forecast, each gauge's `o` is its readings (from the Latest site's 7day
+    NAVD JSON, empty where the gauge was silent), `fi` is where its forecast starts, and `f`/`p10`/`p90` before `fi`
+    are its readings with an outage filled by its tide plus the surge carried across (`page.past_fill`), so the map,
+    the counts and the slider work over those hours too. The plot draws the readings in teal and the forecast from
+    `fi`; peaks, rings and damage look only at the forecast. "Last observed" puts the plot's cursor at the last reading.
+  - A locality's plot opens on a gauge inside it, NOAA first, then USGS, then any other, the nearest to the
+    locality's center (`page.home_gauge`, written into the prepared `static.json` by `site.home_page` on each build;
+    none inside: the gauge nearest the center). Richmond opens on RICV and Prince George on JPHV (both had opened on
+    Yorktown).
+  - "How to read this chart and map" opens over the page from a link at the bottom right of the plot (on the line
+    that ends "Times are US Eastern Time."; `#how-to-read` opens it on load), and the map's layer switches and key sit
+    in a card under the plot, so the plot stays beside the map.
 
 ## The site and the map of all localities
 
