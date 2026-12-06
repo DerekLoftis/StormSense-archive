@@ -20,6 +20,7 @@ Fits are stored as JSON in harmonics/<ST>.json and refit about monthly; a statio
 
     python -m stormsense.tide fit [--stations SWPT,JSFV] [--days 369]   fit and check against NOAA
 """
+import concurrent.futures
 import csv
 import json
 import os
@@ -257,6 +258,33 @@ def check(st, info, coef, days=30):
     return float(np.sqrt(np.mean((d - d.mean()) ** 2))), float(d.mean())
 
 
+# The refit reads every gauge's year at once over this many lines: one at a time it outgrew its two hours once the
+# VDEM map sensors and GreenStream's dashboard joined (Dec 2026).
+WORKERS = 6
+# VDEM's map feed answers 40 days (what the run asks) but times out on a year, four minutes a sensor (22 sensors in
+# the refit of 4 Dec 2026): its sensors are asked for these windows, longest first, all at once.
+MAP_DAYS = (120, 40)
+
+
+def map_windows(names, table, b):
+    """{station: start of the record to ask for} at the stations with a VDEM map sensor: the longest of MAP_DAYS its
+    sensor answered (read now, and kept for `record`); the shortest where none did, so that the sensor's failure is
+    told at once and the station's other sources are tried."""
+    from . import vdem
+    sensors = {st: sid for st in names for src, sid in table[st]["chain"] if src == "vdem"}
+    start, todo = {}, dict(sensors)
+    for d in MAP_DAYS:
+        if not todo:
+            break
+        a = b - timedelta(days=d)
+        vdem.prefetch(list(todo.values()), a, b)
+        for st, sid in list(todo.items()):
+            start[st] = a
+            if vdem._state["records"].get(vdem.site_id(sid), (0, 0, None))[2] is not None:
+                del todo[st]
+    return start
+
+
 def main(argv):
     if not argv or argv[0] != "fit":
         sys.exit(__doc__)
@@ -266,29 +294,51 @@ def main(argv):
     days = float(argv[argv.index("--days") + 1]) if "--days" in argv else 369.0
     out = argv[argv.index("--out") + 1] if "--out" in argv else HARMONICS
     os.makedirs(out, exist_ok=True)
+    report = os.path.join(out, "fit_report.csv")
+    if os.path.exists(report):  # written at the end: a refit stopped before then leaves none
+        os.remove(report)
     b = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
     a = b - timedelta(days=days)
-    rows = []
-    for st in names:
-        info = table[st]
+    try:
+        starts = map_windows(names, table, b)
+    except Exception as e:  # no websockets: each station reports its own failure
+        print(f"VDEM map: {type(e).__name__} {e}"[:200], flush=True)
+        starts = {}
+    boards = [sid for st in names for src, sid in table[st]["chain"] if src == "gsdash"]
+    if boards:  # GreenStream's dashboard: one browser reads its sensors
+        from . import gsdash
+        gsdash.prefetch(boards, a, b)
+
+    def read(st):
         try:
-            t, v = record(st, info, a, b)
-            if len(t) < 24 * 29:  # under a month the constituents cannot be told apart (the run carries a neighbour's tide over)
-                raise ValueError(f"only {len(t)} hourly heights")
-            coef = fit(t, v, info["lat_f"])
-            resid = v - predict(coef, t)
-            doc = to_json(coef, station=st, source=info["obs"],
-                          start=t[0].strftime("%Y-%m-%dT%HZ"), end=t[-1].strftime("%Y-%m-%dT%HZ"), n_hours=len(t),
-                          fitted=b.strftime("%Y-%m-%dT%HZ"), residual_sd_ft=round(float(np.std(resid)), 3))
-            json.dump(doc, open(os.path.join(out, f"{st}.json"), "w"), separators=(",", ":"))
-            rms, bias = check(st, info, coef)
-            rows.append([st, len(t), doc["meta"]["start"], doc["meta"]["end"], len(coef.name),
-                         round(float(coef.mean), 3), doc["meta"]["residual_sd_ft"],
-                         "" if rms is None else round(rms, 3), "" if bias is None else round(bias, 3), ""])
+            return st, record(st, table[st], max(a, starts.get(st, a)), b), ""
         except Exception as e:
-            rows.append([st, 0, "", "", "", "", "", "", "", str(e)[:160]])
-        print(",".join(str(x) for x in rows[-1]), flush=True)
-    with open(os.path.join(out, "fit_report.csv"), "w", newline="") as f:
+            return st, None, str(e)[:160]
+
+    rows = []
+    with concurrent.futures.ThreadPoolExecutor(WORKERS) as ex:
+        for st, got, err in ex.map(read, names):  # in station order, each fitted as soon as it is read
+            info = table[st]
+            try:
+                if got is None:
+                    raise ValueError(err)
+                t, v = got
+                if len(t) < 24 * 29:  # under a month the constituents cannot be told apart (the run carries a neighbour's tide over)
+                    raise ValueError(f"only {len(t)} hourly heights")
+                coef = fit(t, v, info["lat_f"])
+                resid = v - predict(coef, t)
+                doc = to_json(coef, station=st, source=info["obs"],
+                              start=t[0].strftime("%Y-%m-%dT%HZ"), end=t[-1].strftime("%Y-%m-%dT%HZ"), n_hours=len(t),
+                              fitted=b.strftime("%Y-%m-%dT%HZ"), residual_sd_ft=round(float(np.std(resid)), 3))
+                json.dump(doc, open(os.path.join(out, f"{st}.json"), "w"), separators=(",", ":"))
+                rms, bias = check(st, info, coef)
+                rows.append([st, len(t), doc["meta"]["start"], doc["meta"]["end"], len(coef.name),
+                             round(float(coef.mean), 3), doc["meta"]["residual_sd_ft"],
+                             "" if rms is None else round(rms, 3), "" if bias is None else round(bias, 3), ""])
+            except Exception as e:
+                rows.append([st, 0, "", "", "", "", "", "", "", str(e)[:160]])
+            print(",".join(str(x) for x in rows[-1]), flush=True)
+    with open(report, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["station", "n_hours", "start", "end", "n_constituents", "mean_ft_mllw", "residual_sd_ft",
                     "rms_vs_noaa_ft", "mean_vs_noaa_ft", "error"])
