@@ -11,6 +11,11 @@
 #          inundation/areas.csv (elevation, storm drains, floodwalls, parcels: 10 minutes to a few hours each,
 #          one job per locality), saved as <name>_prepared.tar and <name>_inundation_gdb.zip on release
 #          "inundation-prepared". A locality needs it once, and again when its sources or the method change.
+#          Each prepared locality with storm drain layers also gets page/drains.json (inundation.drains), what
+#          the pages draw under "Show Stormwater Drainage".
+# drains   only on a manual run with "drains" filled in: inundation.drains alone for localities already
+#          prepared (minutes each): their .tar on "inundation-prepared" is unpacked, given drains.json and put
+#          back. Localities named under "prepare" in the same run get theirs there.
 #
 # A pull request prepares Poquoson (the smallest locality) and builds its pages as an artifact; nothing is
 # published.
@@ -24,6 +29,10 @@ on:
     inputs:
       prepare:
         description: "Prepare first: names from inundation/areas.csv separated by commas, 'missing' (those not prepared yet) or 'all'; empty = none"
+        required: false
+        default: ""
+      drains:
+        description: "Storm drains for the pages only (no new prepare): names separated by commas, or 'all' (every prepared locality with drain layers); empty = none"
         required: false
         default: ""
   pull_request:
@@ -50,11 +59,14 @@ jobs:
     outputs:
       areas: ${{ steps.pick.outputs.areas }}
       any: ${{ steps.pick.outputs.any }}
+      drains: ${{ steps.pick.outputs.drains }}
+      drains_any: ${{ steps.pick.outputs.drains_any }}
     steps:
       - uses: actions/checkout@v4
       - id: pick
         env:
           WANT: ${{ github.event.inputs.prepare }}
+          WANT_DRAINS: ${{ github.event.inputs.drains }}
         run: |
           HAVE=""
           if [ "$PR" != true ]; then
@@ -76,6 +88,13 @@ jobs:
               pick = [r for r in rows if r["name"] in names]
           print("areas=" + json.dumps(pick))
           print("any=" + ("true" if pick else "false"))
+          # storm drains alone, for localities already prepared and not being prepared now
+          dw, fips = os.environ.get("WANT_DRAINS", "").strip(), set(json.load(open("inundation/drainage_sources.json")))
+          names = {n.strip() for n in dw.split(",") if n.strip()}
+          redo = [r for r in rows if r["name"] in have and r["name"] not in {p["name"] for p in pick} and r["fips"] in fips
+                  and (dw == "all" or r["name"] in names)] if os.environ["PR"] != "true" else []
+          print("drains=" + json.dumps(redo))
+          print("drains_any=" + ("true" if redo else "false"))
           PY
           cat "$GITHUB_OUTPUT"
       - name: The release the prepared localities are kept on
@@ -116,6 +135,11 @@ jobs:
           set -o pipefail
           python -m inundation.prep --fips "$FIPS" --name "$NAME" --title "$TITLE" --box "$BOX" ${LOW:+--low} --out prepared --work work --no-gpkg --gdb 2>&1 | tee prep_log.txt
           df -h / | tail -1
+      - name: Storm drains for the pages
+        run: |
+          set -o pipefail
+          python -m inundation.drains --page prepared/page --fips "$FIPS" ${BOX:+--box "$BOX"} ${LOW:+--low} 2>&1 | tail -5 | tee -a prep_log.txt || \
+            echo "::warning title=drains $NAME::the storm drains could not be read; the pages go without the drainage switch"
       - name: Pack
         run: |
           mkdir -p "pack/$NAME"
@@ -140,8 +164,39 @@ jobs:
         if: failure()
         run: echo "::error title=prep $NAME failed::$(tail -c 900 prep_log.txt 2>/dev/null | tr '\n' ' ')"
 
+  drains:
+    needs: plan
+    if: needs.plan.outputs.drains_any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        area: ${{ fromJson(needs.plan.outputs.drains) }}
+    env:
+      NAME: ${{ matrix.area.name }}
+      FIPS: ${{ matrix.area.fips }}
+      BOX: ${{ matrix.area.box }}
+      LOW: ${{ matrix.area.low }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt -r inundation/requirements.txt
+      - name: Add drains.json to the prepared locality
+        run: |
+          set -o pipefail
+          gh release download inundation-prepared -R "$GITHUB_REPOSITORY" -p "${NAME}_prepared.tar" -D dl
+          mkdir pack && tar -xf "dl/${NAME}_prepared.tar" -C pack
+          python -m inundation.drains --page "pack/$NAME/page" --fips "$FIPS" ${BOX:+--box "$BOX"} ${LOW:+--low} 2>&1 | tee drains_log.txt
+          test -s "pack/$NAME/page/drains.json"
+          tar -cf "${NAME}_prepared.tar" -C pack "$NAME"
+          gh release upload inundation-prepared -R "$GITHUB_REPOSITORY" --clobber "${NAME}_prepared.tar"
+
   publish:
-    needs: [plan, prepare]
+    needs: [plan, prepare, drains]
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60

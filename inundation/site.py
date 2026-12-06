@@ -158,7 +158,7 @@ def build(prepared, latest, out, log=print):
                     "x0": st["x0"], "ytop": st["ytop"], "raster": st["raster"], "stations": [g["id"] for g in st["stations"]],
                     "outline": rings, "zones": zone_outline(st, rings), "bbox": [min(xs), min(ys), max(xs), max(ys)],
                     "curves": curves(roads, bldgs, prep),
-                    "values": bool(st.get("values")), "roads_total_mi": st["totals"]["road_miles"],
+                    "values": bool(st.get("values")), "drains": os.path.exists(os.path.join(dst, "drains.json")), "roads_total_mi": st["totals"]["road_miles"],
                     "buildings_total": st["totals"]["buildings"], "totals": summary["totals"]})
         summaries[name] = summary
         levels.update(status.read_levels(latest, [g["id"] for g in st["stations"] if g["id"] not in levels], log=lambda *_: None)[0])

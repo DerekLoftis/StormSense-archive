@@ -328,6 +328,13 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   selected datum with both ends labeled; on the map of all localities a click on a gauge also narrows the counts and
   the plot to the roads and buildings that follow it (`SC`, `setScope`; "Whole coastal zone" undoes it). Check these
   in a browser on a local build (`python -m inundation.site`, then `python3 -m http.server`), in each datum and unit.
+- Derek's asks of 2026-12-05 (both pages): title "StormSense Inundation Map | <place>", subtitle "Projected Storm Tide
+  Impacts to Roadways and Buildings in the Next 72 Hours", "|" separators; the map stretches to the height of the right
+  column; a gauge click switches the plot and the counts on locality pages too, and the plot's gauge has a pulsing cyan
+  ring; the clicked building is outlined in white; plot and slider cover only the hours every counted gauge has a level
+  (`span()`), slider as wide as the plot area, right axes in five divisions. "Show Stormwater Drainage" draws
+  `page/drains.json` (`inundation.drains`, from the prep layers; on for localities, off on the map of all localities);
+  `inundation.yml` input `drains` adds it to already prepared localities without preparing them again.
 - Historical floods (`history.py`, `events/<id>/`): the 72 hours around the highest water at Sewells Point for the 2026
   Thanksgiving Day Nor'easter (from the archived runs, with every forecast), Matthew 2016, Sandy 2012, Irene 2011,
   Nor'Ida 2009, Isabel 2003 and the 1933 Hurricane (NOAA CO-OPS, USGS since 2007; ft NAVD88; the menu lists them
