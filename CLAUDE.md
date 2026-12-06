@@ -335,6 +335,11 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   (`span()`), slider as wide as the plot area, right axes in five divisions. "Show Stormwater Drainage" draws
   `page/drains.json` (`inundation.drains`, from the prep layers; on for localities, off on the map of all localities);
   `inundation.yml` input `drains` adds it to already prepared localities without preparing them again.
+- Derek's asks of 2026-12-06 (both pages): a "View" menu opening on "Forecast peak"; the plot (and map, counts, slider)
+  begins 24 hours before the forecast (`levels.json` `o` readings, `fi` forecast start, `f` before `fi` = readings with
+  outages filled by the tide, `page.past_fill`); a locality's plot opens on a gauge inside it, NOAA first, then USGS,
+  nearest its center (`page.home_gauge`, `site.home_page`); "How to read this chart and map" is a dialog linked under
+  the plot, and the map's layer switches and key are in a card under the plot.
 - Historical floods (`history.py`, `events/<id>/`): the 72 hours around the highest water at Sewells Point for the 2026
   Thanksgiving Day Nor'easter (from the archived runs, with every forecast), Matthew 2016, Sandy 2012, Irene 2011,
   Nor'Ida 2009, Isabel 2003 and the 1933 Hurricane (NOAA CO-OPS, USGS since 2007; ft NAVD88; the menu lists them

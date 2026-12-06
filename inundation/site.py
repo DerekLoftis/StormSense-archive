@@ -116,6 +116,20 @@ def small_overview(page_dir, raster):
     return {"file": raster["dir"] + "/z1.png", "factor": ov["factor"] * k, "width": int(a.shape[1]), "height": int(a.shape[0])}
 
 
+def home_page(src, name, latest, log=print):
+    """Open the locality's plot on a gauge inside it (page.home_gauge; Derek, 2026-12-06: Richmond opened on
+    Yorktown): written into the prepared static.json before status reads the plot gauge's forecast for the page."""
+    path = os.path.join(src, "page", "static.json")
+    with open(path) as fh:
+        st = json.load(fh)
+    g = page.home_gauge(outline(src, name, st), latest)
+    if g and (st.get("plot_gauge") or {}).get("id") != g["id"]:
+        log(f"  plot opens on {g['id']} ({g['name']}), not {(st.get('plot_gauge') or {}).get('id')}")
+        st["plot_gauge"] = g
+        with open(path, "w") as fh:
+            json.dump(st, fh, separators=(",", ":"))
+
+
 def build(prepared, latest, out, log=print):
     os.makedirs(out, exist_ok=True)
     doc, levels, summaries = [], {}, {}
@@ -127,6 +141,7 @@ def build(prepared, latest, out, log=print):
         dst = os.path.join(out, name)
         log(f"== {a['title']}")
         page.write_index(os.path.join(src, "page"), a["title"])
+        home_page(src, name, latest, log)
         summary = status.main(["--prepared", src, "--name", name, "--site", latest, "--out", os.path.join(dst, "data"),
                                "--page", os.path.join(src, "page")])
         with open(os.path.join(src, "page", "static.json")) as fh:
