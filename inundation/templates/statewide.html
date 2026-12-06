@@ -4,7 +4,7 @@
 /* StormSense inundation map. Layout: masthead, time controls, the counts (and the damage estimate where values are known), then the map beside the 72-hour timeline and the gauge table. Tokens follow StormSense CREST. */
 :root{
   --bg:#f3f6f8; --panel:#ffffff; --ink:#0f2230; --muted:#566a78; --line:#d6e0e7; --soft:#e9f0f4;
-  --navy:#0b3954; --accent:#00a9b5; --cyan:#00E5EE;
+  --navy:#0b3954; --accent:#00a9b5; --obs:#00a9b5; --cyan:#00E5EE;
   --flooded:#f57c00; --ponded:#f2c500; --building:#d32f2f;
   --map-land:#eef1ee; --map-water:#d3dfe6; --map-flood:#2f8fd8; --map-road:#ffffff; --map-road-edge:#c3ccd2;
   --map-major:#fbe9b7; --map-bridge:#aebbc6; --map-bldg:#d5d0c8; --map-casing:#3b2a12; --map-gauge:#0b3954; --map-label:#0f2230; --map-halo:#ffffff;
@@ -13,14 +13,14 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0c1820; --panel:#132430; --ink:#e3edf2; --muted:#93a8b6; --line:#253b4a; --soft:#1a2f3c;
-  --navy:#8fd3f0; --accent:#2fd6df;
+  --navy:#8fd3f0; --accent:#2fd6df; --obs:#2fd6df;
   --flooded:#ff9a2e; --ponded:#ffd93b; --building:#ff5a52;
   --map-land:#1b2a33; --map-water:#243843; --map-flood:#3aa0ee; --map-road:#3c4f5b; --map-road-edge:#2a3a45;
   --map-major:#5b5330; --map-bridge:#55687a; --map-bldg:#4a5560; --map-casing:#0a0f13; --map-gauge:#8fd3f0; --map-label:#e3edf2; --map-halo:#0c1820;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0c1820; --panel:#132430; --ink:#e3edf2; --muted:#93a8b6; --line:#253b4a; --soft:#1a2f3c;
-  --navy:#8fd3f0; --accent:#2fd6df;
+  --navy:#8fd3f0; --accent:#2fd6df; --obs:#2fd6df;
   --flooded:#ff9a2e; --ponded:#ffd93b; --building:#ff5a52;
   --map-land:#1b2a33; --map-water:#243843; --map-flood:#3aa0ee; --map-road:#3c4f5b; --map-road-edge:#2a3a45;
   --map-major:#5b5330; --map-bridge:#55687a; --map-bldg:#4a5560; --map-casing:#0a0f13; --map-gauge:#8fd3f0; --map-label:#e3edf2; --map-halo:#0c1820;
@@ -102,6 +102,17 @@ ul.plain{margin:0;padding-left:18px;color:var(--muted);font-size:13px;max-width:
 ul.plain li{margin:2px 0}
 .disc{font-size:12px;color:var(--muted);margin:0}
 .err{border-left:4px solid var(--building)}
+#view{font-weight:600}
+.runrow{display:flow-root;font-size:12.5px}
+.runrow .note{display:inline}
+.howlink{float:right;margin:3px 0 0 14px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);text-decoration:none;border-bottom:1px solid currentColor;line-height:1.3;margin-bottom:2px}
+.howlink:hover{color:var(--accent)}
+.keycard{display:flex;flex-direction:column;gap:8px}
+dialog#howto{max-width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 48px);border:1px solid var(--line);border-radius:12px;padding:18px 22px;background:var(--panel);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+dialog#howto::backdrop{background:rgba(10,20,30,.45)}
+.howhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.howhead h2{margin:0}
+#howClose{border:1px solid var(--line);border-radius:6px;padding:3px 9px;line-height:1.2}
 select{font:inherit;font-size:13.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 8px;max-width:100%}
 .bar{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
 .bar .note{flex:1;min-width:240px;max-width:110ch}
@@ -153,12 +164,13 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
 
   <div class="controls">
     <span class="when" id="when">Loading the forecast…</span>
-    <span class="seg" role="group" aria-label="What the map shows">
-      <button id="bNow" type="button">Now</button>
-      <button id="bPeak" type="button">Forecast peak</button>
-      <button id="bObs" type="button" aria-pressed="false">Last observed</button>
-      <button id="bScen" type="button" aria-pressed="false">Scenario</button>
-    </span>
+    <span class="ctl"><label class="lbl" for="view">View</label><select id="view" aria-label="What the map shows">
+      <option value="now">Now</option>
+      <option value="peak" selected>Forecast peak</option>
+      <option value="obs">Last observed</option>
+      <option value="scen">Scenario</option>
+      <option value="time" hidden disabled>Selected time</option>
+    </select></span>
     <button id="bPlay" type="button" aria-pressed="false">▶ Play 72 hours</button>
     <span class="ctl"><span class="lbl">Datum</span><span class="seg" id="datum" role="group" aria-label="Vertical datum of the water levels">
       <button type="button" data-v="MLLW" aria-pressed="false">MLLW</button>
@@ -191,16 +203,6 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
           <button type="button" data-b="streets" aria-pressed="false">Streets</button>
         </span>
       </div>
-      <div class="keys layers">
-        <label id="lBathyBox"><input type="checkbox" id="lBathy" checked>Water depth in the rivers, creeks and bay</label>
-        <label id="lZonesBox"><input type="checkbox" id="lZones"><i class="sw zone"></i>Gauge boundaries: which gauge each place follows</label>
-        <label id="lDrainBox" hidden><input type="checkbox" id="lDrain"><i class="sw drain"></i>Show Stormwater Drainage</label>
-      </div>
-      <div class="keys" id="drainKey" hidden><span><i class="sw drain"></i>Storm drain pipe or ditch</span><span><i class="inlet"></i>Inlet or other opening</span><span><i class="outfall"></i>Outfall or open pipe end</span><span id="drainNote"></span></div>
-      <div class="ramp" id="ramp" aria-label="Water depth by color"></div>
-      <div class="keys"><span><i class="sw" style="background:var(--flooded)"></i><span id="cFlood">Road flooded, over 0.5 ft</span></span><span><i class="sw" style="background:var(--ponded)"></i><span id="cPond">Road ponded, 0.25 to 0.5 ft</span></span><span><i class="sw sq" style="background:var(--building)"></i><span id="cBldg">Flood Affected Structure, over 0.5 ft</span></span><span><i class="feat"></i><span id="cFeat">Pulsing ring: the gauge in the plot</span></span></div>
-      <div class="keys" id="gkeys" aria-label="Gauge colors: the NWS flood category of each gauge"></div>
-      <p class="note"><span id="dryNote"></span><span id="detailNote">Zoom in to street level to see each flooded road and building.</span> Click a locality for its counts and its own map, where past floods can be replayed and every building's value and estimated damage opened.</p>
     </div>
 
     <div class="side">
@@ -214,20 +216,20 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
         <div class="chart" id="cPlot"></div>
         <input type="range" id="time" min="0" max="1" step="1" value="0" aria-label="Time in the forecast">
         <p class="note" id="lvlNote"></p>
-        <p class="note" id="runNote"></p>
-      </div>
-      <div class="card">
-        <h2>How to read this</h2>
-        <ul class="plain">
-          <li id="hr1"></li>
-          <li id="hr2"></li>
-          <li>Each gauge's dot has the color of the National Weather Service flood category of its water level at the selected time: green below Action, yellow Action, orange Minor, red Moderate, purple Major. A ring around it has the color of the highest category its forecast reaches in the 72 hours. Where NWS has set no categories for a gauge, StormSense's estimates are used and named "Est." (from the nearest NWS tide gauges' heights above mean higher high water and the first roads and buildings the elevation data floods near the gauge).</li>
-          <li>Click a gauge to put its forecast in the plot. The plot and the four counts then cover only the roads and buildings nearest that gauge, so they rise and fall with its water; "Whole coastal zone" above the plot brings every gauge's back. The gray dashed gauge boundaries, when switched on under the map, show which gauge each place follows.</li>
-          <li id="hr3" hidden></li>
-          <li>Damage is estimated for homes only, from the assessed building value and the USACE depth-damage curves, in localities that publish assessed values.</li>
-          <li>This is a pilot. Rain and waves are not in it, bridges and tunnels are not evaluated, and it has not yet been checked against observed flooding.</li>
-        </ul>
+        <div class="runrow"><p class="note" id="runNote"></p><a href="#how-to-read" class="howlink" id="howLink">How to read this chart and map</a></div>
         <p class="disc" id="disc"></p>
+      </div>
+      <div class="card keycard" id="keyCard" aria-label="Map layers and key">
+        <div class="keys layers">
+          <label id="lBathyBox"><input type="checkbox" id="lBathy" checked>Water depth in the rivers, creeks and bay</label>
+          <label id="lZonesBox"><input type="checkbox" id="lZones"><i class="sw zone"></i>Gauge boundaries: which gauge each place follows</label>
+          <label id="lDrainBox" hidden><input type="checkbox" id="lDrain"><i class="sw drain"></i>Show Stormwater Drainage</label>
+        </div>
+        <div class="keys" id="drainKey" hidden><span><i class="sw drain"></i>Storm drain pipe or ditch</span><span><i class="inlet"></i>Inlet or other opening</span><span><i class="outfall"></i>Outfall or open pipe end</span><span id="drainNote"></span></div>
+        <div class="ramp" id="ramp" aria-label="Water depth by color"></div>
+        <div class="keys"><span><i class="sw" style="background:var(--flooded)"></i><span id="cFlood">Road flooded, over 0.5 ft</span></span><span><i class="sw" style="background:var(--ponded)"></i><span id="cPond">Road ponded, 0.25 to 0.5 ft</span></span><span><i class="sw sq" style="background:var(--building)"></i><span id="cBldg">Flood Affected Structure, over 0.5 ft</span></span><span><i class="feat"></i><span id="cFeat">Pulsing ring: the gauge in the plot</span></span></div>
+        <div class="keys" id="gkeys" aria-label="Gauge colors: the NWS flood category of each gauge"></div>
+        <p class="note"><span id="dryNote"></span><span id="detailNote">Zoom in to street level to see each flooded road and building.</span> Click a locality for its counts and its own map, where past floods can be replayed and every building's value and estimated damage opened.</p>
       </div>
     </div>
   </div>
@@ -238,6 +240,20 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
     <div class="scroll"><table id="areas"></table></div>
   </div>
 </div>
+
+<dialog id="howto" aria-labelledby="howTitle">
+  <div class="howhead"><h2 id="howTitle">How to read this chart and map</h2><button type="button" id="howClose" aria-label="Close">✕</button></div>
+  <ul class="plain">
+    <li id="hr1"></li>
+    <li id="hr2"></li>
+    <li>Each gauge's dot has the color of the National Weather Service flood category of its water level at the selected time: green below Action, yellow Action, orange Minor, red Moderate, purple Major. A ring around it has the color of the highest category its forecast reaches in the 72 hours. Where NWS has set no categories for a gauge, StormSense's estimates are used and named "Est." (from the nearest NWS tide gauges' heights above mean higher high water and the first roads and buildings the elevation data floods near the gauge).</li>
+    <li>Click a gauge to put its forecast in the plot. The plot and the four counts then cover only the roads and buildings nearest that gauge, so they rise and fall with its water; "Whole coastal zone" above the plot brings every gauge's back. The gray dashed gauge boundaries, when switched on under the map, show which gauge each place follows.</li>
+    <li id="hr3" hidden></li>
+    <li>Damage is estimated for homes only, from the assessed building value and the USACE depth-damage curves, in localities that publish assessed values.</li>
+    <li>The plot begins 24 hours before the forecast, as the StormSense Latest and Ensemble charts do: the teal line is what the plot's gauge recorded, the navy line and its gray band (10% to 90%) the StormSense forecast. Over those 24 hours the map, the counts and the slider follow each gauge's own readings; where a gauge was silent for a while, the map carries its tide plus the surge on either side across the gap (the plot leaves the gap empty).</li>
+  <li>This is a pilot. Rain and waves are not in it, bridges and tunnels are not evaluated, and it has not yet been checked against observed flooding.</li>
+  </ul>
+</dialog>
 
 <script>__LEAFLET__</script>
 <script>
@@ -267,7 +283,7 @@ function fail(msg){ var e = $("error"); e.hidden = false; e.textContent = msg; $
 function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function rgb(hex){ hex = hex.replace("#",""); var v = parseInt(hex,16); return [(v>>16)&255,(v>>8)&255,v&255]; }
 function u32(hex, a){ var c = rgb(hex); return ((a << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0; }
-function readColors(){ ["flooded","ponded","building","ink","muted","line","panel","navy"].forEach(function(k){ C[k] = tok("--" + k); }); R.colDepth = DEPTH.map(function(h){ return u32(h, 225); }); }
+function readColors(){ ["flooded","ponded","building","ink","muted","line","panel","navy","obs"].forEach(function(k){ C[k] = tok("--" + k); }); R.colDepth = DEPTH.map(function(h){ return u32(h, 225); }); }
 function getJSON(u){ return fetch(u, {cache:"no-store"}).then(function(r){ if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); }
 function getImage(u){ return new Promise(function(ok, no){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = function(){ no(new Error(u)); }; im.src = u; }); }
 function fmtMi(v){ v = Math.max(0, v); return v >= 10 ? v.toFixed(1) : v.toFixed(2); }
@@ -304,7 +320,10 @@ function scenLevel(i){ return Math.round((scenDisp(i) / uf() - goff(ro())) * 100
 function scenIndex(navd){ return Math.max(0, Math.min(R.scen.n - 1, Math.round(toU(navd, ro()) / R.scen.st))); }
 function cat(id, v){ if (v == null) return "na"; var fl = (LV.stations[id] || {}).flood_levels_ft || {}, c = fl.action == null && fl.minor == null ? "open" : "none";
   ["action","minor","moderate","major"].forEach(function(k){ if (fl[k] != null && v >= fl[k]) c = k; }); return c; }
-function top(id){ var s = LV.stations[id], a = s && (s[T.mode] || s.f), hi = null, at = -1; if (!a) return null; for (var i = 0; i < a.length; i++) if (a[i] != null && (hi == null || a[i] > hi)){ hi = a[i]; at = i; } return hi == null ? null : {v:hi, i:at}; }
+// where a gauge's forecast starts on the grid: before it its levels are its readings of the last 24 hours (Derek, 2026-12-06)
+function fStart(s){ return A && A.kind === "fc" && s && s.fi != null ? Math.max(A.i0 || 0, s.fi) : (A && A.i0) || 0; }
+function obsIdx(){ var o = R.plot && R.plot.obs_time; return o ? Math.max(A.i0, Math.min(A.i1, Math.round((Date.parse(o) - A.t0ms) / (A.step_min * 60000)))) : T.i; }
+function top(id){ var s = LV.stations[id], a = s && (s[T.mode] || s.f), hi = null, at = -1; if (!a) return null; for (var i = s.fi || 0; i < a.length; i++) if (a[i] != null && (hi == null || a[i] > hi)){ hi = a[i]; at = i; } return hi == null ? null : {v:hi, i:at}; }
 function stepLabel(i){ return T.view === "scen" ? scenDisp(i).toFixed(2) + " " + uName() + " " + dName() : fShort.format(tAt(i)); }
 
 // Longitude and latitude to UTM (GRS80, Krueger's series to n^3: good to a millimeter); the areas' grids are in UTM
@@ -378,7 +397,7 @@ function span(){ var i0 = 0, i1 = A.n - 1;
     for (var id in LV.stations){ var g = G.stations[id], st = LV.stations[id]; if (!g || !g.used || (SC && id !== SC)) continue; use1(st.f); }
     if (R.plot) use1(R.plot.f); if (i1 - i0 < 10){ i0 = 0; i1 = A.n - 1; } }
   A.i0 = i0; A.i1 = i1; $("time").min = i0; $("time").max = i1; T.i = Math.max(i0, Math.min(i1, T.i)); }
-function peakIndex(){ var f = R.plot ? R.plot.f : null, k = A.i0; if (!f) return k; for (var i = A.i0; i <= A.i1; i++) if (f[i] != null && (f[k] == null || f[i] > f[k])) k = i; return k; }
+function peakIndex(){ var f = R.plot ? R.plot.f : null, k = fStart(R.plot); if (!f) return k; for (var i = k; i <= A.i1; i++) if (f[i] != null && (f[k] == null || f[i] > f[k])) k = i; return k; }
 function nowIndex(){ return Math.max(A.i0, Math.min(A.i1, Math.round((Date.now() - A.t0ms) / (A.step_min * 60000)))); }
 
 function setup(){
@@ -425,7 +444,7 @@ function update(){
   G.areas.forEach(flag); chrome(); table(); labels(); repaint(); $("time").value = T.i; cursors();
 }
 function chrome(){ var v = T.view, pg = PG, lv = level(pg.id);
-  $("bObs").setAttribute("aria-pressed", String(v === "fc" && T.obs)); $("bScen").setAttribute("aria-pressed", String(v === "scen"));
+  $("view").value = v === "scen" ? "scen" : T.obs ? "obs" : T.i === peakIndex() ? "peak" : T.i === nowIndex() ? "now" : "time";      // the View menu (Derek, 2026-12-06)
   $("modeBox").hidden = v !== "fc"; $("scenBar").hidden = v !== "scen"; $("bPlay").textContent = T.playing ? "❚❚ Pause" : v === "scen" ? "▶ Play the levels" : "▶ Play 72 hours";
   $("plotTitle").textContent = v === "scen" ? "StormSense Scenario Builder" : "StormSense Prediction Plot";
   $("plotSub").textContent = v === "scen" ? "Impacts at Each Water Level, 0 to " + tidy(scenDisp(R.scen.n - 1), 2) + " " + uName() + " " + dName() : "Anticipated Impacts in the Next 72 Hours";
@@ -436,8 +455,8 @@ function chrome(){ var v = T.view, pg = PG, lv = level(pg.id);
     $("lvlNote").textContent = (lv == null ? "" : pg.name + " last read " + fLvU(lv, po) + paren(alt(lv, po)) + ".") + none; }
   else { var t = tAt(T.i), dh = (t - Date.now()) / 3600000; $("when").innerHTML = fTime.format(t) + " <small>" + utc(t) + " | " + (Math.abs(dh) < 0.05 ? "now" : dh > 0 ? "in " + dh.toFixed(1) + " h" : (-dh).toFixed(1) + " h ago") + "</small>";
     $("lvlNote").textContent = (lv == null ? "" : pg.name + " at the selected time: " + fLvU(lv, po) + paren(alt(lv, po)) + ".") + none; }
-  if (v !== "scen"){ var p = LV.stations[pg.id]; $("runNote").textContent = "Forecast: StormSense fore72" + (p && p.updated ? ", updated " + p.updated : "") + ". Click a gauge on the map to see its forecast and the roads and buildings nearest it here. Drag the slider or the plot to move through it. Times are Eastern."; }
-  $("plotKey").innerHTML = (v === "scen" ? "" : '<span><span class="sw" style="background:var(--navy)"></span>StormSense forecast at ' + pg.name + " (" + uName() + " " + dName() + ", left axis)</span>") +
+  if (v !== "scen"){ var p = LV.stations[pg.id]; $("runNote").textContent = "Forecast: StormSense fore72" + (p && p.updated ? ", updated " + p.updated : "") + ". Click a gauge on the map to see its forecast and the roads and buildings nearest it here. Drag the slider or the plot to navigate through different forecasted water levels and times. Times are US Eastern Time."; }
+  $("plotKey").innerHTML = (v === "scen" ? "" : '<span><span class="sw" style="background:var(--navy)"></span>StormSense forecast at ' + pg.name + " (" + uName() + " " + dName() + ", left axis)</span>" + (R.plot && R.plot.o ? '<span><span class="sw" style="background:var(--obs)"></span>Observed in the last 24 hours</span>' : "")) +
     '<span><span class="sw" style="background:var(--flooded)"></span>Road ' + roadU(true) + ' flooded</span><span><span class="sw" style="background:var(--ponded)"></span>Road ' + roadU(true) + ' ponded</span><span><span class="sw box" style="background:var(--building)"></span>Buildings flooded (' + (v === "scen" ? "right" : "far right") + " axis)</span>" +
     "<span>" + (SC ? "Roads and buildings nearest " + SC + " only" : "Roads and buildings of the whole coastal zone") + "</span>";
 }
@@ -460,13 +479,15 @@ function ticks(){ var out = [], i;
   return out; }
 function plotChart(){
   var el = $("cPlot"), n = A.n, i0 = A.i0, i1 = A.i1, scen = A.kind === "scen", raw = scen || !R.plot ? null : (R.plot[T.mode] || R.plot.f), PO = off(PG.id), MI = U.units === "m" ? KM_MI : 1;
-  var cvt = function(a){ return a.map(function(v){ return v == null ? null : toU(v, PO); }); }, lvl = raw ? cvt(raw) : null;      // the level line in the selected datum and units
-  var band = lvl && R.plot.p10 && R.plot.p90 ? [cvt(R.plot.p10), cvt(R.plot.p90)] : null;
+  var fs = !scen && R.plot ? fStart(R.plot) : 0, from = function(a){ return fs ? a.map(function(v, q){ return q < fs ? null : v; }) : a; };
+  var cvt = function(a){ return a.map(function(v){ return v == null ? null : toU(v, PO); }); }, lvl = raw ? cvt(from(raw)) : null;      // the level line in the selected datum and units
+  var band = lvl && R.plot.p10 && R.plot.p90 ? [cvt(from(R.plot.p10)), cvt(from(R.plot.p90))] : null;
+  var obsL = lvl && R.plot.o ? cvt(R.plot.o) : null;      // the gauge's readings before the forecast
   var W = Math.max(280, el.clientWidth), H = 250, m = {l:36, r:lvl ? 116 : 60, t:20, b:22}, pw = W - m.l - m.r, ph = H - m.t - m.b, i;
   var maxMi = 0, maxB = 0; for (i = i0; i <= i1; i++){ if (R.tlF[i] > maxMi) maxMi = R.tlF[i]; if (R.tlP[i] > maxMi) maxMi = R.tlP[i]; if (R.tlB[i] > maxB) maxB = R.tlB[i]; }
   maxMi = nice(maxMi * MI) / MI; maxB = Math.max(5, nice(maxB));
   var lo = Infinity, hi = -Infinity;
-  (lvl ? [lvl].concat(band || []) : []).forEach(function(a){ for (var q = i0; q <= i1; q++){ var v = a[q]; if (v != null){ if (v < lo) lo = v; if (v > hi) hi = v; } } });
+  (lvl ? [lvl].concat(band || [], obsL ? [obsL] : []) : []).forEach(function(a){ for (var q = i0; q <= i1; q++){ var v = a[q]; if (v != null){ if (v < lo) lo = v; if (v > hi) hi = v; } } });
   if (!isFinite(lo)){ lo = 0; hi = 1; } var sp = hi - lo, st = sp > 6 ? 2 : U.units === "ft" || sp > 2.5 ? 1 : sp > 1.2 ? 0.5 : 0.25; lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st; if (hi === lo) hi += st;
   var x = function(q){ return m.l + pw * (q - i0) / Math.max(1, i1 - i0); }, yL = function(v){ return m.t + ph * (1 - (v - lo) / (hi - lo)); },
       yM = function(v){ return m.t + ph * (1 - v / maxMi); }, yB = function(v){ return m.t + ph * (1 - v / maxB); };
@@ -492,7 +513,9 @@ function plotChart(){
   var ser = [{name:"Roads flooded", v:R.tlF, c:C.flooded, y:yM, unit:"mi", fill:true}, {name:"Roads ponded", v:R.tlP, c:C.ponded, y:yM, unit:"mi"}, {name:"Buildings flooded", v:R.tlB, c:C.building, y:yB, unit:"n"}];
   ser.forEach(function(s){ if (s.fill) svg += '<path d="' + path(s.v, s.y, true) + '" fill="' + s.c + '" fill-opacity="0.12"/>';
     svg += '<path d="' + path(s.v, s.y) + '" fill="none" stroke="' + s.c + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'; });
-  if (lvl){ svg += '<path d="' + path(lvl, yL) + '" fill="none" stroke="' + C.navy + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'; ser.unshift({name:PG.name, v:lvl, raw:raw, c:C.navy, y:yL, unit:"ft"}); }
+  if (obsL && fs > i0){ g = x(fs); svg += '<line x1="' + g + '" x2="' + g + '" y1="' + m.t + '" y2="' + (m.t + ph) + '" stroke="' + C.muted + '" stroke-dasharray="2 3"/><text x="' + (g - 4) + '" y="' + (m.t + 10) + '" text-anchor="end">observed</text><text x="' + (g + 4) + '" y="' + (m.t + 10) + '">forecast</text>'; }
+  if (lvl){ svg += '<path d="' + path(lvl, yL) + '" fill="none" stroke="' + C.navy + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'; ser.unshift({name:PG.name + (obsL ? " forecast" : ""), v:lvl, raw:from(raw), c:C.navy, y:yL, unit:"ft"}); }
+  if (obsL){ svg += '<path d="' + path(obsL, yL) + '" fill="none" stroke="' + C.obs + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'; ser.splice(1, 0, {name:PG.name + " observed", v:obsL, raw:R.plot.o, c:C.obs, y:yL, unit:"ft"}); }
   svg += '<g class="cur"><line y1="' + m.t + '" y2="' + (m.t + ph) + '" stroke="' + C.ink + '" stroke-width="1"/>' + ser.map(function(s){ return '<circle r="4.5" fill="' + s.c + '" stroke="' + C.panel + '" stroke-width="2"/>'; }).join("") + '</g></svg><div class="tip" hidden></div>';
   el.innerHTML = svg; el._g = {W:W, m:m, pw:pw, n:n, i0:i0, i1:i1, x:x, series:ser};
   var tm = $("time"); tm.style.marginLeft = (m.l - 8) + "px"; tm.style.marginRight = "0"; tm.style.width = (pw + 16) + "px";      // the slider's thumb runs exactly under the plot area
@@ -507,9 +530,9 @@ function plotChart(){
     window.addEventListener("pointerup", function(){ down = false; });
     el.addEventListener("pointerleave", function(){ el.lastChild.hidden = true; }); }
 }
-function cursors(){ var el = $("cPlot"), g = el._g; if (!g) return; var cur = el.querySelector(".cur"); cur.style.display = T.obs ? "none" : "";
-  var cx = g.x(T.i), ln = cur.firstChild; ln.setAttribute("x1", cx); ln.setAttribute("x2", cx);
-  g.series.forEach(function(s, k){ var c = cur.childNodes[k + 1], v = s.v[T.i]; c.style.display = v == null ? "none" : ""; if (v != null){ c.setAttribute("cx", cx); c.setAttribute("cy", s.y(v)); } }); }
+function cursors(){ var el = $("cPlot"), g = el._g; if (!g) return; var cur = el.querySelector(".cur"), ci = T.obs && A.kind === "fc" ? obsIdx() : T.i;      // "Last observed": at the plot gauge's last reading
+  var cx = g.x(ci), ln = cur.firstChild; ln.setAttribute("x1", cx); ln.setAttribute("x2", cx);
+  g.series.forEach(function(s, k){ var c = cur.childNodes[k + 1], v = s.v[ci]; c.style.display = v == null ? "none" : ""; if (v != null){ c.setAttribute("cx", cx); c.setAttribute("cy", s.y(v)); } }); }
 
 /* ---------- map ---------- */
 // Each area's flood picture is a grid in UTM (a small and a full overview, then 1024-pixel tiles; red: the level that
@@ -697,10 +720,9 @@ function initMap(){
 function stop(){ if (T.playing){ clearInterval(T.playing); T.playing = null; $("bPlay").setAttribute("aria-pressed", "false"); } }
 function go(view){ if (T.view !== view){ use(view); plotChart(); } stop(); }
 function bind(){
-  $("bNow").addEventListener("click", function(){ go("fc"); T.obs = false; T.i = nowIndex(); update(); });
-  $("bPeak").addEventListener("click", function(){ go("fc"); T.obs = false; T.i = peakIndex(); update(); });
-  $("bObs").addEventListener("click", function(){ go("fc"); T.obs = true; update(); });
-  $("bScen").addEventListener("click", function(){ go("scen"); T.obs = false; T.i = scenIndex(5.5); update(); });
+  var VIEW = {now:function(){ go("fc"); T.obs = false; T.i = nowIndex(); update(); }, peak:function(){ go("fc"); T.obs = false; T.i = peakIndex(); update(); },
+              obs:function(){ go("fc"); T.obs = true; update(); }, scen:function(){ go("scen"); T.obs = false; T.i = scenIndex(5.5); update(); }};
+  $("view").addEventListener("change", function(){ if (VIEW[this.value]) VIEW[this.value](); });
   ["datum", "units"].forEach(function(key){ Array.prototype.forEach.call(document.querySelectorAll("#" + key + " button"), function(b){ b.addEventListener("click", function(){ setU(key, b.getAttribute("data-v")); }); }); });
   Array.prototype.forEach.call(document.querySelectorAll("#scope button"), function(b){ b.addEventListener("click", function(){ setScope(b.getAttribute("data-v") === "gauge" ? PG.id : null); }); });
   $("lBathy").addEventListener("change", function(){ R.bathy = this.checked; update(); });
@@ -708,7 +730,7 @@ function bind(){
   $("lZones").addEventListener("change", function(){ if (this.checked) zoneLayer.addTo(map); else map.removeLayer(zoneLayer); });
   $("time").addEventListener("input", function(){ T.obs = false; T.i = +this.value; stop(); update(); });
   $("bPlay").addEventListener("click", function(){ if (T.playing){ stop(); chrome(); return; } T.obs = false; var step = T.view === "scen" ? 1 : Math.max(1, Math.round(30 / A.step_min));
-    if (T.i >= A.i1) T.i = A.i0; T.playing = setInterval(function(){ T.i = Math.min(A.i1, T.i + step); update(); if (T.i >= A.i1){ stop(); chrome(); } }, 260); $("bPlay").setAttribute("aria-pressed", "true"); chrome(); });
+    if (T.i >= A.i1) T.i = T.view === "scen" ? A.i0 : fStart(R.plot); T.playing = setInterval(function(){ T.i = Math.min(A.i1, T.i + step); update(); if (T.i >= A.i1){ stop(); chrome(); } }, 260); $("bPlay").setAttribute("aria-pressed", "true"); chrome(); });
   Array.prototype.forEach.call(document.querySelectorAll("#mode button"), function(b){ b.addEventListener("click", function(){ T.mode = b.getAttribute("data-v");
     Array.prototype.forEach.call(document.querySelectorAll("#mode button"), function(o){ o.setAttribute("aria-pressed", String(o === b)); }); T.obs = false; timeline(); plotChart(); update(); }); });
   var rs, cw = 0, refit = function(){ clearTimeout(rs); rs = setTimeout(function(){ map.invalidateSize(); if (!R.moved) home(); if ($("cPlot").clientWidth !== cw){ cw = $("cPlot").clientWidth; plotChart(); cursors(); } }, 150); };
@@ -717,4 +739,15 @@ function bind(){
   if (mq.addEventListener) mq.addEventListener("change", re); new MutationObserver(re).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
 }
 })();
+</script>
+<script>
+// "How to read this chart and map" opens over the page from the link under the plot (Derek, 2026-12-06); #how-to-read opens it on load
+(function(){ var d = document.getElementById("howto"), a = document.getElementById("howLink"); if (!d || !a) return;
+  function open(){ if (d.showModal){ if (!d.open) d.showModal(); } else d.setAttribute("open", ""); }
+  function shut(){ if (d.close) d.close(); else d.removeAttribute("open"); }
+  a.addEventListener("click", function(e){ e.preventDefault(); open(); try { history.replaceState(null, "", "#how-to-read"); } catch (x) {} });
+  document.getElementById("howClose").addEventListener("click", shut);
+  d.addEventListener("click", function(e){ if (e.target === d) shut(); });
+  d.addEventListener("close", function(){ if (location.hash === "#how-to-read") try { history.replaceState(null, "", location.pathname + location.search); } catch (x) {} });
+  if (location.hash === "#how-to-read") open(); })();
 </script>

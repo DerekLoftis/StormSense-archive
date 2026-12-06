@@ -1197,3 +1197,28 @@ def test_drains_cut_and_openings():
     assert not net["open"][by_x[10]]                       # the manhole is closed
     assert net["free"][by_x[20]] and net["open"][by_x[20]]  # a pipe that just stops: an outfall on the map
     assert not net["ditch"].any()
+
+
+def test_past_fill_keeps_outages_out_of_the_observed_line():
+    import numpy as np
+    from inundation import page
+    sec = np.arange(0, 6 * 3600 + 1, 360.0)
+    obs = np.sin(sec / 7000.0)
+    obs[20:40] = np.nan                                     # a two-hour outage
+    tide = np.sin(sec / 7000.0) - 0.1
+    grid = np.arange(0, 6 * 3600 + 1, 360.0)
+    o, lv = page.past_fill(sec, obs, tide, grid, 1800)
+    assert o[10] is not None and all(o[q] is None for q in range(23, 37))      # within 15 min of a reading the line runs on
+    assert np.isfinite(lv).all()                            # the map still has a level through the outage
+    assert abs(lv[30] - np.sin(grid[30] / 7000.0)) < 0.01   # tide + the surge across the gap (0.1 here)
+
+
+def test_home_gauge_prefers_noaa_inside(tmp_path):
+    import os
+    from inundation import page
+    os.makedirs(tmp_path / "fore72")
+    for st in ("SWPT", "ELZV", "YRCG"):
+        (tmp_path / "fore72" / f"{st}_fore72_NAVD.json").write_text("{}")
+    ring = [[[-76.40, 36.80], [-76.20, 36.80], [-76.20, 36.98], [-76.40, 36.98], [-76.40, 36.80]]]
+    g = page.home_gauge(ring, str(tmp_path))
+    assert g["id"] == "SWPT"
