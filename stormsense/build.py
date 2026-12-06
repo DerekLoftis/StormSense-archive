@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 
 from . import (archive as ARC, charts as C, corrector, flags as FL, members_run as MR, observe, products as P, releases,
+               reliability as REL,
                skill as SK, station as STN, stations as S, surge as SURGE, thresholds as THR, tide as TIDE,
                uncertainty as U)
 
@@ -404,6 +405,20 @@ def main(argv=None):
     print(f"observations: {len(obs)} stations; none at {len(obs_err)}")
     for st, e in sorted(obs_err.items()):
         print(f"  {st}: {e}")
+
+    # sensor reliability (reliability.py): this run's neighbor check carries data/flagged_auto.json forward
+    # before any chart is drawn, so a flag it starts is on this run's charts and maps
+    try:
+        rel = REL.check(obs, now, table)
+        REL.update(rel, now)
+        REL.report(rel, now, os.path.join(a.latest, "reliability.json"))
+        for r in rel:
+            if r["verdict"] in ("anomalous", "departs"):
+                print(f"reliability: {r['station']} {r['verdict']} (S {r['N']:.2f} against {r['neighbor']}; "
+                      f"{', '.join(r.get('faults') or []) or 'no fault signature'})")
+        print(f"reliability: flagged now {FL.stations(now)}")
+    except Exception:
+        traceback.print_exc()
 
     # 2 members
     nws_off = {}
