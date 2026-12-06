@@ -86,7 +86,7 @@ def buildings_renderer(label="Flood Affected Structure, over 0.5 ft"):
 
 def cat_renderer(field, size=10, ring=False):
     infos = []
-    for k in ("none", "action", "minor", "moderate", "major", "open", "na"):
+    for k in ("none", "action", "minor", "moderate", "major", "open", "na", "flagged"):
         if ring and schema.CAT_RANK[k] == 0:
             continue
         sym = dot(None, size + 9, schema.CAT_COLORS[k], 3.2) if ring else dot(schema.CAT_COLORS[k], size)
@@ -201,12 +201,13 @@ def popup_gauge():
           arcade("cobs", "Decode($feature.cat_obs, " + ", ".join(f"'{k}', '{v}'" for k, v in schema.CAT_NAMES.items()) + ", '')"),
           arcade("cpeak", "Decode($feature.cat_peak, " + ", ".join(f"'{k}', '{v}'" for k, v in schema.CAT_NAMES.items()) + ", '')"),
           arcade("est", "IIf($feature.estimated == '', '', ' (Est.: no NWS levels for this gauge)')"),
-          arcade("fol", "IIf($feature.follows == '', '', '<br>No forecast of its own in this run: it follows ' + $feature.follows + '.')")]
+          arcade("fol", "IIf($feature.follows == '', '', '<br>No forecast of its own in this run: it follows ' + $feature.follows + '.')"),
+          arcade("flag", "IIf(IsEmpty($feature.flag) || $feature.flag == '', '', '<br><b>Flagged sensor:</b> ' + $feature.flag)")]
     d = ("<b>{station}</b> | {name}<br>Last reading: {obs_ft} ft NAVD88 ({expression/obs2}), {obs_time} | {expression/cobs}<br>"
          "At the time of this run: {now_ft} ft NAVD88 ({expression/now2})<br>"
          "Highest forecast in 72 hours: <b>{peak_ft} ft NAVD88</b> ({expression/peak2}), {peak_time} | <b>{expression/cpeak}</b><br>"
          "Flood levels{expression/est}: Action {action_ft} | Minor {minor_ft} | Moderate {moderate_ft} | Major {major_ft} ft NAVD88"
-         "{expression/fol}<br>{guidance}<br>Updated {updated}<br>"
+         "{expression/fol}{expression/flag}<br>{guidance}<br>Updated {updated}<br>"
          "<a href=\"{plot_url}\" target=\"_blank\">Prediction plot</a> | <a href=\"{chart_url}\" target=\"_blank\">72-hour forecast chart</a>")
     return {"title": "{station} | {name}", "description": d, "expressionInfos": ex,
             "fieldInfos": field_infos([n for n, _, _ in schema.fields("gauges")])}

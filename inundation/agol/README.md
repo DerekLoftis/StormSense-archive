@@ -52,7 +52,7 @@ forecast. Without a selected gauge the Embed widget has no address and shows its
 | Flagged roads (orange, yellow) and Flood Affected Structures (red) | feature layers with popups: depth, ground, gauge, chance, hours flooded, year built, values, est. damage |
 | Show Stormwater Drainage | the group of that name (off; pipes from 1:72,000 in, inlets and outfalls from 1:18,000) |
 | Gauge boundaries | "Gauge boundaries" (off) |
-| Gauge dot and ring | gauges colored by the NWS category at the time of the run, ring for the highest category in 72 h |
+| Gauge dot and ring | gauges colored by the NWS category at the time of the run, ring for the highest category in 72 h; a flagged sensor (levels.json `flagged`, from `stormsense/data/flagged.json`) is black, with the flag's message in its popup |
 | A gauge click switches the plot and the counts | the gauge selected on the map feeds the embedded plot `index.html?plot=1&gauge=<id>`, which shows that gauge's forecast and counts its roads and buildings |
 | Counts (roads flooded, ponded, buildings, damage) | in the embedded plot, as on the pages; also the Counts table for dashboards |
 | How to read this chart and map | the link under the plot and in the notes |

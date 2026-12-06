@@ -17,10 +17,14 @@ EV_PREFIX = "ev_"
 
 STATE_NAMES = {0: "Dry", 1: "Ponded (0.25 to 0.5 ft)", 2: "Flooded (over 0.5 ft)"}
 CAT_NAMES = {"none": "Below Action", "action": "Action", "minor": "Minor", "moderate": "Moderate", "major": "Major",
-             "open": "No flood levels set", "na": "No reading"}
+             "open": "No flood levels set", "na": "No reading",
+             "flagged": "Flagged sensor"}
 CAT_COLORS = {"none": "#1a9850", "action": "#ffe600", "minor": "#ff9900", "moderate": "#e60000", "major": "#c800e6",
-              "open": "#0b3954", "na": "#8a8f98"}
-CAT_RANK = {"na": 0, "open": 0, "none": 0, "action": 1, "minor": 2, "moderate": 3, "major": 4}
+              "open": "#0b3954", "na": "#8a8f98",
+              "flagged": "#000000"}
+# a flagged sensor (stormsense/data/flagged.json, levels.json `flagged`): drawn black, its roads and buildings follow
+# the nearest unflagged gauge (inundation.status.read_levels), as on the pages
+CAT_RANK = {"flagged": 0, "na": 0, "open": 0, "none": 0, "action": 1, "minor": 2, "moderate": 3, "major": 4}
 COLORS = {"flooded": "#f57c00", "ponded": "#f2c500", "building": "#d32f2f", "boundary": "#7d8791", "drain": "#c24bd6",
           "outfall": "#2dd4bf", "navy": "#0b3954", "obs": "#00a9b5", "cyan": "#00E5EE"}
 # Derek's eleven depth blues: up to 0.5 ft, then each foot to 10 ft (the pages' DEPTH)
@@ -65,7 +69,7 @@ LAYERS = {
         ("cat_peak", S, "Highest flood category in 72 h"), ("cat_peak_rank", I, "Highest category rank (0-4)"),
         ("action_ft", D, "Action (ft NAVD88)"), ("minor_ft", D, "Minor (ft NAVD88)"), ("moderate_ft", D, "Moderate (ft NAVD88)"),
         ("major_ft", D, "Major (ft NAVD88)"), ("estimated", S, "Estimated flood levels (no NWS levels)"),
-        ("follows", S, "No forecast this run: follows"), ("updated", S, "Forecast updated"), ("guidance", S, "Forecast guidance"),
+        ("follows", S, "No forecast this run: follows"), ("flag", S, "Flagged sensor"), ("updated", S, "Forecast updated"), ("guidance", S, "Forecast guidance"),
         ("plot_url", S, "Prediction plot"), ("chart_url", S, "Latest forecast chart")]),
     "levels": dict(service=FORECAST, table="gauge_levels", title="StormSense Gauge Levels", geometry="Point",
                    time=("time", None), fields=[
