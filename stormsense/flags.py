@@ -16,8 +16,9 @@ follow the nearest unflagged gauge; skill: kept on P-ETSS).
 import json
 import os
 
+from datetime import datetime, timezone
+
 import numpy as np
-import pandas as pd
 
 from .stations import current
 
@@ -30,10 +31,26 @@ _CACHE = {}
 
 
 def _ts(x):
-    if x in (None, ""):
+    """A UTC datetime from a datetime, pandas Timestamp, numpy datetime64 or ISO text (no pandas: the inundation
+    publish job installs only numpy)."""
+    if x is None or (isinstance(x, str) and not x):
         return None
-    t = pd.Timestamp(x)
-    return t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+    if isinstance(x, np.datetime64):
+        x = x.astype("datetime64[us]").astype(datetime)
+    if isinstance(x, str):
+        x = datetime.fromisoformat(x.replace("Z", "+00:00"))
+    if not isinstance(x, datetime):
+        x = datetime.fromisoformat(str(x))
+    return x.replace(tzinfo=timezone.utc) if x.tzinfo is None else x.astimezone(timezone.utc)
+
+
+def _np(t):
+    """Times as naive UTC numpy datetime64[ns]."""
+    if hasattr(t, "tz_convert") and getattr(t, "tz", None) is not None:      # a tz-aware pandas index
+        t = t.tz_convert("UTC").tz_localize(None)
+    if isinstance(t, datetime):
+        t = _ts(t).replace(tzinfo=None)
+    return np.asarray(t, dtype="datetime64[ns]")
 
 
 def load(files=None):
@@ -61,7 +78,7 @@ def windows(st):
 
 
 def active(st, at=None):
-    at = _ts(at) if at is not None else pd.Timestamp.now(tz="UTC")
+    at = _ts(at) if at is not None else datetime.now(timezone.utc)
     for e in load().get(current(st), []):
         if (e["since"] is None or e["since"] <= at) and (e["until"] is None or at < e["until"]):
             return e
@@ -70,12 +87,11 @@ def active(st, at=None):
 
 def flagged_at(st, t):
     """Boolean mask (or bool for one time) of the times that fall in the station's flags."""
-    one = not hasattr(t, "__len__") or isinstance(t, str)
-    idx = pd.DatetimeIndex([t] if one else t)
-    idx = idx.tz_localize("UTC") if idx.tz is None else idx.tz_convert("UTC")
-    m = np.zeros(len(idx), bool)
+    one = isinstance(t, (str, datetime, np.datetime64)) or not hasattr(t, "__len__")
+    arr = np.atleast_1d(_np(_ts(t) if one else t))
+    m = np.zeros(len(arr), bool)
     for a, b in windows(st):
-        m |= (np.ones(len(idx), bool) if a is None else np.asarray(idx >= a)) & (np.ones(len(idx), bool) if b is None else np.asarray(idx < b))
+        m |= (True if a is None else arr >= _np(a)) & (True if b is None else arr < _np(b))
     return bool(m[0]) if one else m
 
 
