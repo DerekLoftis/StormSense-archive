@@ -7,7 +7,7 @@
 //
 // The browser loads the Dashboards app from www.arcgis.com; requests for the preview's items, for its
 // feature services and for the CREST pages the dashboard embeds are answered by the stand-in.
-// Steps: {"click": selector} {"clickAt": [x, y]} {"type": text} {"wait": ms} {"shot": file} {"select": [selector, text]}
+// Steps: {"click": selector} {"clickAt": [x, y]} {"wheel": [x, y, dy, times]} {"type": text} {"wait": ms} {"shot": file} {"select": [selector, text]}
 //        {"frameText": true} (prints each frame's text) {"eval": "js"}. --scale 2 doubles the screenshots' pixels.
 // Needs Node with Playwright and its Chromium; HTTPS_PROXY is used if set.
 const { chromium } = require('playwright');
@@ -81,6 +81,7 @@ function arg(name, fallback) {
     try {
       if (s.click) await page.click(s.click, { timeout: 8000 });
       if (s.clickAt) await page.mouse.click(s.clickAt[0], s.clickAt[1]);
+      if (s.wheel) { await page.mouse.move(s.wheel[0], s.wheel[1]); for (let k = 0; k < (s.wheel[3] || 1); k++) { await page.mouse.wheel(0, s.wheel[2]); await page.waitForTimeout(700); } }
       if (s.type) await page.keyboard.type(s.type, { delay: 40 });
       if (s.select) { await page.click(s.select[0], { timeout: 8000 }); await page.waitForTimeout(800); await page.click('text=' + s.select[1], { timeout: 8000 }); }
       if (s.eval) console.log('EVAL', JSON.stringify(await page.evaluate(s.eval)));
