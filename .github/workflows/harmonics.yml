@@ -20,12 +20,12 @@ permissions:
 
 concurrency:
   group: harmonics-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false  # a push during a refit waits for it instead of throwing its fits away
 
 jobs:
   fit:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,13 +35,17 @@ jobs:
           pip install -q -r requirements.txt
           python -m playwright install --with-deps chromium  # GreenStream's dashboard (stormsense/gsdash.py)
       - name: Fit every gauge
+        timeout-minutes: 200  # past this the fits made so far are still reported and committed
         run: python -m stormsense.tide fit
       - name: Report each fit as an annotation
+        if: always()
         run: |
+          [ -f harmonics/fit_report.csv ] || { echo "::warning title=tide refit::stopped before the end; the fits made so far are committed"; exit 0; }
           tail -n +2 harmonics/fit_report.csv | while IFS=, read -r st n a b k mean sd rms bias err; do
             if [ -n "$err" ]; then echo "::warning title=tide $st::$err"; else echo "::notice title=tide $st::$n h $a..$b, $k constituents, mean $mean ft MLLW, residual SD $sd, vs NOAA rms ${rms:-n/a} mean ${bias:-n/a}"; fi
           done
       - name: Commit the fits
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
