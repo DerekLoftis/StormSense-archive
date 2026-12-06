@@ -282,13 +282,42 @@ def home_gauge(rings, latest, path=None):
     (no stand-in, suspect or follower) are taken. rings: [[[lon, lat], ...], ...]. Returns the plot_gauge dict, or
     None. Richmond opens on RICV (USGS, James River at Richmond Locks), Prince George on JPHV, Norfolk on SWPT."""
     import csv
-    from shapely.geometry import Point, Polygon
-    from shapely.ops import unary_union
     from . import tether
-    land = unary_union([Polygon(r).buffer(0) for r in rings if len(r) >= 4])
-    if land.is_empty:
+    rings = [np.asarray(r, float) for r in rings if len(r) >= 4]      # plain geometry: the publishing job has no shapely
+    if not rings:
         return None
-    c = land.representative_point() if not land.contains(land.centroid) else land.centroid
+
+    def inside(x, y):                                                   # even-odd over every ring
+        hit = False
+        for r in rings:
+            x0, y0, x1, y1 = r[:-1, 0], r[:-1, 1], r[1:, 0], r[1:, 1]
+            k = (y0 > y) != (y1 > y)
+            hit ^= bool(np.sum(x < x0[k] + (y - y0[k]) * (x1[k] - x0[k]) / (y1[k] - y0[k])) % 2)
+        return hit
+
+    a = cx = cy = 0.0
+    for r in rings:                                                     # area-weighted centroid (shoelace)
+        x0, y0, x1, y1 = r[:-1, 0], r[:-1, 1], r[1:, 0], r[1:, 1]
+        w = x0 * y1 - x1 * y0
+        a += w.sum() / 2
+        cx += ((x0 + x1) * w).sum() / 6
+        cy += ((y0 + y1) * w).sum() / 6
+    if a == 0:
+        return None
+    cx, cy = cx / a, cy / a
+    if not inside(cx, cy):                                              # a crescent: the middle of the widest span at that latitude
+        xs = []
+        for r in rings:
+            x0, y0, x1, y1 = r[:-1, 0], r[:-1, 1], r[1:, 0], r[1:, 1]
+            k = (y0 > cy) != (y1 > cy)
+            xs += list(x0[k] + (cy - y0[k]) * (x1[k] - x0[k]) / (y1[k] - y0[k]))
+        xs.sort()
+        spans = [(xs[q + 1] - xs[q], (xs[q] + xs[q + 1]) / 2) for q in range(0, len(xs) - 1, 2)]
+        if spans:
+            cx = max(spans)[1]
+
+    class c:
+        x, y = cx, cy
     follow = tether.followers()
     best = None
     with open(path or tether.STATIONS, newline="") as fh:
@@ -301,8 +330,7 @@ def home_gauge(rings, latest, path=None):
             km = float(np.hypot((lon - c.x) * np.cos(np.radians(c.y)), lat - c.y) * 111.2)
             obs = r.get("obs") or ""
             kind = 0 if "coops:" in obs else 1 if "nwis:" in obs else 2
-            inside = land.contains(Point(lon, lat))
-            key = (0, kind, km) if inside else (1, 0, km)
+            key = (0, kind, km) if inside(lon, lat) else (1, 0, km)
             if best is None or key < best[0]:
                 noaa = [q.split(":")[1] for q in obs.split(";") if q.strip().startswith("coops:")]
                 best = (key, {"id": r["station"], "name": NOAA_NAMES.get(noaa[0], r["name"].replace(" (IN MLLW)", "")) if noaa else r["name"].replace(" (IN MLLW)", ""),
