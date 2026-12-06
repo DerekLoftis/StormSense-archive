@@ -1,0 +1,8 @@
+{
+  "_about": "Sensors whose observations are not trusted for a time (Derek, 2026-12-06). While a flag is active the sensor stays in StormSense, CREST and the inundation maps, but: it is drawn black on the CREST maps (GitHub and ArcGIS) and the inundation maps; its Latest and Ensemble charts carry MESSAGE; CREST leaves its forecasts and floods from `since` on out of every score and count; the skill pick keeps it on P-ETSS; and the inundation maps put its roads and buildings on the nearest unflagged gauge. Its archive before `since` is untouched. `until` null = still flagged; set it (or delete the entry) when the sensor is fixed. Times UTC. `source` is `manual` here; an automatic reliability check writes the same entries to flagged_auto.json beside this file, which is read too (stormsense/flags.py).",
+  "flags": [
+    {"station": "VALR", "since": "2026-11-29T00:00Z", "until": null, "source": "manual",
+     "reason": "Laskin Rd: readings wrong since 29 Nov 2026, the sensor likely vandalized; Virginia Beach has scheduled maintenance. Its record through the Thanksgiving nor'easter is good.",
+     "by": "Derek, 2026-12-06"}
+  ]
+}

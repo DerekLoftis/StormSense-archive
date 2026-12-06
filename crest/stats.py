@@ -349,7 +349,7 @@ def station_doc(st, info, period, sc, fs, ph, runs, obs, levels, hx, changes):
     obs_end = end + pd.Timedelta(days=3)
     return {
         "station": st, "name": info.get("name") or st, "lat": info.get("lat"), "lon": info.get("lon"),
-        "navd": info.get("navd88"), "levels": levels or {}, "suspect": bool(info.get("suspect")),
+        "navd": info.get("navd88"), "levels": levels or {}, "suspect": bool(info.get("suspect")), "flagged": info.get("flagged"),
         "added": info.get("added") or "", "source": info.get("source", ""),
         "period": {k: period[k] for k in ("id", "label", "start", "end")},
         "members": members, "names": {m: NAMES.get(m, m) for m in members},
@@ -370,6 +370,7 @@ def network_doc(period, docs, changes):
         best = d["card"]["best"]
         ev = d["events"]
         st_rows.append({"id": d["station"], "name": d["name"], "lat": d["lat"], "lon": d["lon"], "suspect": d["suspect"],
+                        "flagged": d.get("flagged"),
                         "S": {m: v for m, v in s72.items() if v is not None},
                         "bias": {m: (lb[m].get("0-72") or {}).get("Bias") for m in lb if (lb[m].get("0-72") or {}).get("Bias") is not None},
                         "best": best, "cone": d["card"]["cone"], "cov": d["card"]["coverage"],

@@ -22,6 +22,7 @@ import shutil
 
 import pandas as pd
 
+from stormsense import flags as FL
 from stormsense import skill as SK
 from stormsense import stations as S
 
@@ -50,7 +51,7 @@ def period_of(pid, now):
     return {"id": pid, "label": label, "start": start.isoformat(), "end": end.isoformat(), "start_t": start, "end_t": end}
 
 
-def station_table(only=None):
+def station_table(only=None, now=None):
     out = {}
     for st, r in S.load().items():
         if only and st not in only:
@@ -58,8 +59,45 @@ def station_table(only=None):
         name = (r.get("name") or st).replace(" (IN MLLW)", "").replace(" (in MLLW)", "")
         out[st] = {"name": name, "lat": r.get("lat_f"), "lon": r.get("lon_f"), "navd88": r.get("navd88"),
                    "suspect": st in SK.SUSPECT_OBS or (r.get("suspect_obs") or "") == "yes",
-                   "added": r.get("added") or "", "source": r.get("obs") or "", "alias_of": r.get("alias_of") or ""}
+                   "added": r.get("added") or "", "source": r.get("obs") or "", "alias_of": r.get("alias_of") or "",
+                   "flagged": flag_of(st, now)}
     return out
+
+
+def flag_of(st, now=None):
+    """The station's flag at the build time (stormsense/data/flagged.json) as page data, or None."""
+    f = FL.active(st, now)
+    return {"since": f["since"].strftime("%Y-%m-%d %H:%MZ"), "reason": f.get("reason", ""), "message": FL.MESSAGE} if f else None
+
+
+def without_flagged(df):
+    """Score rows (skill.py's columns) without the windows that meet a flagged sensor's flag: those were scored
+    against readings that are not the water (Derek, 2026-12-06). The sensor's scores from before its flag stay."""
+    if df is None or not len(df) or "station" not in df:
+        return df
+    flagged = [st for st in FL.load() if st in set(df["station"])]
+    if not flagged:
+        return df
+    keep = pd.Series(True, index=df.index)
+    for st in flagged:
+        rows = df[df["station"] == st]
+        t0 = pd.to_datetime(rows["t0"], utc=True)
+        end = pd.to_datetime(rows["lead_end"], utc=True) if "lead_end" in rows else t0 + pd.Timedelta(hours=72)
+        start = end - pd.to_timedelta(rows["span_h"].astype(float), unit="h") if "span_h" in rows else t0
+        keep[rows.index] = [not FL.overlaps(st, a, b) for a, b in zip(start, end)]
+    n = int((~keep).sum())
+    if n:
+        print(f"flagged sensors ({', '.join(flagged)}): {n} score rows inside their flags left out")
+    return df[keep]
+
+
+def without_flagged_obs(obs):
+    """Observations without a flagged sensor's readings while its flag lasts."""
+    for st in FL.load():
+        s = obs.get(st)
+        if s is not None and len(s):
+            obs[st] = s[~FL.flagged_at(st, s.index)]
+    return obs
 
 
 def load_changes():
@@ -98,7 +136,7 @@ def main(argv=None):
             pids.append(p)
     periods = [period_of(p, now) for p in dict.fromkeys(pids)]
     only = set(a.stations.split(",")) - {""}
-    table = station_table(only)
+    table = station_table(only, now)
     os.makedirs(a.work, exist_ok=True)
 
     # scores
@@ -107,6 +145,7 @@ def main(argv=None):
     sc = inputs.load_table(a.scores or [paths.get("skill_scores.csv.gz")], ["cycle", "station", "member", "band"])
     fs = inputs.load_table(a.floods or [paths.get("flood_scores.csv.gz")], ["cycle", "station", "member"])
     print(f"scores: {len(sc)} rows, {sc['cycle'].nunique() if len(sc) else 0} runs; flood rows {len(fs)}")
+    sc, fs = without_flagged(sc), without_flagged(fs)
     if only:
         sc = sc[sc["station"].isin(only)]
         fs = fs[fs["station"].isin(only)] if len(fs) else fs
@@ -119,7 +158,7 @@ def main(argv=None):
     print(f"runs: {len(runs)}; picks rows {len(ph)}")
     obs = inputs.load_obs(a.work, first - pd.Timedelta(days=1), last + pd.Timedelta(days=4), a.obs_dir or None)
     newest = max((s.index[-1] for s in obs.values() if len(s)), default=None)
-    obs = inputs.top_up_obs(obs, runs)
+    obs = without_flagged_obs(inputs.top_up_obs(obs, runs))
     newest2 = max((s.index[-1] for s in obs.values() if len(s)), default=None)
     print(f"observations: {len(obs)} gauges, archive to {newest}, with the runs' own to {newest2}")
     if not obs:

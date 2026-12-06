@@ -249,6 +249,36 @@ def guide(value, text, color, label=True):
     return g
 
 
+# the skill bands behind the skill bar chart: 50% transparent light red, yellow-orange and green, each labeled at
+# its bottom (Derek, 2026-12-06)
+BANDS = [(0.0, 0.45, "<0.45\nno skill", "#f4a6a0"), (0.45, 0.75, "0.45-0.75\nfair", "#f9d77e"), (0.75, 1.0, ">0.75\ngood", "#9fd8b0")]
+TICKS = (0.0, 0.25, 0.5, 0.75, 1.0)
+
+
+def band_guide(lo, hi, text, color):
+    return {"type": "chartGuide", "name": text.replace("\n", " "), "visible": True, "start": lo, "end": hi, "above": False,
+            "style": {"type": "esriSFS", "style": "esriSFSSolid", "color": rgb(color, 128),
+                      "outline": {"type": "esriSLS", "style": "esriSLSNull", "width": 0}},
+            "label": {"type": "esriTS", "text": text, "color": rgb(INK), "horizontalAlignment": "center",
+                      "verticalAlignment": "top", "yoffset": 22, "font": {"family": "inherit", "size": 10, "style": "normal", "weight": "bold"}}}
+
+
+def tick_guide(v):
+    """A grid line with its value: the chart's own ticks cannot be set to a step, so the value axis draws none."""
+    return {"type": "chartGuide", "name": f"{v:.2f}", "visible": True, "start": v, "above": False,
+            "style": _line(1, rgb("#8a99a6", 160)),
+            "label": {"type": "esriTS", "text": f"{v:g}", "color": rgb(MUTED), "horizontalAlignment": "center",
+                      "verticalAlignment": "top", "yoffset": 4, "font": {"family": "inherit", "size": 10, "style": "normal", "weight": "normal"}}}
+
+
+def skill_bar_axes():
+    x, y = axes(None, None, rotated=True, limit=60)
+    y["labels"] = _text(visible=False)
+    y["grid"] = _line(0)
+    y["guides"] = [band_guide(*b) for b in BANDS] + [tick_guide(v) for v in TICKS]
+    return [x, y]
+
+
 def skill_guides(label=True):
     return [guide(0.75, "good 0.75", GOOD, label), guide(0.45, "no skill 0.45", POOR, label)]
 
@@ -279,7 +309,7 @@ def line_series(key, x, color, width=2.0, days=False, y=None):
 
 
 def chart(name, title, ds, series, ax, legend=True, rotated=False, split=None, dates=False, labels=number(3, 3),
-          order=None, crosshair=False, **more):
+          order=None, crosshair=False, labels_behavior="hide", **more):
     w = widget(name, "serialChartWidget", title=title, datasets=[ds], actionMode="monoSelection", categoryType="groupByValues",
                valueFormat=number(3, 3), labelFormat=dict(labels, name="label"),
                category={"labelOverrides": [], "nullLabel": "none", "blankLabel": "none"},
@@ -289,7 +319,7 @@ def chart(name, title, ds, series, ax, legend=True, rotated=False, split=None, d
     w["chartConfig"] = {
         "version": "25.2.0", "type": "chart", "orderOptions": order or {}, "colorMatch": False, "axes": ax, "series": series,
         "legend": {"type": "chartLegend", "visible": legend, "body": _text()["content"], "position": "bottom"},
-        "horizontalAxisLabelsBehavior": "wrap", "verticalAxisLabelsBehavior": "hide", "rotated": rotated,
+        "horizontalAxisLabelsBehavior": "wrap", "verticalAxisLabelsBehavior": labels_behavior, "rotated": rotated,
         "cursorCrosshair": {"type": "cursorCrosshair", "verticalLineVisible": crosshair, "horizontalLineVisible": False},
         "stackedType": "sideBySide"}
     return w
@@ -455,17 +485,16 @@ value = IIf(IsEmpty(c), '–', Text(c, '#,##0') + '%');"""))
                                  {"type": "filter", "targets": targets(by_station, "station")}]}]}],
                     selectTool={"type": "selectTool", "clickToSelect": True, "advanceSketchTools": []}))
 
-    # skill by guidance (bars) and its table
+    # skill by guidance (bars) and its table (Derek, 2026-12-06: shaded skill bands labeled at the bottom, ticks every
+    # 0.25, every guidance's name readable, no caption)
     bars = [{"type": "barSeries", "id": "AVG_S", "name": "Mean skill S", "x": "member_name", "dataLabels": _text(),
              "dataTooltipVisible": True, "dataTooltipReverseColor": True, "y": "AVG_S",
              "fillSymbol": {"type": "esriSFS", "style": "esriSFSSolid", "color": rgb(NAVY),
                             "outline": {"type": "esriSLS", "style": "esriSLSSolid", "color": rgb(NAVY), "width": 0}}}]
-    w.append(chart("Skill by guidance", "Skill by guidance (mean S, last 30 days)",
+    w.append(chart("Skill by guidance", "Forecast Skill by Guidance (Mean S, Last 30 days)",
                    dataset(lb, group=["member_name"], stats=[("S", "avg", "AVG_S")], order=["AVG_S DESC"],
                            fields=["member_name", "S"], limit=50, where=[last30, main]),
-                   bars, axes(None, None, rotated=True, guides=skill_guides(label=False)), legend=False, rotated=True,
-                   bottomCaption='<p style="margin:0"><span style="font-size:12px">Dashed lines: 0.45 is no skill, 0.75 and up '
-                                 'is good. All archived guidance is in the leaderboard under Skill by lead time.</span></p>'))
+                   bars, skill_bar_axes(), legend=False, rotated=True, labels_behavior="wrap"))
     w.append(table("Leaderboard table", "Leaderboard (last 30 days, chosen lead time)",
                    dataset(lb, group=["member_name"], order=["AVG_S DESC"], where=[last30],
                            stats=[("S", "avg", "AVG_S"), ("Bias", "avg", "AVG_BIAS"), ("MAE", "avg", "AVG_MAE"),

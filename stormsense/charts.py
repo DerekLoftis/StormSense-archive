@@ -188,6 +188,9 @@ STYLER = r"""
     xa.setTitle({text: xa.options.title.text + '<br/><span style="font-size:10px;color:#6f6f6f">' + cfg.disclaimer +
                  '</span>' + (cfg.guidance ? '<br/><span style="font-size:10px;color:#14285a">' + cfg.guidance + '</span>' : '')});
     if (cfg.note) chart.setTitle(null, {text: cfg.note, style: {color: '#a05a00', fontSize: '11px'}});
+    // a flagged sensor (stormsense/data/flagged.json): the warning in black under the title
+    if (cfg.flag) chart.setTitle(null, {text: '<span style="background:#000000;color:#ffffff;padding:3px 10px;border-radius:3px">&#9873; ' +
+                                         cfg.flag + '</span>', useHTML: true, style: {fontSize: '12px', fontWeight: 'bold'}});
 
     // faded logo in the first corner that no visible series crosses
     if (cfg.logo) {
@@ -221,10 +224,10 @@ STYLER = r"""
 
 
 def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, guidance=None, note=None,
-         jsdir="../jslib", after_html="", page_title=None):
+         jsdir="../jslib", after_html="", page_title=None, flag=None):
     """Write one chart page. t_last: time of the latest observation (x-axis title); datum: 'MLLW' or
     'NAVD'; series: Highcharts series dicts; lines: datum_lines() output; after_html: HTML placed
-    below the chart (e.g. skill tables)."""
+    below the chart (e.g. skill tables); flag: the warning of a flagged sensor (flags.MESSAGE), shown under the title."""
     label, tz = local_label(t_last)
     option = {
         "chart": {"renderTo": "container", "zoomType": "x", "height": 560},
@@ -237,7 +240,7 @@ def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, gui
         "yAxis": {"title": {"text": "Water Level (feet above %s)" % ("MLLW" if datum == "MLLW" else "NAVD88")}},
     }
     cfg = {"lines": lines, "hat": hat, "hatName": hat_name, "style": STYLE, "disclaimer": DISCLAIMER,
-           "residual": RESIDUAL, "guidance": guidance, "note": note,
+           "residual": RESIDUAL, "guidance": guidance, "note": note, "flag": flag,
            "marginRight": 136 if any(str(l.get("name", "")).startswith("Est. ") for l in lines) else 112,
            "logo": f"{jsdir}/stormsense_logo.png", "logoAspect": logo_aspect()}
     scripts = "\n".join(f'<script src="{jsdir}/{s}"></script>' for s in SCRIPTS)
