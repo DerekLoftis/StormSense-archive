@@ -40,6 +40,11 @@ a{color:var(--accent)}
 .mast .mid{flex:1;min-width:220px;text-align:center}
 .sub{color:var(--muted);font-size:13px;margin:3px 0 0}
 body.embed .mast{display:none}
+/* ?plot=1: the plot, the counts and the controls without the map, for the ArcGIS Online app's embed (inundation/agol, 2026-12-06) */
+body.plot .mast,body.plot #mapCard,body.plot #keyCard,body.plot #areaCard{display:none}
+body.plot .cols{grid-template-columns:minmax(0,1fr)}
+body.plot .wrap{padding-block:8px 12px;gap:8px}
+body.plot .tile .v{font-size:20px}
 .controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
 .seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:7px;overflow:hidden;vertical-align:middle}
@@ -195,7 +200,7 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
   </div>
 
   <div class="cols">
-    <div class="card">
+    <div class="card" id="mapCard">
       <div class="mapbox" id="mapbox">
         <div id="map" aria-label="Map of water depth over the ground at the selected time, for every locality of Virginia's coastal zone, with every StormSense gauge. Click a locality for its counts and its detailed map, a gauge for its forecast."></div>
         <span class="seg base" role="group" aria-label="Basemap">
@@ -234,7 +239,7 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="areaCard">
     <h2>Localities</h2>
     <p class="note" id="areaNote"></p>
     <div class="scroll"><table id="areas"></table></div>
@@ -259,6 +264,7 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
 <script>
 (function(){
 "use strict";
+if (/[?&]plot=1/.test(location.search)) document.body.classList.add("plot", "embed");
 var $ = function(id){ return document.getElementById(id); };
 var G, LV, A = null, R = {src:{}, tick:0, tl:{}}, T = {i:0, mode:"f", obs:false, view:"fc", playing:null}, C = {};
 var map, depthLayer, zoneLayer, drainLayer, pulse, selLayer = null, SEL = null, zoneLines = [], marks = {}, rings = {}, shapes = [], PG = null;      // PG: the gauge whose forecast the plot shows
@@ -412,6 +418,8 @@ function setup(){
   $("gkeys").innerHTML = "<b>Gauges</b>" + ["none","action","minor","moderate","major","na"].map(function(k){ return '<span><i class="dot" style="background:' + CAT[k] + '"></i>' + CAT_NAME[k] + "</span>"; }).join("") +
     '<span><i class="ring"></i>Ring: the highest category forecast in 72 hours</span>';
   texts(); initMap(); use("fc"); T.i = peakIndex(); bind(); update(); plotChart(); cursors();
+  var pg = /[?&]gauge=([^&#]+)/.exec(location.search);       // ?gauge=ID: as if that gauge were clicked (the ArcGIS app's embed)
+  if (pg){ selectGauge(decodeURIComponent(pg[1]).toUpperCase()); T.i = peakIndex(); update(); }
 }
 // every text that names a level, a depth or a length: written again when the datum or the units change
 function texts(){ var pd = G.ponded_ft, fd = G.flooded_ft, ml = U.datum === "MLLW", g = G.mllw_ref, near = SC ? " | nearest " + SC : "";

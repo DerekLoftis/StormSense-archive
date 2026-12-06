@@ -340,6 +340,17 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   outages filled by the tide, `page.past_fill`); a locality's plot opens on a gauge inside it, NOAA first, then USGS,
   nearest its center (`page.home_gauge`, `site.home_page`); "How to read this chart and map" is a dialog linked under
   the plot, and the map's layer switches and key are in a card under the plot.
+- ArcGIS Online version (Derek, 2026-12-06: "a version that maintains all of the existing functionality of the current map
+  that works on ArcGIS Online"; he chose an Experience Builder app on native layers): `inundation/agol/` (README.md there
+  has the control-by-control table). `feeds.py` writes `forecast.gdb` (every run) and `reference.gdb` (only when its
+  content hash changes), `tiles.py` the depth pictures for the forecast peak, the run's time and the last reading
+  (`site/inundation/xyz/`, land only, zoom 8 to 15, deployed with Pages), `push.py` (`inundation.yml` job `arcgis`, main
+  only) publishes them as "StormSense Inundation Forecast" and "StormSense Inundation Reference" in folder "StormSense
+  Inundation" and creates the web map and the Web Experience once (input `arcgis_app` = rebuild writes them again).
+  The app embeds `index.html?plot=1&gauge=<id>` (the map of all localities' plot and counts alone) for the gauge
+  selected on the map, and opens with `#data_s=id%3AdataSource_1-ss-gauges%3A1` (Sewells Point, written first). Check
+  changes with `tools/inundation_app_preview.py` + `tools/dashboard_preview.js` against the real Experience Builder
+  (experience.arcgis.com, allowed in Derek's environment since 2026-12-06). Sharing is Derek's.
 - Historical floods (`history.py`, `events/<id>/`): the 72 hours around the highest water at Sewells Point for the 2026
   Thanksgiving Day Nor'easter (from the archived runs, with every forecast), Matthew 2016, Sandy 2012, Irene 2011,
   Nor'Ida 2009, Isabel 2003 and the 1933 Hurricane (NOAA CO-OPS, USGS since 2007; ft NAVD88; the menu lists them
