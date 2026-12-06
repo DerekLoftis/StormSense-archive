@@ -189,7 +189,7 @@ def main(argv=None):
                 continue
             s_sc = psc[(psc["station"] == st)]
             s_sc = stats.in_period(s_sc, start, p["end_t"]) if len(s_sc) else s_sc
-            if s_sc.empty:
+            if s_sc.empty and not info.get("flagged"):     # a flagged sensor stays on the map, black, unscored
                 continue
             q = dict(p, start_t=start, start=start.isoformat())
             d = stats.station_doc(st, info, q, s_sc,

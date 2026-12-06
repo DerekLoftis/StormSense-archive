@@ -263,9 +263,9 @@ var $ = function(id){ return document.getElementById(id); };
 var G, LV, A = null, R = {src:{}, tick:0, tl:{}}, T = {i:0, mode:"f", obs:false, view:"fc", playing:null}, C = {};
 var map, depthLayer, zoneLayer, drainLayer, pulse, selLayer = null, SEL = null, zoneLines = [], marks = {}, rings = {}, shapes = [], PG = null;      // PG: the gauge whose forecast the plot shows
 // National Weather Service flood categories, in the colors of its river and tide gauge maps
-var CAT = {none:"#1a9850", action:"#ffe600", minor:"#ff9900", moderate:"#e60000", major:"#c800e6", open:"#0b3954", na:"#8a8f98"};
-var CAT_NAME = {none:"Below Action", action:"Action", minor:"Minor", moderate:"Moderate", major:"Major", open:"No flood levels set", na:"No reading"};
-var CAT_RANK = {na:0, open:0, none:0, action:1, minor:2, moderate:3, major:4};
+var CAT = {none:"#1a9850", action:"#ffe600", minor:"#ff9900", moderate:"#e60000", major:"#c800e6", open:"#0b3954", na:"#8a8f98", flagged:"#000000"};
+var CAT_NAME = {none:"Below Action", action:"Action", minor:"Minor", moderate:"Moderate", major:"Major", open:"No flood levels set", na:"No reading", flagged:"Flagged sensor"};
+var CAT_RANK = {na:0, flagged:0, open:0, none:0, action:1, minor:2, moderate:3, major:4};
 // a flood category StormSense estimated where NWS has set none: "Est." before its name
 function estK(o, k){ return !!(o && o.flood_levels_estimated && o.flood_levels_estimated.indexOf(k) >= 0); }
 function catLabel(id, c){ var o = LV.stations[id]; return c === "none" && estK(o, "action") ? "Below Est. Action" : (estK(o, c) ? "Est. " : "") + CAT_NAME[c]; }
@@ -318,7 +318,9 @@ function scenSet(){ var m = U.units === "m", st = m ? 0.1 : 0.25; R.scen = {st:s
 function scenDisp(i){ return Math.round(i * R.scen.st * 100) / 100; }
 function scenLevel(i){ return Math.round((scenDisp(i) / uf() - goff(ro())) * 100) / 100; }      // ft NAVD88
 function scenIndex(navd){ return Math.max(0, Math.min(R.scen.n - 1, Math.round(toU(navd, ro()) / R.scen.st))); }
-function cat(id, v){ if (v == null) return "na"; var fl = (LV.stations[id] || {}).flood_levels_ft || {}, c = fl.action == null && fl.minor == null ? "open" : "none";
+// a flagged sensor (stormsense/data/flagged.json, Derek 2026-12-06): drawn black, its places follow the nearest unflagged gauge
+function anyFlagged(){ for (var k in LV.stations) if (LV.stations[k].flagged) return true; return false; }
+function cat(id, v){ if ((LV.stations[id] || {}).flagged) return "flagged"; if (v == null) return "na"; var fl = (LV.stations[id] || {}).flood_levels_ft || {}, c = fl.action == null && fl.minor == null ? "open" : "none";
   ["action","minor","moderate","major"].forEach(function(k){ if (fl[k] != null && v >= fl[k]) c = k; }); return c; }
 // where a gauge's forecast starts on the grid: before it its levels are its readings of the last 24 hours (Derek, 2026-12-06)
 function fStart(s){ return A && A.kind === "fc" && s && s.fi != null ? Math.max(A.i0 || 0, s.fi) : (A && A.i0) || 0; }
@@ -406,10 +408,10 @@ function setup(){
   R.v3 = G.areas.some(function(a){ return a.raster.v >= 3; }); R.bathy = R.v3; $("lBathyBox").hidden = !R.v3;
   $("lZonesBox").hidden = !G.areas.some(function(a){ return a.zones && a.zones.length; });
   $("disc").textContent = G.disclaimer;
-  var fol = []; for (var fid in LV.stations){ var ff = LV.stations[fid].follows; if (ff) fol.push(fid + " follows " + ff); }
+  var fol = []; for (var fid in LV.stations){ var ff = LV.stations[fid].follows; if (ff) fol.push(fid + (LV.stations[fid].flagged ? " (flagged)" : "") + " follows " + ff); }
   $("areaNote").textContent = "These " + G.areas.length + " maps cover every locality of Virginia's coastal zone (Accomack County is three maps, and the Town of West Point is in King William's). Counts are for the time or level selected above." + (fol.length ? " Gauges without a forecast in this run follow the nearest gauge that has one: " + fol.join(", ") + "." : "");
   PG = {id:G.plot_gauge.id, name:G.plot_gauge.name};
-  $("gkeys").innerHTML = "<b>Gauges</b>" + ["none","action","minor","moderate","major","na"].map(function(k){ return '<span><i class="dot" style="background:' + CAT[k] + '"></i>' + CAT_NAME[k] + "</span>"; }).join("") +
+  $("gkeys").innerHTML = "<b>Gauges</b>" + ["none","action","minor","moderate","major","na"].concat(anyFlagged() ? ["flagged"] : []).map(function(k){ return '<span><i class="dot" style="background:' + CAT[k] + '"></i>' + CAT_NAME[k] + "</span>"; }).join("") +
     '<span><i class="ring"></i>Ring: the highest category forecast in 72 hours</span>';
   texts(); initMap(); use("fc"); T.i = peakIndex(); bind(); update(); plotChart(); cursors();
 }
@@ -660,7 +662,7 @@ function gaugePopup(id){ var g = G.stations[id], s = LV.stations[id] || {}, v = 
     (s.obs_ft == null ? "" : '<span class="f">Last observed: ' + fLvU(s.obs_ft, o) + paren(alt(s.obs_ft, o)) + (ot ? ", " + fShort.format(ot) : "") + " | " + catLabel(id, cat(id, s.obs_ft)) + "</span>") +
     (v == null || T.obs ? "" : '<span class="f">' + (T.view === "scen" ? "At this level: " : "At the selected time: ") + fLv(v, o) + " " + uName() + " | " + catLabel(id, cat(id, v)) + "</span>") +
     (t ? '<span class="f">Highest forecast in 72 hours: ' + fLv(t.v, o) + " " + uName() + ", " + fShort.format(new Date(Date.parse(LV.t0) + t.i * LV.step_min * 60000)) + " | " + catLabel(id, cat(id, t.v)) + "</span>" : "") +
-    (lv ? '<span class="f">' + lv + " " + uName() + " " + dName() + "</span>" : "") + (s.follows ? '<span class="f">No forecast of its own in this run: it follows ' + s.follows + ".</span>" : "") +
+    (lv ? '<span class="f">' + lv + " " + uName() + " " + dName() + "</span>" : "") + (s.flagged ? '<span class="f" style="color:#000;font-weight:600">' + s.flagged.message + " (since " + s.flagged.since.replace("T", " ") + "). The roads and buildings nearest it follow " + s.follows + ".</span>" : s.follows ? '<span class="f">No forecast of its own in this run: it follows ' + s.follows + ".</span>" : "") +
     (g.follows && g.sets_inundation ? '<span class="f">Its sensor sees only the top of the tide, so its forecast is ' + g.follows + "'s tide and forecast with this creek's own rise above it. The roads and buildings nearest it follow it. Its forecast is in the plot now.</span>" :
      g.follows ? '<span class="f">Its sensor sees only the top of the tide, so it stands on ' + g.follows + "'s tide and forecast, and the map takes no water levels from it. Its forecast is in the plot now.</span>" :
      g.used ? '<span class="f">Its forecast and the roads and buildings nearest it are in the plot and the counts now.</span>' : '<span class="f">No prepared locality has roads or buildings nearest this gauge. Its forecast is in the plot now.</span>'); }

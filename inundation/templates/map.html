@@ -280,9 +280,9 @@ var MAX_TILES = Math.min(window.innerWidth, window.innerHeight) < 700 ? 6 : 12;
 var ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/", BASE = {sat:["World_Imagery"], streets:["World_Street_Map"], plain:[]},
     REF = {sat:["Reference/World_Transportation", "Reference/World_Boundaries_and_Places"]}, BT = {img:{}, ok:0, bad:0, n:0, raf:0};
 // National Weather Service flood categories, in the colors of its river and tide gauge maps
-var CAT = {none:"#1a9850", action:"#ffe600", minor:"#ff9900", moderate:"#e60000", major:"#c800e6", open:"#0b3954", na:"#8a8f98"};
-var CAT_NAME = {none:"Below Action", action:"Action", minor:"Minor", moderate:"Moderate", major:"Major", na:"No reading"};
-var CAT_RANK = {na:0, open:0, none:0, action:1, minor:2, moderate:3, major:4};
+var CAT = {none:"#1a9850", action:"#ffe600", minor:"#ff9900", moderate:"#e60000", major:"#c800e6", open:"#0b3954", na:"#8a8f98", flagged:"#000000"};
+var CAT_NAME = {none:"Below Action", action:"Action", minor:"Minor", moderate:"Moderate", major:"Major", na:"No reading", flagged:"Flagged sensor"};
+var CAT_RANK = {na:0, flagged:0, open:0, none:0, action:1, minor:2, moderate:3, major:4};
 if (/[?&]embed=1/.test(location.search)) document.body.classList.add("embed");
 
 function fail(msg){ var e = $("error"); e.hidden = false; e.textContent = msg; $("when").textContent = "Not loaded"; }
@@ -342,7 +342,7 @@ Promise.all([getJSON("static.json"), getJSON("levels.json"), getJSON("events.jso
   S = r[0]; LV = r[1]; EV = r[2] && r[2].events ? r[2] : EV; setup();
 }).catch(function(e){ fail("The map data did not load (" + e.message + "). Reload the page to try again."); });
 
-function followNote(){ var out = []; for (var id in LV.stations){ var f = LV.stations[id].follows; if (f) out.push(id + " has no forecast in this run and follows " + f + "."); }
+function followNote(){ var out = []; for (var id in LV.stations){ var f = LV.stations[id].follows; if (f) out.push(LV.stations[id].flagged ? id + " is flagged (" + LV.stations[id].flagged.message + "), so its roads and buildings follow " + f + "." : id + " has no forecast in this run and follows " + f + "."); }
   if ($("followNote")) $("followNote").textContent = out.length ? " " + out.join(" ") : ""; }
 function setup(){
   readColors(); followNote();
@@ -354,7 +354,7 @@ function setup(){
   R.v3 = S.raster.v >= 3; R.bathy = R.v3; R.zones = !!(S.zones && S.zones.lines && S.zones.lines.length);
   $("lBathyBox").hidden = !R.v3; $("lZonesBox").hidden = !R.zones; $("cWater").textContent = R.v3 ? "Tide flat or marsh above the water now" : "Tidal water at an ordinary high tide";
   R.base = "sat"; try { var kb = localStorage.getItem("stormsense-base"); if (kb && BASE[kb]) R.base = kb; } catch (e) {}
-  $("gkeys").innerHTML = "<span>Gauges:</span>" + ["none","action","minor","moderate","major","na"].map(function(k){ return '<span><i class="dot" style="background:' + CAT[k] + '"></i>' + CAT_NAME[k] + "</span>"; }).join("") +
+  $("gkeys").innerHTML = "<span>Gauges:</span>" + ["none","action","minor","moderate","major","na"].concat(anyFlagged() ? ["flagged"] : []).map(function(k){ return '<span><i class="dot" style="background:' + CAT[k] + '"></i>' + CAT_NAME[k] + "</span>"; }).join("") +
     '<span><i class="ring"></i>Ring: the highest category forecast in 72 hours</span>';
   document.querySelectorAll(".base button").forEach(function(b){ b.onclick = function(){ BT.bad = 0; try { localStorage.setItem("stormsense-base", b.dataset.b); } catch (e) {} setBase(b.dataset.b, ""); }; });
   var P = S.pieces, B = S.buildings, RD = S.roads, i, k;
@@ -735,7 +735,9 @@ function setBase(k, why){ R.base = k; R.stamp++;
   draw(); }
 // a flood category StormSense estimated where NWS has set none: "Est." before its name
 function estK(o, k){ return !!(o && o.flood_levels_estimated && o.flood_levels_estimated.indexOf(k) >= 0); }
-function cat(g, v){ if (v == null) return "na"; var lv = LV.stations[g.id] || {}, fl = lv.flood_levels_ft || {}, c = fl.action == null && fl.minor == null ? "open" : "none";
+// a flagged sensor (stormsense/data/flagged.json, Derek 2026-12-06): drawn black, its places follow the nearest unflagged gauge
+function anyFlagged(){ for (var k in LV.stations) if (LV.stations[k].flagged) return true; return false; }
+function cat(g, v){ if (g && (LV.stations[g.id] || {}).flagged) return "flagged"; if (v == null) return "na"; var lv = LV.stations[g.id] || {}, fl = lv.flood_levels_ft || {}, c = fl.action == null && fl.minor == null ? "open" : "none";
   ["action","minor","moderate","major"].forEach(function(k){ if (fl[k] != null && v >= fl[k]) c = k; }); return c; }
 function topCat(g){ var lv = LV.stations[g.id], a = lv && (lv[T.mode] || lv.f), hi = null; if (!a) return "na"; for (var i = lv.fi || 0; i < a.length; i++) if (a[i] != null && (hi == null || a[i] > hi)) hi = a[i]; return cat(g, hi); }
 // where the plot's gauge is, in page units: one of the area's gauges, or the NOAA gauge the plot opens on

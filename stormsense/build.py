@@ -28,7 +28,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
-from . import (archive as ARC, charts as C, corrector, members_run as MR, observe, products as P, releases,
+from . import (archive as ARC, charts as C, corrector, flags as FL, members_run as MR, observe, products as P, releases,
                skill as SK, station as STN, stations as S, surge as SURGE, thresholds as THR, tide as TIDE,
                uncertainty as U)
 
@@ -257,6 +257,9 @@ def index_rows(table, have, ncols, cells, name_class="small"):
             name = table[st]["name"] if st in table else (re.sub(r"^\([^)]+\) ", "", tw_name) or st)
             name = H.escape(f"({src}) {name}" if src else name)
             sid = st + (f' <span class="code">({former[st]})</span>' if st in former else "")
+            if FL.active(st):       # a flagged sensor (data/flagged.json): its charts carry the warning too
+                name += (f' <span title="{H.escape(FL.MESSAGE)}" style="background:#000;color:#fff;border-radius:3px;'
+                         'padding:0 5px;font-size:11px;font-weight:bold">Flagged</span>')
             if st in have:
                 out.append(f"<tr>{num}<th>{sid}</th>{name_cell(name, name_class)}{cells(st)}</tr>")
             else:
