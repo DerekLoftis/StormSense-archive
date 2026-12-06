@@ -1,0 +1,52 @@
+# The ArcGIS Online map of straight-line distances between neighboring StormSense sensors and between neighboring
+# non-tidal gauges in Virginia (Derek, 2026-12-06; tools/sensor_distances.py builds it, tools/sensor_distances_agol.py
+# publishes it). Runs when stations.csv, the non-tidal list or these tools change on main (so the map keeps up
+# with new sensors), and by hand. A pull request builds the files only (artifact `sensor-distances`) and pushes
+# nothing. The web map is made once; the input `map` = rebuild writes it again over edits made in ArcGIS.
+name: Sensor distance map
+
+on:
+  workflow_dispatch:
+    inputs:
+      map:
+        description: "rebuild = write the web map again (replaces edits made in ArcGIS)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: [stormsense/stations.csv, tools/data/nontidal_va.csv, tools/sensor_distances.py, tools/sensor_distances_agol.py, .github/workflows/sensor-distances.yml]
+  pull_request:
+    paths: [tools/data/nontidal_va.csv, tools/sensor_distances.py, tools/sensor_distances_agol.py, .github/workflows/sensor-distances.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sensor-distances
+  cancel-in-progress: false
+
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install scipy requests
+      - name: Build the links and distances
+        run: python tools/sensor_distances.py --out site/sensor_distances
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sensor-distances
+          path: site/sensor_distances
+      - name: Publish to ArcGIS Online
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          ARCGIS_URL: ${{ secrets.ARCGIS_URL }}
+          ARCGIS_API_KEY: ${{ secrets.ARCGIS_API_KEY }}
+          ARCGIS_USERNAME: ${{ secrets.ARCGIS_USERNAME }}
+          ARCGIS_PASSWORD: ${{ secrets.ARCGIS_PASSWORD }}
+          SENSOR_MAP: ${{ github.event.inputs.map }}
+        run: python tools/sensor_distances_agol.py site/sensor_distances

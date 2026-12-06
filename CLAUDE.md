@@ -216,6 +216,16 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   2026-10-27T00:20 --stations SWPT,JSFV --latest /tmp/l --ensemble /tmp/e --work /tmp/w [--no-skill]`.
   A pull request runs a dry build of 22 stations (plus the gauges VIMS, USCB, HPKV and CHVM stand on) on Actions and keeps the sites as an artifact.
 
+## Sensor distance map (`tools/sensor_distances.py`, Derek 2026-12-06)
+
+- ArcGIS Online web map "StormSense Sensor Distances" (folder "StormSense Sensor Network", Imagery with Labels):
+  StormSense's sensors (cyan, black labels with a 1 px white halo) and the reporting non-tidal gauges of
+  `tools/data/nontidal_va.csv` (workbook "Non-tidal VA" tab, purple), each set linked by its Gabriel graph (all pairs
+  would be ~6,000 and ~90,000 lines), the geodesic distance at each line's middle with a 1 px black halo.
+  `pairs_tidal.csv` has every pair. Non-tidal labels: NWPS id without the state digit, whole id where that is a
+  StormSense id (BMCV2), else 4 letters made from the name (`id_estimated`). `sensor-distances.yml` publishes on main
+  when stations.csv or these files change, and by hand (`map` = rebuild rewrites the web map); sharing is Derek's.
+
 ## CREST (`crest/`, design: https://claude.ai/artifact/3nm4xQmmyPP1BMSgBUNWob)
 
 - Chart Review and Evaluation Statistics Tool, StormSense's counterpart of Tidewatch's TWiST (tidewatch_archive
