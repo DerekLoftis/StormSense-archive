@@ -492,6 +492,18 @@ def _post(p, endpoint, **params):
     return d
 
 
+def find_app(have):
+    """The folder's app. Matched by type, not by title: the runs of 7 Dec 2026 03:36Z and 06:41Z each made a new app
+    beside the one before, so ArcGIS does not keep APP_TITLE as written. The oldest finished one (with its address)
+    is the one Derek was given; a duplicate is left for him to delete."""
+    apps = [i for i in have if i.get("type") == "Web Experience" and str(i.get("title", "")).startswith("StormSense Inundation")]
+    if len(apps) > 1:
+        print("::notice::Experience Builder apps in the folder: " + "; ".join(
+            f"{i['id']} {i.get('title')!r} created {i.get('created')} url {'set' if i.get('url') else 'none'}" for i in apps))
+    apps.sort(key=lambda i: (not i.get("url"), i.get("created", 0)))
+    return apps[0] if apps else None
+
+
 def ensure(p, folder, have, services, events, rebuild=False, base=BASE):
     """Create the web map and the Experience Builder app once (or write them again with rebuild). Returns
     {"map", "app", "created": [...], "updated": [...]}."""
@@ -500,7 +512,7 @@ def ensure(p, folder, have, services, events, rebuild=False, base=BASE):
     portal = p.rest[:-len("/sharing/rest")]
     out = {"created": [], "updated": []}
     wm = next((i for i in have if i["title"] == MAP_TITLE and i["type"] == "Web Map"), None)
-    ex = next((i for i in have if i["title"] == APP_TITLE and i["type"] == "Web Experience"), None)
+    ex = find_app(have)
     base_props = dict(tags=TAGS, snippet=SUBTITLE + " (StormSense, VIMS)")
     ext = f"{EXTENT[0]},{EXTENT[1]},{EXTENT[2]},{EXTENT[3]}"
     if wm is None or rebuild:
