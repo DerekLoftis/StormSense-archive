@@ -31,6 +31,7 @@ import csv
 import hashlib
 import io
 import os
+import re
 import sys
 import tarfile
 from datetime import datetime, timedelta, timezone
@@ -45,14 +46,43 @@ STATION_FIELDS = ["day", "station", "source", "source_id", "readings", "flag_ran
                   "flag_flatline", "six_min", "coverage_pct", "first_time_z", "last_time_z", "error"]
 
 
+# A gauge whose source answered with a server error or a timeout is asked again: the day is archived
+# again on the next run (within the --days catch-up window) and replaces its index rows, but only when
+# the new tarball has at least as many gauges as the old one. 4 Dec 2026: CO-OPS answered 504 for every
+# NOAA gauge and the day was archived without them.
+TRANSIENT = re.compile(r"HTTP Error 5\d\d|[Tt]imed? ?out|Timeout|Connection reset|Temporary failure")
+
+
 def read_index_days(index_dir):
-    done = set()
+    """{day: gauges_ok} for every archived day, and the set of days a transient error left short."""
+    done, retry = {}, set()
     if os.path.isdir(index_dir):
-        for name in os.listdir(index_dir):
+        for name in sorted(os.listdir(index_dir)):
+            path = os.path.join(index_dir, name)
             if name.startswith("days_") and name.endswith(".csv"):
-                with open(os.path.join(index_dir, name), newline="") as f:
-                    done |= {r["day"] for r in csv.DictReader(f)}
-    return done
+                with open(path, newline="") as f:
+                    for r in csv.DictReader(f):
+                        done[r["day"]] = int(r.get("gauges_ok") or 0)
+            elif name.startswith("stations_") and name.endswith(".csv"):
+                with open(path, newline="") as f:
+                    for r in csv.DictReader(f):
+                        if not int(r.get("readings") or 0) and TRANSIENT.search(r.get("error") or ""):
+                            retry.add(r["day"])
+    return done, retry
+
+
+def drop_rows(index_dir, prefix, month, day):
+    """Take a day's rows out of a monthly index file before it is archived again."""
+    p = os.path.join(index_dir, f"{prefix}_{month}.csv")
+    if not os.path.exists(p):
+        return
+    with open(p, newline="") as f:
+        r = csv.DictReader(f)
+        fields, rows = r.fieldnames, [x for x in r if x["day"] != day]
+    with open(p, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
 
 
 def append_rows(index_dir, prefix, month, fields, rows):
@@ -88,12 +118,13 @@ def to_csv(header, rows):
     return buf.getvalue().encode()
 
 
-def days_to_archive(done, now, since=None, days=10):
+def days_to_archive(done, now, since=None, days=10, retry=()):
     last = (now - SETTLE).replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
     first = since or last - timedelta(days=days - 1)
     out, d = [], first
     while d <= last:
-        if d.strftime("%Y-%m-%d") not in done:
+        key = d.strftime("%Y-%m-%d")
+        if key not in done or key in retry:
             out.append(d)
         d += timedelta(days=1)
     return out
@@ -111,7 +142,8 @@ def main():
 
     now = datetime.now(timezone.utc)
     since = datetime.strptime(a.since, "%Y-%m-%d").replace(tzinfo=timezone.utc) if a.since else None
-    todo = days_to_archive(read_index_days(a.index), now, since, a.days)
+    done, retry = read_index_days(a.index)
+    todo = days_to_archive(done, now, since, a.days, retry)
     if not todo:
         print("every finished day is archived")
         say(archived="false")
@@ -200,6 +232,14 @@ def main():
             status = 1
             continue
         month = day.strftime("%Y-%m")
+        key = drow["day"]
+        if key in done:
+            if len(ok) < done[key]:
+                print(f"{asset}: asked again, {len(ok)} gauges against {done[key]} before; kept the earlier one")
+                continue
+            drop_rows(a.index, "days", month, key)
+            drop_rows(a.index, "stations", month, key)
+            print(f"{asset}: archived again ({done[key]} gauges before)")
         append_rows(a.index, "days", month, DAY_FIELDS, [drow])
         append_rows(a.index, "stations", month, STATION_FIELDS, rows)
         assets.append(f"{tag} {path}")
