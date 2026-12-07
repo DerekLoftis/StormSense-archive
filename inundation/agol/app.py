@@ -479,6 +479,19 @@ def service_ids(p, url):
     return svc_layers(p, url)
 
 
+def _post(p, endpoint, **params):
+    """p.call for parameters it cannot take: an item's `url` (p.call's own second argument is the endpoint)."""
+    data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
+    data.update(f="json", token=p.token)
+    r = p.s.post(endpoint, data=data, timeout=600)
+    r.raise_for_status()
+    d = r.json()
+    if isinstance(d, dict) and d.get("error"):
+        e = d["error"]
+        raise RuntimeError(f"{e.get('code')} {e.get('message')} {'; '.join(e.get('details') or [])}".strip())
+    return d
+
+
 def ensure(p, folder, have, services, events, rebuild=False, base=BASE):
     """Create the web map and the Experience Builder app once (or write them again with rebuild). Returns
     {"map", "app", "created": [...], "updated": [...]}."""
@@ -502,7 +515,8 @@ def ensure(p, folder, have, services, events, rebuild=False, base=BASE):
             out["updated"].append("web map")
     else:
         wm_id = wm["id"]
-    if ex is None or rebuild:
+    # an app whose first writing stopped before its address was set (the first run, 7 Dec 2026) is finished now
+    if ex is None or rebuild or not ex.get("url"):
         cfg = experience(wm_id, portal, base)
         kw = "EXB Experience,JavaScript,Ready To Use,Web Application,Web Experience,Web Page,Web Site,status: Published"
         if ex is None:
@@ -514,8 +528,7 @@ def ensure(p, folder, have, services, events, rebuild=False, base=BASE):
             out["updated"].append("Experience Builder app")
         # the draft is the item's data; the published app is the resource config/config.json, with the item's own id
         cfg["attributes"]["title"] = APP_TITLE
-        p.call("POST", f"{p.content}/{folder}/items/{ex_id}/update", text=json.dumps(cfg),
-               url=app_url(ex_id), typeKeywords=kw)
+        _post(p, f"{p.content}/{folder}/items/{ex_id}/update", text=json.dumps(cfg), url=app_url(ex_id), typeKeywords=kw)
         body = json.dumps(cfg).encode()
         try:
             p.call("POST", f"{p.content}/items/{ex_id}/removeResources", resource="config/config.json")
