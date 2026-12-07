@@ -258,10 +258,16 @@ def forecast(site, out, base="", areas=None, log=print):
         p90, _ = L.peak(sid, "p90")
         obs = s.get("obs_ft")
         c_peak = category(fl, pk)
+        flag = s.get("flagged") or g.get("flagged")
+        flag_text = (flag.get("message") or "Flagged sensor") if isinstance(flag, dict) else ("Flagged sensor" if flag else "")
+        cats = {"cat_obs": category(fl, obs), "cat_now": category(fl, now), "cat_peak": c_peak}
+        if flag_text:
+            cats = dict.fromkeys(cats, "flagged")
+            c_peak = "flagged"
         rows["gauges"].append(dict(
             station=sid, name=g.get("name"), noaa=int(bool(g.get("noaa"))), used=int(bool(g.get("used"))), mllw_ft=mllw,
             obs_ft=obs, obs_time=iso(s.get("obs_time")), now_ft=now, peak_ft=pk, peak_time=L.time(pi) if pi is not None else iso(None),
-            peak_p90_ft=p90, cat_obs=category(fl, obs), cat_now=category(fl, now), cat_peak=c_peak, cat_peak_rank=schema.CAT_RANK[c_peak],
+            peak_p90_ft=p90, **cats, cat_peak_rank=schema.CAT_RANK[c_peak], flag=flag_text,
             action_ft=fl.get("action"), minor_ft=fl.get("minor"), moderate_ft=fl.get("moderate"), major_ft=fl.get("major"),
             estimated=", ".join(s.get("flood_levels_estimated") or []), follows=s.get("follows") or "", updated=s.get("updated") or "",
             guidance=s.get("guidance") or "", plot_url=f"{base}index.html?plot=1&gauge={sid}" if base else "",
@@ -281,7 +287,8 @@ def forecast(site, out, base="", areas=None, log=print):
                 station=sid, time=L.time(i), observed=int(i < fi), level_ft=round(v, 2), level_mllw_ft=round(v + off, 2),
                 level_m=round(v * M_FT, 3), level_mllw_m=round((v + off) * M_FT, 3),
                 p10_ft=None if p10 is None or i < fi or not np.isfinite(p10[i]) else round(p10[i], 2),
-                p90_ft=None if p90a is None or i < fi or not np.isfinite(p90a[i]) else round(p90a[i], 2), cat=category(fl, v)))
+                p90_ft=None if p90a is None or i < fi or not np.isfinite(p90a[i]) else round(p90a[i], 2),
+                cat="flagged" if flag_text else category(fl, v)))
             geoms["levels"].append(("Point", g["lon"], g["lat"]))
 
     # flagged roads and buildings

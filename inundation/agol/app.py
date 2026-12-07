@@ -86,7 +86,7 @@ def buildings_renderer(label="Flood Affected Structure, over 0.5 ft"):
 
 def cat_renderer(field, size=10, ring=False):
     infos = []
-    for k in ("none", "action", "minor", "moderate", "major", "open", "na"):
+    for k in ("none", "action", "minor", "moderate", "major", "open", "na", "flagged"):
         if ring and schema.CAT_RANK[k] == 0:
             continue
         sym = dot(None, size + 9, schema.CAT_COLORS[k], 3.2) if ring else dot(schema.CAT_COLORS[k], size)
@@ -201,12 +201,13 @@ def popup_gauge():
           arcade("cobs", "Decode($feature.cat_obs, " + ", ".join(f"'{k}', '{v}'" for k, v in schema.CAT_NAMES.items()) + ", '')"),
           arcade("cpeak", "Decode($feature.cat_peak, " + ", ".join(f"'{k}', '{v}'" for k, v in schema.CAT_NAMES.items()) + ", '')"),
           arcade("est", "IIf($feature.estimated == '', '', ' (Est.: no NWS levels for this gauge)')"),
-          arcade("fol", "IIf($feature.follows == '', '', '<br>No forecast of its own in this run: it follows ' + $feature.follows + '.')")]
+          arcade("fol", "IIf($feature.follows == '', '', '<br>No forecast of its own in this run: it follows ' + $feature.follows + '.')"),
+          arcade("flag", "IIf(IsEmpty($feature.flag) || $feature.flag == '', '', '<br><b>Flagged sensor:</b> ' + $feature.flag)")]
     d = ("<b>{station}</b> | {name}<br>Last reading: {obs_ft} ft NAVD88 ({expression/obs2}), {obs_time} | {expression/cobs}<br>"
          "At the time of this run: {now_ft} ft NAVD88 ({expression/now2})<br>"
          "Highest forecast in 72 hours: <b>{peak_ft} ft NAVD88</b> ({expression/peak2}), {peak_time} | <b>{expression/cpeak}</b><br>"
          "Flood levels{expression/est}: Action {action_ft} | Minor {minor_ft} | Moderate {moderate_ft} | Major {major_ft} ft NAVD88"
-         "{expression/fol}<br>{guidance}<br>Updated {updated}<br>"
+         "{expression/fol}{expression/flag}<br>{guidance}<br>Updated {updated}<br>"
          "<a href=\"{plot_url}\" target=\"_blank\">Prediction plot</a> | <a href=\"{chart_url}\" target=\"_blank\">72-hour forecast chart</a>")
     return {"title": "{station} | {name}", "description": d, "expressionInfos": ex,
             "fieldInfos": field_infos([n for n, _, _ in schema.fields("gauges")])}
@@ -478,6 +479,19 @@ def service_ids(p, url):
     return svc_layers(p, url)
 
 
+def _post(p, endpoint, **params):
+    """p.call for parameters it cannot take: an item's `url` (p.call's own second argument is the endpoint)."""
+    data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
+    data.update(f="json", token=p.token)
+    r = p.s.post(endpoint, data=data, timeout=600)
+    r.raise_for_status()
+    d = r.json()
+    if isinstance(d, dict) and d.get("error"):
+        e = d["error"]
+        raise RuntimeError(f"{e.get('code')} {e.get('message')} {'; '.join(e.get('details') or [])}".strip())
+    return d
+
+
 def ensure(p, folder, have, services, events, rebuild=False, base=BASE):
     """Create the web map and the Experience Builder app once (or write them again with rebuild). Returns
     {"map", "app", "created": [...], "updated": [...]}."""
@@ -501,7 +515,8 @@ def ensure(p, folder, have, services, events, rebuild=False, base=BASE):
             out["updated"].append("web map")
     else:
         wm_id = wm["id"]
-    if ex is None or rebuild:
+    # an app whose first writing stopped before its address was set (the first run, 7 Dec 2026) is finished now
+    if ex is None or rebuild or not ex.get("url"):
         cfg = experience(wm_id, portal, base)
         kw = "EXB Experience,JavaScript,Ready To Use,Web Application,Web Experience,Web Page,Web Site,status: Published"
         if ex is None:
@@ -513,8 +528,7 @@ def ensure(p, folder, have, services, events, rebuild=False, base=BASE):
             out["updated"].append("Experience Builder app")
         # the draft is the item's data; the published app is the resource config/config.json, with the item's own id
         cfg["attributes"]["title"] = APP_TITLE
-        p.call("POST", f"{p.content}/{folder}/items/{ex_id}/update", text=json.dumps(cfg),
-               url=app_url(ex_id), typeKeywords=kw)
+        _post(p, f"{p.content}/{folder}/items/{ex_id}/update", text=json.dumps(cfg), url=app_url(ex_id), typeKeywords=kw)
         body = json.dumps(cfg).encode()
         try:
             p.call("POST", f"{p.content}/items/{ex_id}/removeResources", resource="config/config.json")
