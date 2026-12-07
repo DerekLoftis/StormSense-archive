@@ -146,6 +146,16 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   scores and floods that meet the flag (`crest.build.without_flagged`), keeps it on the maps in black (feeds `flagged`,
   `flag_note`) and lists its forecasts as "Flagged sensor"; the inundation maps draw it black and put its roads and
   buildings on the nearest unflagged gauge (`status.Flagged`, levels.json `flagged`). Set `until` when it is fixed.
+- Automatic flags (`stormsense/reliability.py`, Derek's ask 2026-12-06; approved 2026-12-07 to run every 6-h build, PR 64): every run compares each
+  gauge's last 72 h with its 4 nearest gauges by water (`data/water_neighbors.json`, least-cost paths through the CoNED
+  topobathy at or below 0.3 m NAVD88 on a 64 m grid, `tools/water_neighbors.py`; USBB in Back Bay has none). A
+  neighbor's level is carried over by a lagged linear fit on the 21 days before; N = Derek's S of the best neighbor.
+  Anomalous = N < 0.45 plus a sensor signature (pinned 3-h stretches, jumps > 4 ft in 3 h the neighbor does not make,
+  or a quarter of readings > 1 ft below the neighbor); low N without one is `departs` (rivers after rain: ARPV, FEDV,
+  LENM, WNMV after the Thanksgiving nor'easter), never flagged. Two anomalous runs start a flag, two runs with N >= 0.6
+  end it; stormsense.yml commits `flagged_auto.json` when it changes; `reliability.json` on the Latest site lists every
+  station. Backtest Nov 20 to Dec 5 2026 (64 runs): only VALR, flagged 2 Dec 12:20Z. Weekly forecast S < 0.45 was
+  tried and rejected as the trigger (it flags rivers in flood and had no scores for VALR).
 - CREST opens on Sewells Point (`crest.schema.HOME`, Derek 2026-12-06): the dashboard's forecast list puts SWPT first
   in each run and flagged sensors last (feed column `home`), its Station report panel opens on SWPT, and the GitHub
   map opens SWPT's popup with SWPT first in the station table.
