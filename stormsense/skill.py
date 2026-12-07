@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from . import flood, releases
+from . import flags as FL, flood, releases
 from .stations import current, renamed_frame
 from .obs import without_bridges
 
@@ -219,6 +219,9 @@ def score_runs(tars, truth=None, levels=None, navd88=None):
                 stitched.setdefault(st, {}).update(df["observed_ft"].dropna().to_dict())
     obs = {st: pd.Series(v).sort_index() for st, v in stitched.items()}
     obs.update({st: s for st, s in (truth or {}).items() if len(s)})
+    for st in FL.load():          # a flagged sensor's readings are not the truth while its flag lasts (data/flagged.json)
+        if st in obs and len(obs[st]):
+            obs[st] = obs[st][~FL.flagged_at(st, obs[st].index)]
     rows, frows, runs = [], [], []
     for c, (updated, stations) in loaded.items():
         cyc = f"{c:%Y-%m-%dT%HZ}"
@@ -350,7 +353,8 @@ def replay(scores, runs):
                 cur = state.setdefault(key, {"member": DEFAULT, "since": cyc, "challenger": None, "count": 0})
                 r = rec[(rec["station"] == st) & (rec["band"] == band)].set_index("member")
                 since = first.get(key)
-                ready = since is not None and at - since >= pd.Timedelta(days=READY_DAYS) and st not in SUSPECT_OBS
+                ready = since is not None and at - since >= pd.Timedelta(days=READY_DAYS) and st not in SUSPECT_OBS \
+                    and not FL.active(st, at)
                 elig = r[(r["n"] >= MIN_RUNS) & ~r.index.isin(REFERENCE)]
                 leader = elig["skill_ew"].idxmax() if not elig.empty else None
                 cur_skill = elig["skill_ew"].get(cur["member"], np.nan)

@@ -188,6 +188,8 @@ def build(prepared, latest, out, log=print):
         if st not in levels:
             try:
                 levels[st] = status.station_levels(latest, st)
+            except status.Flagged:            # drawn black, on the nearest unflagged gauge's levels
+                levels.update(status.read_levels(latest, [st], log=lambda *_: None)[0])
             except (OSError, ValueError, KeyError):
                 pass
     made = max(s["made_utc"] for s in summaries.values())

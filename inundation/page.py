@@ -23,6 +23,8 @@ import time
 
 import numpy as np
 
+from stormsense import flags as FL
+
 from . import FLOODED_FT, PONDED_FT, damage, depth
 
 HERE = os.path.dirname(__file__)
@@ -322,7 +324,7 @@ def home_gauge(rings, latest, path=None):
     best = None
     with open(path or tether.STATIONS, newline="") as fh:
         for r in csv.DictReader(fh):
-            if not r["lat"] or r.get("alias_of") or r.get("suspect_obs") or r["station"] in follow:
+            if not r["lat"] or r.get("alias_of") or r.get("suspect_obs") or r["station"] in follow or FL.active(r["station"]):
                 continue
             if latest and not os.path.exists(os.path.join(latest, "fore72", f"{r['station']}_fore72_NAVD.json")):
                 continue
@@ -615,6 +617,7 @@ def write_levels(out, levels, summary):
                         "obs_time": lv["obs_time"].strftime("%Y-%m-%dT%H:%M:%SZ") if lv["obs_time"] else None,
                         "flood_levels_ft": lv["flood_levels_ft"],
                         "flood_levels_estimated": lv.get("flood_levels_estimated") or [], "follows": lv.get("follows"), "fi": fi,
+                        **({"flagged": lv["flagged"]} if lv.get("flagged") else {}),
                         "f": on_grid(lv, "f", past), "p10": on_grid(lv, "p10", past), "p90": on_grid(lv, "p90", past), "o": o}
     doc = {"made_utc": summary.get("made_utc"), "t0": t0.strftime("%Y-%m-%dT%H:%M:%SZ"), "step_min": step / 60, "n": n, "f0": back,
            "stations": stations, "missing": summary.get("stations_without_forecast", [])}

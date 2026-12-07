@@ -137,6 +137,18 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   radar falls back to 2.72 to 2.82 ft NAVD88 (328 readings in four months). A reading in a station's band is kept only
   where the water is passing through it (within 0.15 ft of the line between the readings outside the band on either
   side). RESV has the same band on Derek's reading of its chart.
+- Flagged sensors (`stormsense/data/flagged.json`, manual; `flagged_auto.json` beside it for the automatic reliability
+  check; both read by `stormsense/flags.py`; Derek 2026-12-06): VALR (Laskin Rd) since 2026-11-29 00:00Z, readings wrong
+  (likely vandalized, maintenance scheduled by Virginia Beach). A flag never removes a sensor or its archive. While it
+  lasts: Latest and Ensemble charts carry a black banner "Flagged: Observation Anomalies at this Sensor May Cause Storm
+  Tide Forecasts derived from them to be Temporarily Unreliable" (`flags.MESSAGE`; fore72 JSON `flagged`, index rows
+  "Flagged"); skill does not use its readings as truth and keeps its pick on P-ETSS; CREST masks its readings and drops
+  scores and floods that meet the flag (`crest.build.without_flagged`), keeps it on the maps in black (feeds `flagged`,
+  `flag_note`) and lists its forecasts as "Flagged sensor"; the inundation maps draw it black and put its roads and
+  buildings on the nearest unflagged gauge (`status.Flagged`, levels.json `flagged`). Set `until` when it is fixed.
+- CREST opens on Sewells Point (`crest.schema.HOME`, Derek 2026-12-06): the dashboard's forecast list puts SWPT first
+  in each run and flagged sensors last (feed column `home`), its Station report panel opens on SWPT, and the GitHub
+  map opens SWPT's popup with SWPT first in the station table.
 - A gauge under 29 days old (`tide.carry_over`, used by `build.tide_for`): its tide is the best of its four nearest
   neighbors' stored fits with each tidal band scaled and shifted to fit its record (four days are enough; 0.03 to
   0.07 ft off after 11 days in a test with a surge in the record). Its own 13-constituent fit takes over at 29 days,

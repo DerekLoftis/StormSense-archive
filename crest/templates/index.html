@@ -60,6 +60,7 @@ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Oc
 var layer = L.layerGroup().addTo(map), fitted = false;
 function colorS(v){ return v == null ? "#9aa5ae" : v >= 0.85 ? "#0b6e4f" : v >= 0.75 ? "#36a36b" : v >= 0.67 ? "#e0a100" : v >= 0.45 ? "#e8590c" : "#b3261e"; }
 function colorOf(s){
+  if (s.flagged) return "#000000";      // a flagged sensor (stormsense/data/flagged.json) is black whatever the view
   var m = state.member;
   if (state.metric === "S") return colorS(s.S[m]);
   if (state.metric === "bias"){ var b = (s.bias || {})[m]; if (b == null) return "#9aa5ae"; var a = Math.min(1, Math.abs(b) / 0.6); return b > 0 ? "rgba(179,38,30," + (0.25 + 0.75 * a) + ")" : "rgba(31,79,191," + (0.25 + 0.75 * a) + ")"; }
@@ -74,21 +75,24 @@ function legend(){
     : state.metric === "cone" ? [["#0b6e4f","within 5 points of 80%"],["#e0a100","within 15"],["#b3261e","further off"]]
     : [["#0b6e4f","95% or more"],["#e0a100","85-95%"],["#b3261e","under 85%"]];
   $("legend").innerHTML = items.map(function(x){ return '<span class="chip" style="cursor:default"><span class="sw" style="background:' + x[0] + ';height:10px;width:10px;border-radius:50%"></span>' + esc(x[1]) + "</span>"; }).join("") +
-    '<span class="chip" style="cursor:default"><span class="sw" style="border:2px solid #666;height:8px;width:8px;border-radius:50%;background:none"></span>suspect gauge</span>';
+    '<span class="chip" style="cursor:default"><span class="sw" style="border:2px solid #666;height:8px;width:8px;border-radius:50%;background:none"></span>suspect gauge</span>' +
+    (NET.stations.some(function(s){ return s.flagged; }) ? '<span class="chip" style="cursor:default"><span class="sw" style="background:#000;height:10px;width:10px;border-radius:50%"></span>flagged: observation anomalies</span>' : "");
 }
 function popup(s){
   var m = state.member, rows = ["primary","stormsense","petss","nws","tidewatch"].filter(function(x){ return s.S[x] != null; }).map(function(x){ return "<tr><td class='t'>" + sw(x) + esc(NET.names[x] || x) + "</td><td>" + pill(s.S[x]) + "</td></tr>"; }).join("");
   return "<strong>" + esc(s.id) + "</strong> · " + esc(s.name) + "<table style='margin-top:6px'>" + rows + "</table>" +
     "<div class='note' style='margin-top:4px'>Best: " + esc(s.best ? NET.names[s.best] : "–") + " · gauge " + (s.cov != null ? s.cov.toFixed(0) + "%" : "–") + (s.events ? " · " + s.events + " flood(s), last " + s.last_event + (s.last_event_ongoing ? " (in progress)" : "") : "") + "</div>" +
     (s.suspect ? "<div class='note' style='color:#b3261e'>Suspect gauge: scores not trusted.</div>" : "") +
+    (s.flagged ? "<div class='note' style='color:#000;font-weight:600'>" + esc(s.flagged.message) + " (since " + esc(s.flagged.since) + "). Its forecasts from then on are not scored.</div>" : "") +
     "<a class='btn' href='crest_" + s.id.toLowerCase() + ".html?period=" + NET.period.id + "'>Open the " + esc(s.id) + " review</a>";
 }
+var HOME = "SWPT";      // CREST opens on Sewells Point, Virginia's longest running gauge (Derek, 2026-12-06)
 function drawMap(){
-  layer.clearLayers(); var b = [];
+  layer.clearLayers(); var b = [], home = null;
   NET.stations.forEach(function(s){ if (s.lat == null) return; var c = colorOf(s);
-    var mk = L.circleMarker([s.lat, s.lon], {radius: 8, color: s.suspect ? "#555" : "#fff", weight: s.suspect ? 2.5 : 1.2, fillColor: c, fillOpacity: s.suspect ? 0.25 : 0.95});
-    mk.bindPopup(popup(s)); mk.bindTooltip(s.id); mk.addTo(layer); b.push([s.lat, s.lon]); });
-  if (b.length && !fitted){ map.fitBounds(b, {padding: [20, 20]}); fitted = true; }
+    var mk = L.circleMarker([s.lat, s.lon], {radius: s.id === HOME ? 10 : 8, color: s.suspect ? "#555" : "#fff", weight: s.suspect ? 2.5 : s.id === HOME ? 2.5 : 1.2, fillColor: c, fillOpacity: s.suspect ? 0.25 : 0.95});
+    mk.bindPopup(popup(s), {autoPanPaddingTopLeft: [60, 12]}); mk.bindTooltip(s.id); mk.addTo(layer); b.push([s.lat, s.lon]); if (s.id === HOME) home = mk; });
+  if (b.length && !fitted){ map.fitBounds(b, {padding: [20, 20]}); fitted = true; if (home) setTimeout(function(){ home.openPopup(); }, 400); }
   legend();
 }
 function drawTables(){
@@ -102,11 +106,13 @@ function drawTables(){
       lineWidth: m === "primary" || m === "stormsense" ? 3 : 1.5, visible: ["primary","stormsense","petss","nws","tidewatch"].indexOf(m) >= 0}; })});
   var m = state.member, srows = NET.stations.map(function(s){ return {s: s, id: s.id, name: s.name, S: s.S[m], best: s.best ? NET.names[s.best] : "", bm: s.best, cone: s.cone, cov: s.cov, runs: s.runs, events: s.events}; });
   table($("stTable"), [{k: "id", label: "Station", t: 1, fmt: function(x){ return '<a href="crest_' + x.id.toLowerCase() + '.html?period=' + NET.period.id + '">' + esc(x.id) + "</a>"; }},
-    {k: "name", label: "Name", t: 1}, {k: "S", label: "S " + esc(NET.names[m] || m), fmt: function(x){ return pill(x.S); }},
+    {k: "name", label: "Name", t: 1, fmt: function(x){ return esc(x.name) + (x.s.flagged ? ' <span title="' + esc(x.s.flagged.message) + '" style="background:#000;color:#fff;border-radius:3px;padding:0 5px;font-size:11px">Flagged</span>' : ""); }},
+    {k: "S", label: "S " + esc(NET.names[m] || m), fmt: function(x){ return pill(x.S); }},
     {k: "best", label: "Best guidance", t: 1, fmt: function(x){ return x.bm ? sw(x.bm) + esc(x.best) : "–"; }},
     {k: "cone", label: "Cone hit", fmt: function(x){ return x.cone == null ? "–" : Math.round(x.cone * 100) + "%"; }},
     {k: "cov", label: "Gauge %", fmt: function(x){ return fx(x.cov, 0) + (x.s.suspect ? " ⚠" : ""); }}, {k: "runs", label: "Runs"}, {k: "events", label: "Floods"}],
-    srows, {sortKey: "S", rowAttr: function(){ return ' class="click" tabindex="0"'; }, onRow: function(x){ location.href = "crest_" + x.id.toLowerCase() + ".html?period=" + NET.period.id; }});
+    srows.sort(function(a, b){ return (b.id === HOME) - (a.id === HOME) || (!!a.s.flagged) - (!!b.s.flagged) || (b.S == null ? -1 : b.S) - (a.S == null ? -1 : a.S); }),
+    {sortKey: null, rowAttr: function(){ return ' class="click" tabindex="0"'; }, onRow: function(x){ location.href = "crest_" + x.id.toLowerCase() + ".html?period=" + NET.period.id; }});
 }
 function render(){
   $("built").textContent = "Built " + MANIFEST.built + " · " + NET.period.label; $("builtFoot").textContent = MANIFEST.built;
