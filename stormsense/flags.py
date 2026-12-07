@@ -50,7 +50,10 @@ def _np(t):
         t = t.tz_convert("UTC").tz_localize(None)
     if isinstance(t, datetime):
         t = _ts(t).replace(tzinfo=None)
-    return np.asarray(t, dtype="datetime64[ns]")
+    a = np.asarray(t)
+    if a.dtype == object:       # datetimes, perhaps tz-aware (the run's observation times)
+        a = np.array([_ts(x).replace(tzinfo=None) for x in a.ravel()], dtype="datetime64[ns]").reshape(a.shape)
+    return a.astype("datetime64[ns]")
 
 
 def load(files=None):

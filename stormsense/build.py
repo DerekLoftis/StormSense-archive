@@ -460,11 +460,24 @@ def main(argv=None):
             continue
         own = obs[st]
         ot, ov = obs[follow] if follow else own
-        if now - ot[-1] > MAX_OBS_AGE:
+        # a flagged sensor (data/flagged.json; Derek 2026-12-06): its readings inside the flag do not steer the
+        # forecast. It is built as if the gauge were out, from its tide and the guidance, starting at the run's time;
+        # its 7day/30day charts still show what it reads, under the flag's banner
+        flagged = FL.active(follow or st, now)
+        t_start = None
+        if flagged:
+            keep = ~FL.flagged_at(follow or st, ot)
+            ot, ov = ot[keep], ov[keep]
+            if not len(ot):
+                missing[st] = "sensor flagged and no readings from before its flag in the last 40 days"
+                continue
+            t_start = now - timedelta(minutes=now.minute % 6, seconds=now.second, microseconds=now.microsecond)
+            print(f"  {st}: sensor flagged since {flagged['since']:%Y-%m-%d %H:%MZ}; forecast from tide and guidance only")
+        elif now - ot[-1] > MAX_OBS_AGE:
             missing[st] = f"no observations since {ot[-1]:%Y-%m-%d %H:%MZ}"
             continue
         try:
-            t0 = ot[-1]
+            t0 = t_start or ot[-1]
             tide_fn, m30, tide_note = tide_for(follow or st, table[follow] if follow else info, ot, ov, t0, every)
             if tide_fn is None:
                 missing[st] = "under 29 days of observations for a tide fit"
@@ -474,7 +487,11 @@ def main(argv=None):
             key = info["alias_of"] or follow or st
             raw_st = {k: (run, by[key]) for k, (run, by) in raw.items() if key in by}
             es = (etss_cycle, etss[key]) if key in etss else None
-            t0, grid, cols, surges, notes = STN.build((ot, ov), tide_fn, raw_st, pet.get(key), pet_cycle, es, tw.get(st))
+            t0, grid, cols, surges, notes = STN.build((ot, ov), tide_fn, raw_st, pet.get(key), pet_cycle, es, tw.get(st),
+                                                      t0=t_start)
+            if flagged:      # its latest readings, drawn in light gray on the charts but not used (Derek, 2026-12-07)
+                cols["observed_flagged"] = STN.on_grid(own, grid, STN.obs_gap(own, t0))
+                cols["observed_flagged"][grid > t0] = np.nan
             truth_st = {t: v for t, v in zip(ot, ov)}
             model_st = follow or st  # whose archived runs and scores the model member and the pick learn from
             stormsense_member(model_st, grid, t0, cols, surges, notes, rmse.get(model_st), past, truth_st, tide_fn)
@@ -502,7 +519,8 @@ def main(argv=None):
             guide = guidance_line(used, pick_doc, setting)
             src = (f"StormSense Latest: {tide_note} plus the residual of "
                    + ", ".join(f"{STN.NAMES.get(used.get(b), used.get(b) or 'persistence')} for {b} h" for b, _, _ in STN.BANDS)
-                   + ", handed over from the gauge's current residual")
+                   + (", with no handover: the sensor is flagged and its readings are not used" if flagged
+                      else ", handed over from the gauge's current residual"))
             d = S.datums(st)
             obs_src = used_src.get(st, "")
             xhw = P.fore72(a.latest, st, info, d, grid, t0, cols, prim, (lo, hi, cone_label), chances, m30,

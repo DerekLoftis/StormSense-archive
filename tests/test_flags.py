@@ -38,3 +38,10 @@ def test_skill_bar_chart_bands_and_ticks():
     assert [(x["start"], x["end"]) for x in fills] == [(0.0, 0.45), (0.45, 0.75), (0.75, 1.0)]
     assert all(x["style"]["color"][3] == 128 for x in fills)
     assert sorted(x["start"] for x in g if x.get("end") is None) == [0.0, 0.25, 0.5, 0.75, 1.0]
+
+
+def test_run_observation_times_are_read_as_utc():
+    from datetime import datetime, timezone
+    import numpy as np
+    t = np.array([datetime(2026, 11, 28, 23, tzinfo=timezone.utc), datetime(2026, 11, 29, 1, tzinfo=timezone.utc)])
+    assert list(FL.flagged_at("VALR", t)) == [False, True]

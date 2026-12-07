@@ -142,7 +142,9 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   (likely vandalized, maintenance scheduled by Virginia Beach). A flag never removes a sensor or its archive. While it
   lasts: Latest and Ensemble charts carry a black banner "Flagged: Observation Anomalies at this Sensor May Cause Storm
   Tide Forecasts derived from them to be Temporarily Unreliable" (`flags.MESSAGE`; fore72 JSON `flagged`, index rows
-  "Flagged"); skill does not use its readings as truth and keeps its pick on P-ETSS; CREST masks its readings and drops
+  "Flagged"); the run uses none of its readings inside the flag (Derek's pick, 2026-12-07): its fore72 starts at the
+  run's time from its tide (fit and m30 from the readings before the flag) and the guidance, with no residual handover,
+  and every chart draws the flagged readings in light gray as "Observed (flagged, not used)"; skill does not use its readings as truth and keeps its pick on P-ETSS; CREST masks its readings and drops
   scores and floods that meet the flag (`crest.build.without_flagged`), keeps it on the maps in black (feeds `flagged`,
   `flag_note`) and lists its forecasts as "Flagged sensor"; the inundation maps draw it black and put its roads and
   buildings on the nearest unflagged gauge (`status.Flagged`, levels.json `flagged`). Set `until` when it is fixed.
