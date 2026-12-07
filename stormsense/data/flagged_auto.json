@@ -1,8 +1,17 @@
 {
- "flags": [],
+ "flags": [
+  {
+   "station": "VALR",
+   "since": "2026-12-07T06:21Z",
+   "until": null,
+   "source": "auto",
+   "reason": "neighbor agreement S 0.11 (best: BBIV, 9 km by water); pinned",
+   "by": "stormsense.reliability"
+  }
+ ],
  "state": {
   "VALR": {
-   "bad": 1,
+   "bad": 2,
    "good": 0,
    "first_bad": "2026-12-07T06:21Z",
    "first_good": null
