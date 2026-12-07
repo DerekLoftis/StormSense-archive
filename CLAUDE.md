@@ -146,7 +146,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   scores and floods that meet the flag (`crest.build.without_flagged`), keeps it on the maps in black (feeds `flagged`,
   `flag_note`) and lists its forecasts as "Flagged sensor"; the inundation maps draw it black and put its roads and
   buildings on the nearest unflagged gauge (`status.Flagged`, levels.json `flagged`). Set `until` when it is fixed.
-- Automatic flags (`stormsense/reliability.py`, Derek's ask 2026-12-06; PROPOSED, see the PR): every run compares each
+- Automatic flags (`stormsense/reliability.py`, Derek's ask 2026-12-06; approved 2026-12-07 to run every 6-h build, PR 64): every run compares each
   gauge's last 72 h with its 4 nearest gauges by water (`data/water_neighbors.json`, least-cost paths through the CoNED
   topobathy at or below 0.3 m NAVD88 on a 64 m grid, `tools/water_neighbors.py`; USBB in Back Bay has none). A
   neighbor's level is carried over by a lagged linear fit on the 21 days before; N = Derek's S of the best neighbor.
