@@ -30,10 +30,16 @@ GTND,Potomac River at Georgetown / Wisconsin Ave,38.9033611,-77.0676667,1.384,hi
 HMNV,Hampton River near Hampton (IN MLLW),37.032222222222,-76.336666666667,1.677,hindcast,yes,2.32,2.82,3.82,4.82,NWS
 HPKV,Cameron Run at Huntington,38.798312,-77.073373,1.011,hindcast,yes,10.00,11.00,14.00,17.00,NWS
 HPPV,Elizabeth River at Hunts Pointe Park,36.8294401,-76.2040757,1.760,hindcast,yes,3.99,5.49,5.99,7.99,NWS
+HRBB,Elizabeth River at Bainbridge Boulevard,36.7837624,-76.2826569,2.370,hindcast,yes,2.40,2.80,3.80,4.70,estimated
+HRBF,Elizabeth River at Battlefield Boulevard,36.7234086,-76.2409913,2.540,hindcast,yes,2.30,2.90,3.70,4.90,estimated
 HRBT,Bay Tree Creek at Bay Tree Road,37.1962844,-76.4005045,1.370,hindcast,yes,2.50,3.00,3.80,4.70,estimated
+HRCS,Chisman Creek at Seaford Road,37.1839777,-76.4555201,1.390,hindcast,yes,3.20,3.50,4.30,5.10,estimated
 HRDP,Drum Point Creek at Taylor Road,36.8397764,-76.4240324,1.470,hindcast,yes,3.80,4.30,5.60,6.50,estimated
 HREC,Easton Cove at Poquoson Avenue,37.1289972,-76.3496971,0.620,hindcast,yes,2.30,2.80,3.70,4.60,estimated
 HRLY,Lyons Creek at Hunts Neck Road,37.14261,-76.39192,1.220,hindcast,yes,2.40,2.90,3.70,4.60,estimated
+HRNW,Northwest Branch Back River at Little Florida Road,37.125115,-76.376187,1.380,hindcast,yes,2.30,2.80,3.60,4.50,estimated
+HRSP,Salt Ponds at Old Buckroe Road,37.045831,-76.3015387,0.920,hindcast,yes,2.60,2.90,3.90,4.90,estimated
+HRSW,Southwest Branch Back River at Charlton Drive,37.0502251,-76.3703368,0.980,hindcast,yes,2.70,3.20,4.00,5.10,estimated
 HRWC,Wallace Creek at Beach Road,37.0829412,-76.2893404,1.250,hindcast,yes,2.10,2.70,3.50,4.50,estimated
 IHDM,Potomac River at Indian Head,38.60095185,-77.1819244,0.954,hindcast,yes,3.10,3.80,4.10,5.60,estimated
 JLMV,James River at Leeward Marina,37.0118,-76.4551,1.690,hindcast,yes,7.00,9.00,10.00,11.00,NWS
@@ -54,6 +60,8 @@ MNPT,Elizabeth River near Money Point (IN MLLW),36.778333333333,-76.301666666667
 NCSV,Nassawadox Creek above Church Creek near Silver Beach,,,1.302,hindcast,yes,1.20,1.70,2.20,3.20,NWS
 NMCV,New Market Creek near Hampton (IN MLLW),37.045,-76.367777777778,1.496,hindcast,yes,2.20,2.70,3.50,4.60,estimated
 NMDV,Nansemond River at Suffolk (IN MLLW),36.739166666667,-76.582777777778,1.798,hindcast,yes,3.20,3.70,5.20,6.20,NWS
+NPSK,Skiffe's Creek Dam,37.19867,-76.58379,1.160,hindcast,yes,3.90,4.40,5.30,6.30,estimated
+NPSR,Stoney Run at Beechmont Dr,37.135953,-76.5576208,1.560,hindcast,yes,3.60,4.20,5.40,6.30,estimated
 NRSV,Nansemond River at Sleepy Hole Park,36.8424132,-76.5224197,1.800,hindcast,yes,3.70,4.20,5.20,6.20,NWS
 ONAV,South Branch Onancock Creek at Onancock,37.71112,-75.7545,1.600,hindcast,yes,2.40,2.90,3.90,4.90,NWS
 PCCV,Elizabeth River at Scuffeltown Creek,36.808608,-76.287114,1.840,hindcast,yes,2.66,3.16,4.16,5.16,NWS
@@ -62,6 +70,7 @@ PRTV,Chesapeake Bay at Port Isobel/Tangier Island,37.834596,-75.979416,1.300,hin
 RAPV,Rappahannock River at Tappahannock,37.9504,-76.8867,1.295,hindcast,yes,1.21,1.71,2.21,2.71,NWS
 RDIV,Atlantic Coast near Rudee Inlet,36.82927,-75.97029,2.250,hindcast,yes,3.00,4.00,6.00,8.00,NWS
 RESV,Jones Creek at Rescue Road,36.994398,-76.5627241,1.610,hindcast,yes,2.50,3.00,4.00,5.00,NWS
+RGIV,Ragged Island Creek at US 17,36.9599653,-76.5219148,1.090,hindcast,yes,2.00,2.50,3.50,4.50,NWS
 RICV,James River (VA) at Richmond Locks,37.525,-77.421111111111,1.675,hindcast,yes,6.00,8.00,19.00,28.00,NWS
 SAXV,Chesapeake Bay near Starling Creek at Saxis,37.9188,-75.7275,1.530,hindcast,yes,2.47,2.97,3.97,4.97,NWS
 SGSM,St. George Creek at Straits Point,38.138333333333,-76.5,0.888,hindcast,yes,1.61,2.61,3.11,4.11,NWS
@@ -77,8 +86,11 @@ USLN-X,Little Neck Creek at Pinewood Rd webcam (FloodVISION-AI ML water level),3
 USNR,"Nansemond River at Rte 460 at Suffolk, VA",36.739111,-76.58275,1.798,hindcast,yes,3.20,3.70,5.20,6.20,NWS
 USSC,"Starling Creek at Port of Saxis at Saxis, VA",37.918828,-75.727539,1.530,hindcast,yes,2.47,2.97,3.97,4.97,NWS
 VACB,London Bridge Creek at Cox's Bridge,36.8229078,-76.0775053,1.440,hindcast,yes,4.00,4.50,5.50,6.70,estimated
+VACL,Crystal Lake,36.8759088,-75.9882696,1.860,hindcast,yes,2.30,3.20,4.00,5.50,estimated
 VALI,Atlantic Ocean at Little Island Pier,36.69429,-75.92237,2.350,hindcast,yes,2.90,3.90,5.90,7.90,estimated
 VALM,Long Creek at Lynnhaven Marine,36.90562,-76.06817,1.200,hindcast,yes,2.10,2.60,3.60,4.60,estimated
+VALR,Laskin Rd,36.8525777,-76.0041177,1.450,hindcast,yes,2.20,3.10,4.00,5.50,estimated
+VASP,Western Branch Lynnhaven River at Saw Pen Point,36.8678067,-76.1201331,1.520,hindcast,yes,4.00,4.50,5.60,6.40,estimated
 VIMS,Virginia Institute of Marine Science at Gloucester Point,37.248188,-76.504634,1.530,hindcast,yes,2.47,2.97,3.47,3.97,NWS
 WACH,Atlantic Coast at Wachapreague (IN MLLW),37.6083333,-75.685,2.610,hindcast,yes,3.39,3.89,4.89,5.39,NWS
 WADC,Washington Channel at SW Waterfront (IN MLLW),38.873333333333,-77.021111111111,1.400,hindcast,yes,2.80,3.90,5.10,5.60,NWS

@@ -5,7 +5,7 @@ Oct 9-11, king tide weekend (2026). Catch the King 2026 flooding event 3 of 6, a
 StormSense 72-hour forecasts for every 6-hour cycle from 2026-10-08 00Z to 2026-10-12 18Z (the event's dates plus one day either side), with the gauges' observations. All heights are feet above NAVD88; times are UTC.
 
 - Cycles: 20; 0 with archived forecasts, 20 with hindcasts.
-- Stations with a forecast: 91; with observations: 91.
+- Stations with a forecast: 103; with observations: 103.
 
 ## Files
 

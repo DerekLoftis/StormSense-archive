@@ -5,7 +5,7 @@ Sep 26-Oct 1 (2026). Catch the King 2026 flooding event 2 of 6, as mapped by vol
 StormSense 72-hour forecasts for every 6-hour cycle from 2026-09-25 00Z to 2026-10-02 18Z (the event's dates plus one day either side), with the gauges' observations. All heights are feet above NAVD88; times are UTC.
 
 - Cycles: 32; 0 with archived forecasts, 32 with hindcasts.
-- Stations with a forecast: 90; with observations: 90.
+- Stations with a forecast: 98; with observations: 98.
 
 ## Files
 
