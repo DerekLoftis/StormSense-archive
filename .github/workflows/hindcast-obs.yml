@@ -1,7 +1,7 @@
 # Reads back the gauge records a hindcast needs from the sources a Claude session cannot reach (VDEM's map feed,
 # the Iowa Environmental Mesonet's archive of NWS hydrograph products for the NWPS gauges, the VIMS THREDDS
 # gauge, GreenStream's dashboard) and attaches them to the `hindcast-inputs` release as one tarball
-# (tools/hindcast_obs.py). Run by hand, and on a pull request that changes the reader.
+# (tools/hindcast_obs.py). Run by hand, and on a pull request that changes the reader (about 45 minutes).
 name: Hindcast observations
 
 on:
@@ -46,14 +46,14 @@ jobs:
           START: ${{ inputs.start || '2026-07-20' }}
           END: ${{ inputs.end || '2026-10-31' }}
           STATIONS: ${{ inputs.stations || '' }}
-          SOURCES: ${{ github.event_name == 'pull_request' && 'vdem' || inputs.sources }}
+          SOURCES: ${{ inputs.sources || '' }}
         run: python tools/hindcast_obs.py --start "$START" --end "$END" --out obs ${STATIONS:+--stations "$STATIONS"} ${SOURCES:+--sources "$SOURCES"}
       - name: Attach to the hindcast-inputs release
         env:
           GH_TOKEN: ${{ github.token }}
           START: ${{ inputs.start || '2026-07-20' }}
           END: ${{ inputs.end || '2026-10-31' }}
-          SOURCES: ${{ github.event_name == 'pull_request' && 'vdem' || inputs.sources }}
+          SOURCES: ${{ inputs.sources || '' }}
         run: |
           column -s, -t obs/report.csv | cut -c1-200
           NAME="hindcast_obs_${START}_${END}${SOURCES:+_${SOURCES//,/-}}.tar.gz"
