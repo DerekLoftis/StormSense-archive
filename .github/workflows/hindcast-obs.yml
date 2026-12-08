@@ -1,0 +1,58 @@
+# Reads back the gauge records a hindcast needs from the sources a Claude session cannot reach (VDEM's map feed,
+# the Iowa Environmental Mesonet's archive of NWS hydrograph products for the NWPS gauges, the VIMS THREDDS
+# gauge, GreenStream's dashboard) and attaches them to the `hindcast-inputs` release as one tarball
+# (tools/hindcast_obs.py). Run by hand, and on a pull request that changes the reader.
+name: Hindcast observations
+
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First day, e.g. 2026-07-20"
+        required: true
+        default: "2026-07-20"
+      end:
+        description: "Last day, e.g. 2026-10-24"
+        required: true
+        default: "2026-10-24"
+      stations:
+        description: "Only these stations (comma separated; empty for every station these sources serve)"
+        required: false
+        default: ""
+  pull_request:
+    paths: [tools/hindcast_obs.py, .github/workflows/hindcast-obs.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q numpy pandas websockets playwright
+          python -m playwright install --with-deps chromium
+      - name: Read the records
+        env:
+          START: ${{ inputs.start || '2026-07-20' }}
+          END: ${{ inputs.end || '2026-10-24' }}
+          STATIONS: ${{ inputs.stations || '' }}
+        run: python tools/hindcast_obs.py --start "$START" --end "$END" --out obs ${STATIONS:+--stations "$STATIONS"}
+      - name: Attach to the hindcast-inputs release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          START: ${{ inputs.start || '2026-07-20' }}
+          END: ${{ inputs.end || '2026-10-24' }}
+        run: |
+          column -s, -t obs/report.csv | cut -c1-200
+          NAME="hindcast_obs_${START}_${END}.tar.gz"
+          tar czf "$NAME" obs
+          gh release view hindcast-inputs >/dev/null 2>&1 || gh release create hindcast-inputs \
+            --title "Hindcast inputs" \
+            --notes "Gauge records read back for hindcasts of past events (tools/hindcast_obs.py): the sensors on VDEM's map, NWPS gauges from the Iowa Environmental Mesonet's HML archive, the VIMS THREDDS gauge and GreenStream's dashboard. ft above each station's MLLW, quality-controlled, six-minute."
+          gh release upload hindcast-inputs "$NAME" --clobber
