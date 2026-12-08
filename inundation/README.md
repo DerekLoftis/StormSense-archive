@@ -134,6 +134,16 @@ them in early 2026, year built for some, the site ZIP code, and no use codes. A 
 not from the localities' code tables, and the first flood map year is only set for Norfolk (elsewhere every assumed
 floor is 3 ft).
 
+Hampton (since 2026-12-08; Derek: "there should be one"): HRPDC's parcels carry no values for Hampton, but the city
+publishes its own on ArcGIS Online (services5.arcgis.com/cA4ofagPaJJ7qhEz): `ParcelRM_29Apr2025` (51,794 parcels with
+the Assessor's land, dwelling and total values and the site ZIP, last edited April 2026), the Assessor's
+`RealMaster` table (property class by parcel number: 38,817 "Residential 1 Family Dwelling", 2,386 townhouses, 238
+two-family) and `Building_Footprint` (85,555 footprints with the Assessor's dwelling data of October 2023: year
+built, stories, finished area, foundation). All three join on `LRSN`. A home is a 1 or 2 family dwelling or a
+townhouse (41,514 parcels); stories give the depth-damage curve (1: one story, 1.5 and up: two or more, "Split").
+VGIN's Hampton footprints (85,274) are the city's own, passed on, so the footprints themselves are unchanged. The
+values reach the map when Hampton is prepared again (`inundation.yml`, `prepare` = `hampton`).
+
 ## What the upriver and Northern Virginia localities publish
 
 Derek asked (28 Nov 2026) for storm drains and parcel values in the 20 localities added that day. Each locality's
@@ -362,7 +372,7 @@ python -m inundation.status --prepared prepared --name norfolk --site <StormSens
     locality's center (`page.home_gauge`, written into the prepared `static.json` by `site.home_page` on each build;
     none inside: the gauge nearest the center). Richmond opens on RICV and Prince George on JPHV (both had opened on
     Yorktown).
-  - "How to read this chart and map" opens over the page from a link at the bottom right of the plot (on the line
+  - "How to Read This Plot and Map" opens over the page from a link at the bottom right of the plot (on the line
     that ends "Times are US Eastern Time."; `#how-to-read` opens it on load), and the map's layer switches and key sit
     in a card under the plot, so the plot stays beside the map.
 
@@ -370,8 +380,8 @@ python -m inundation.status --prepared prepared --name norfolk --site <StormSens
   - One screen: on a computer, or a phone or tablet held sideways, the map and the plot fill the window (`body.fit`,
     added unless `embed=1` or `plot=1`); the counts are one line each, and what they and the plot's key leave out shows
     on hover. The gauge table (locality pages) and the localities table (the map of all localities) open in popups
-    from "Gauge table" / "Localities table" under the plot (`#gauges`, `#localities` open them on load), and the notes
-    that were under the plot and the map are in "How to read this chart and map". A phone held upright stacks the
+    from "Gauge Table" / "Localities Table" under the plot (`#gauges`, `#localities` open them on load), and the notes
+    that were under the plot and the map are in "How to Read This Plot and Map". A phone held upright stacks the
     counts two by two, then the map, then the plot. The plot's height follows its card (`plotChart` reads the chart's
     height).
   - The subtitle follows the view: the forecast views keep "Projected Storm Tide Impacts to Roadways and Buildings in
@@ -380,7 +390,7 @@ python -m inundation.status --prepared prepared --name norfolk --site <StormSens
     water levels at nearby gauges in the Gauge table under the plot" (the table is now a popup).
   - A water depth switch and a 0-100% transparency slider beside the other layer switches ("Rivers and bay" is the old
     "Water depth in the rivers, creeks and bay").
-  - "Copy link to this view" under the plot copies a link with the options below for the map as it is now.
+  - "Copy Link to This View" under the plot copies a link with the options below for the map as it is now.
 
 ### Link options
 
@@ -411,6 +421,16 @@ not case sensitive.
 | `plot` | `1` | map of all localities only: the plot and counts without the map (the ArcGIS Online app's embed) |
 
 ## The site and the map of all localities
+
+The water of the whole bay (Derek, 2026-12-08: the localities' pictures stopped at the edges of their frames, a seam
+in the open water): `bay.py` reads the CoNED topobathy at 32 m over the bay and the Virginia coast (36.1 to 39.1 N,
+77.6 to 75.3 W), keeps the bodies of 2 km2 or more whose bed is at or below an ordinary high tide (1.3 ft NAVD88, where
+the localities' bed scale starts) plus the ocean off the data, and colors the depth below that tide in the same
+eleven blues. The classes live in `data/bay_depth.png`; every site build writes them as Web Mercator tiles (zoom 6 to
+12, `bay/` with `tiles.json`), which both pages draw under the localities' own pictures with the "Water depth" and
+"Rivers and bay" switches and the transparency slider. It does not move with the forecast (the pictures over it do).
+Remake the grid with `python -m inundation.bay grid --parts <work dir>` (about 60 tiles of 3 GB are read one row in 32;
+about 20 minutes with 16 threads).
 
 `areas.csv` lists the localities (FIPS, the short name used in file names and URLs, the title, the region, and a
 `box` for a part of a locality, see "Counties that are mostly water"): Hampton Roads, the Middle Peninsula, the
@@ -467,7 +487,7 @@ The pages' Historical Floods menu lists them newest first (`history.events`).
 
 | Storm | Highest water at Sewells Point | Gauges with a record |
 |---|---|---|
-| 2026 Thanksgiving Day Nor'easter | 5.99 ft NAVD88 (7.60 ft MLLW), 2026-11-26 15:18Z | 68 (with 18 forecast runs; the Rappahannock at Fredericksburg crested at 8.62 ft on 27 Nov 13:42Z) |
+| 2026 Thanksgiving Nor'Easter | 5.99 ft NAVD88 (7.60 ft MLLW), 2026-11-26 15:18Z | 68 (with 18 forecast runs; the Rappahannock at Fredericksburg crested at 8.62 ft on 27 Nov 13:42Z) |
 | 2016 Hurricane Matthew | 4.25 ft NAVD88 (5.86 ft MLLW), 2016-10-09 06:54Z | 28 (16 USGS, 2 on an estimated NAVD88) |
 | 2012 Hurricane Sandy | 5.20 ft NAVD88 (6.81 ft MLLW), 2012-10-29 13:18Z | 14 (3 USGS, 2 on an estimated NAVD88) |
 | 2011 Hurricane Irene | 5.94 ft NAVD88 (7.55 ft MLLW), 2011-08-27 23:54Z | 17 (3 USGS, 5 on an estimated NAVD88) |
@@ -527,7 +547,7 @@ At each gauge's forecast peak (most between 4.9 and 6.1 ft NAVD88, about 14:30Z 
 | Newport News | 3.0 | 0.0 | 0.6 | 168 | 97 | $0.23M | 3.7 / 206 |
 | Virginia Beach (north of the Back Bay watershed) | 5.0 | 0.8 | 2.1 | 284 | 120 | $0.15M | 7.5 / 433 |
 | Portsmouth (no pipes published) | 6.0 | – | 1.2 | 424 | 211 | $0.79M | 7.5 / 525 |
-| Hampton (no assessed values found) | 26.3 | 1.3 | 6.0 | 2,090 | – | – | 33.3 / 2,649 |
+| Hampton (no assessed values found on 2026-11-26; the city's own since 2026-12-08) | 26.3 | 1.3 | 6.0 | 2,090 | – | – | 33.3 / 2,649 |
 | Chesapeake (north of the Great Bridge lock; pipe lines only) | 23.6 | 2.9 | 8.1 | 1,332 | 516 | $0.99M | 32.8 / 1,794 |
 | Suffolk (north of the Blackwater watershed; no pipes or values found) | 0.6 | – | 0.1 | 60 | – | – | 0.7 / 66 |
 | Isle of Wight County (no pipes found) | 1.4 | – | 0.3 | 18 | 5 | $0.09M | 1.6 / 25 |

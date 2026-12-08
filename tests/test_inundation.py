@@ -1222,3 +1222,15 @@ def test_home_gauge_prefers_noaa_inside(tmp_path):
     ring = [[[-76.40, 36.80], [-76.20, 36.80], [-76.20, 36.98], [-76.40, 36.98], [-76.40, 36.80]]]
     g = page.home_gauge(ring, str(tmp_path))
     assert g["id"] == "SWPT"
+
+
+def test_bay_classes_keep_large_bodies_and_color_depth():
+    pytest.importorskip("scipy")
+    from inundation import bay
+    dem = np.full((100, 100), 2.0, np.float32)          # land, m NAVD88
+    dem[10:70, 10:70] = -5.0                            # 3.7 km2 of open water: deeper than 10 ft below the tide
+    dem[10:70, 70:72] = 0.0                             # its shallow edge: 1.3 ft of water
+    dem[85:90, 85:90] = -1.0                            # a pond of 0.03 km2: left out
+    k = bay.classes(dem)
+    assert k[40, 40] == 11 and k[40, 71] == 3 and k[87, 87] == 0 and k[95, 5] == 0
+    assert bay.classes(np.full((10, 10), np.nan, np.float32)).max() == 0    # off the data west of the Atlantic: not water

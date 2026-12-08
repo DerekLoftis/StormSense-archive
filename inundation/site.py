@@ -216,6 +216,9 @@ def build(prepared, latest, out, log=print):
         fh.write('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
                  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
                  '</head>\n<body>\n' + html + "\n</body>\n</html>\n")
+    from . import bay
+    if os.path.exists(bay.GRID):          # the water of the whole bay under the localities' pictures (Derek, 2026-12-08)
+        bay.write_tiles(os.path.join(out, "bay"), log=log)
     log(f"{len(doc)} areas written to {out}")
     return doc
 

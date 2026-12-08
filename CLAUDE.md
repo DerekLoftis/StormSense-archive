@@ -348,8 +348,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 - Hampton Roads (since 2026-11-26): one `prep` per locality FIPS. `drainage_sources.json` has Norfolk, Newport
   News (`snap_m` 1: pipes stop 0.85 m short of the structures), Virginia Beach, Chesapeake and Hampton (lines only:
   `pipe_ends_open`); Portsmouth publishes inlets and manholes but no pipes, Suffolk nothing found. Values outside
-  Norfolk come from HRPDC's regional parcels (`_hrpdc` template in `value_sources.json`; none for Hampton, Poquoson,
-  Suffolk); homes are picked by zoning patterns (an assumption per city, not the cities' code tables). `ffe.py` uses
+  Norfolk come from HRPDC's regional parcels (`_hrpdc` template in `value_sources.json`; none for Poquoson, Suffolk;
+  Hampton's from the city's own ArcGIS Online parcels, Assessor table and footprints since 2026-12-08, joined on `LRSN`); homes are picked by zoning patterns (an assumption per city, not the cities' code tables). `ffe.py` uses
   HRPDC's elevation certificates (5,268 buildings, finished first floor NAVD88) instead of the assumed floor where a
   building has one. Cities over 1.2 billion cells (Virginia Beach) keep the DEM and results on disk (`spread.py`
   `store`). maps.nnva.gov goes down for minutes at a time around 3 AM ET: just run again. A HUC-12 no gauge measures is
@@ -402,13 +402,19 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 - Derek's asks of 2026-12-06 (both pages): a "View" menu opening on "Forecast peak"; the plot (and map, counts, slider)
   begins 24 hours before the forecast (`levels.json` `o` readings, `fi` forecast start, `f` before `fi` = readings with
   outages filled by the tide, `page.past_fill`); a locality's plot opens on a gauge inside it, NOAA first, then USGS,
-  nearest its center (`page.home_gauge`, `site.home_page`); "How to read this chart and map" is a dialog linked under
+  nearest its center (`page.home_gauge`, `site.home_page`); "How to Read This Plot and Map" is a dialog linked under
   the plot, and the map's layer switches and key are in a card under the plot.
 - Derek's asks of 2026-12-08 (both pages): the map and the plot fit one window (`body.fit`; tables and notes in popups,
   details on hover; phones upright stack map over plot); the subtitle follows the view (Scenario Viewer / Historical
   Flood Viewer); a water depth switch with a transparency slider; link options (`view`, `storm`, `level`, `datum`,
   `units`, `forecast`, `gauge`, `scope`, `basemap`, `water`, `transparency`, `rivers`, `boundaries`, `drains`, `play`;
   README "Link options": Derek shares these links with localities, so keep them stable) and "Copy link to this view".
+  Later that day: "Peak at Sewells Point", the storm "2026 Thanksgiving Nor'Easter", NAVD (not NAVD88) on labels, the
+  time line above the map, the plot's key and the italic disclaimer (StormSense™) each shrink to stay on one line
+  (`fits`), the left axis title "ft above NAVD" turned along the axis, navy link buttons centered under the plot
+  ("Gauge Table", "How to Read This Plot and Map", "Copy Link to This View"), the water depth key first in the key card,
+  and the bay-wide water layer (`bay.py`, `data/bay_depth.png`, tiles under `bay/` from every site build) under the
+  localities' pictures.
 - ArcGIS Online version (Derek, 2026-12-06: "a version that maintains all of the existing functionality of the current map
   that works on ArcGIS Online"; he chose an Experience Builder app on native layers): `inundation/agol/` (README.md there
   has the control-by-control table). `feeds.py` writes `forecast.gdb` (every run) and `reference.gdb` (only when its
@@ -421,7 +427,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   changes with `tools/inundation_app_preview.py` + `tools/dashboard_preview.js` against the real Experience Builder
   (experience.arcgis.com, allowed in Derek's environment since 2026-12-06). Sharing is Derek's.
 - Historical floods (`history.py`, `events/<id>/`): the 72 hours around the highest water at Sewells Point for the 2026
-  Thanksgiving Day Nor'easter (from the archived runs, with every forecast), Matthew 2016, Sandy 2012, Irene 2011,
+  Thanksgiving Nor'Easter (from the archived runs, with every forecast), Matthew 2016, Sandy 2012, Irene 2011,
   Nor'Ida 2009, Isabel 2003 and the 1933 Hurricane (NOAA CO-OPS, USGS since 2007; ft NAVD88; the menu lists them
   newest first, Derek 2026-11-27). Run tarballs made before 2026-11-27
   have `observed_ft` interpolated straight across a gauge's outage: `history.unbridged` takes those lines out. A gauge
