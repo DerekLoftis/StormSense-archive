@@ -51,7 +51,9 @@ jobs:
           cache: pip
 
       - name: Install
-        run: pip install -q -r requirements.txt
+        run: |
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium  # GreenStream's dashboard (stormsense/gsdash.py)
 
       - name: Build
         id: build
@@ -63,7 +65,7 @@ jobs:
         run: |
           set -o pipefail
           ARGS=""
-          if [ "$DRY" = true ]; then ARGS="--stations SWPT,JSFV,BRDH,CNRC,USLN-X,ALEV,JLMV,SLIM,VIMS,RESV,LABV,WNMV,USCB,HPKV,RGIV,HRLY,TPLD,WHLH,RPLP,NPHP,VAPH,BLDM,CHVM"; fi
+          if [ "$DRY" = true ]; then ARGS="--stations SWPT,JSFV,BRDH,CNRC,USLN-X,ALEV,JLMV,SLIM,VIMS,RESV,LABV,WNMV,USCB,HPKV,RGIV,HRLY,TPLD,WHLH,RPLP,NPHP,VAPH,BLDM,CHVM,CRAM,PRLL"; fi
           if [ "$RESCORE" = true ]; then ARGS="$ARGS --rescore-all"; fi
           python -m stormsense.build --latest site/latest --ensemble site/ensemble --work work $ARGS 2>&1 | tee build_log.txt
           cp build_log.txt site/latest/ && cp build_log.txt site/ensemble/
@@ -132,6 +134,19 @@ jobs:
           fi
           publish site/ensemble "$ENSEMBLE_REPO" || failed=1
           exit $failed
+
+      - name: Keep the automatic sensor flags
+        # stormsense/reliability.py carried data/flagged_auto.json forward in the build; commit it when a flag began or
+        # ended (or its run counts moved), so the next run, CREST and the inundation maps read the same list
+        if: steps.build.outcome == 'success' && github.event_name != 'pull_request'
+        run: |
+          git diff --quiet -- stormsense/data/flagged_auto.json && git ls-files --error-unmatch stormsense/data/flagged_auto.json >/dev/null 2>&1 && exit 0
+          git config user.name "stormsense-archive"
+          git config user.email "actions@users.noreply.github.com"
+          git add stormsense/data/flagged_auto.json
+          git commit -q -m "Automatic sensor flags $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i * 5)); done
+          echo "::warning title=sensor flags not saved::could not push stormsense/data/flagged_auto.json"
 
       - name: Keep the dry-run sites
         if: github.event_name == 'pull_request'

@@ -15,6 +15,10 @@ COLORS = {"primary": "#0b3954", "stormsense": "#00b8c4", "petss": "#d9480f", "et
           "baseline": "#868e96", "tide": "#adb5bd", "obs": "#1f4fbf"}
 
 
+# the station CREST opens on (Derek, 2026-12-06: Sewells Point, Virginia's longest running gauge)
+HOME = "SWPT"
+
+
 def _per_member(prefix, kind, label):
     return [(f"{prefix}_{m}", kind, f"{label}: {SHORT[m]}") for m in MAIN]
 
@@ -24,7 +28,8 @@ STATIONS = [
     ("period", "str", "Period"), ("best", "str", "Best guidance (id)"), ("best_name", "str", "Best guidance"),
     ("cone_pct", "float", "Observations inside the 10-90% band (%)"), ("obs_coverage_pct", "float", "Gauge record (%)"),
     ("runs", "int", "Forecasts scored"), ("events", "int", "Floods observed"), ("last_event", "str", "Latest flood"),
-    ("suspect_obs", "int", "Suspect gauge (1 = yes)"), ("verdict", "str", "Summary", 1000),
+    ("suspect_obs", "int", "Suspect gauge (1 = yes)"), ("flagged", "int", "Flagged sensor (1 = yes)"),
+    ("flag_note", "str", "Flag", 400), ("home", "int", "Opens first (1 = yes)"), ("verdict", "str", "Summary", 1000),
     ("crest_url", "str", "CREST page", 400), ("forecast_url", "str", "Latest forecast", 400),
 ] + _per_member("S", "float", "Skill S")
 
@@ -67,6 +72,7 @@ FORECASTS = [
     ("fc_peak_ft_mllw", "float", "Forecast peak (ft MLLW)"), ("fc_peak_time", "date", "Forecast peak time (UTC)"),
     ("fc_category", "str", "Flood category forecast"), ("fc_over_action_ft", "float", "Forecast peak above Action (ft)"),
     ("summary", "str", "Summary", 400), ("chart_url", "str", "Forecast chart", 400),
+    ("flagged", "int", "Flagged sensor (1 = yes)"), ("home", "int", "Opens first (1 = yes)"),
 ]
 
 CHANGES = [("date", "date", "Date"), ("label", "str", "Change"), ("detail", "str", "Detail", 1000)]

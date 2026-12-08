@@ -112,10 +112,10 @@ def network(layers, transform, src=None, snap=SNAP_M, protected=None):
     type_field = src.get("structure_type_field")
     valve_field, valve_words = src.get("valve_field"), [w.lower() for w in src.get("valve_words", [])]
 
-    xs, ys, is_open, edges = [], [], [], []
+    xs, ys, is_open, edges, kinds = [], [], [], [], []
 
-    def add(lon, lat, opening):
-        xs.append(lon); ys.append(lat); is_open.append(opening)
+    def add(lon, lat, opening, kind=""):
+        xs.append(lon); ys.append(lat); is_open.append(opening); kinds.append(kind)
         return len(xs) - 1
 
     n_struct = 0
@@ -126,7 +126,7 @@ def network(layers, transform, src=None, snap=SNAP_M, protected=None):
             opening = False
         if valve_field and _is(p.get(valve_field), valve_words):
             opening = False
-        add(c[0], c[1], opening); n_struct += 1
+        add(c[0], c[1], opening, str(p.get(type_field) or p.get("_layer") or "")); n_struct += 1
     n_pipe = 0
     ends = src.get("end_type_fields")                        # a county that names the structures on the pipes themselves
     none_words = [w.lower() for w in src.get("end_none_types", [])]
@@ -138,12 +138,12 @@ def network(layers, transform, src=None, snap=SNAP_M, protected=None):
     for f, part in _lines(layers.get("pipes", [])):
         # a pipe end with no structure on it is a free end; whether it is an opening is settled after snapping
         p = f["properties"]
-        a = add(part[0][0], part[0][1], end(p.get(ends[0])) if ends else None)       # drawn from the inflow end
-        b = add(part[-1][0], part[-1][1], end(p.get(ends[1])) if ends else None)     # to the outflow end
+        a = add(part[0][0], part[0][1], end(p.get(ends[0])) if ends else None, str(p.get(ends[0]) or "") if ends else "")   # drawn from the inflow end
+        b = add(part[-1][0], part[-1][1], end(p.get(ends[1])) if ends else None, str(p.get(ends[1]) or "") if ends else "")  # to the outflow end
         edges.append((a, b)); n_pipe += 1
     n_ditch = 0
     for f, part in _lines(layers.get("ditches", [])):
-        ids = [add(q[0], q[1], True) for q in part]          # an open channel: every vertex is at the surface
+        ids = [add(q[0], q[1], True, "\x00ditch") for q in part]   # an open channel: every vertex is at the surface
         edges += list(zip(ids[:-1], ids[1:])); n_ditch += 1
     if not xs:
         return None
@@ -180,7 +180,15 @@ def network(layers, transform, src=None, snap=SNAP_M, protected=None):
     size = np.bincount(net)
     pe = np.asarray(edges[:n_pipe], int).ravel() if n_pipe else np.zeros(0, int)         # how many pipe ends met a structure
     met = float((state[junction[pe]] >= 0).mean()) if len(pe) and n_struct else None
-    return {"x": jx, "y": jy, "net": net, "open": opening, "zone": zone,
+    kind = [""] * nj                                         # what the structure on each junction is called (for the map pages)
+    ditch = np.ones(nj, bool)                                # junctions made only of ditch vertices
+    for i, k in enumerate(kinds):
+        j = junction[i]
+        if k != "\x00ditch":
+            ditch[j] = False
+            if k and not kind[j]:
+                kind[j] = k
+    return {"x": jx, "y": jy, "net": net, "open": opening, "zone": zone, "free": free_end, "kind": kind, "ditch": ditch,
             "counts": {"structures": n_struct, "pipes": n_pipe, "ditches": n_ditch, "junctions": int(nj), "openings": int(opening.sum()),
                        "networks": int((size > 1).sum()), "cut_at_barriers": cut,
                        "pipe_ends_on_structures": None if met is None else round(met, 3), "snap_m": snap}}

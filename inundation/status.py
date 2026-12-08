@@ -27,6 +27,8 @@ from datetime import datetime, timezone
 
 import numpy as np
 
+from stormsense import flags as FL
+
 from . import FLOODED_FT, PONDED_FT
 
 M_PER_MILE = 1609.344
@@ -58,8 +60,20 @@ def parse_time(s):
     return datetime.strptime(s[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
 
 
+class Flagged(ValueError):
+    """A gauge whose sensor is flagged (stormsense/data/flagged.json): its levels are not used."""
+
+
+def flag_note(st):
+    f = FL.active(st)
+    return {"message": FL.MESSAGE, "since": f["since"].strftime("%Y-%m-%dT%H:%MZ")} if f else None
+
+
 def station_levels(site, st):
-    """Forecast (times, median, p10, p90) in ft NAVD88 and the last observation, from the published site."""
+    """Forecast (times, median, p10, p90) in ft NAVD88 and the last observation, from the published site.
+    Raises Flagged for a flagged sensor: its readings, and so its forecast, are not the water."""
+    if FL.active(st):
+        raise Flagged(f"{st}: sensor flagged ({FL.MESSAGE})")
     with open(os.path.join(site, "fore72", f"{st}_fore72_NAVD.json")) as fh:
         d = json.load(fh)
     if d.get("datum") != "NAVD88" or d.get("units") != "feet":
@@ -82,6 +96,12 @@ def station_levels(site, st):
             if r.get("water_level_ft") is not None:
                 out["obs_ft"], out["obs_time"] = float(r["water_level_ft"]), parse_time(r["date_time_z"])
                 break
+        # the hours before the forecast (Derek, 2026-12-06: the plot shows the last 24 hours observed, as the Latest and
+        # Ensemble charts do): readings, and the tide that fills an outage for the map (never drawn as observed)
+        rows = [r for r in o.get("data", []) if r.get("astro_tide_ft") is not None or r.get("water_level_ft") is not None]
+        out["past"] = {"t": [parse_time(r["date_time_z"]) for r in rows],
+                       "obs": np.array([np.nan if r.get("water_level_ft") is None else r["water_level_ft"] for r in rows], float),
+                       "tide": np.array([np.nan if r.get("astro_tide_ft") is None else r["astro_tide_ft"] for r in rows], float)}
     k = int(np.argmax(out["f"]))
     out.update(peak_ft=float(out["f"][k]), peak_time=out["t"][k], peak_p10_ft=float(out["p10"][k]), peak_p90_ft=float(out["p90"][k]))
     return out
@@ -91,7 +111,9 @@ def read_levels(site, stations, log=print):
     """({gauge: levels}, {gauge: the gauge it follows}, [gauges left out]) for the gauges an area is tethered to.
 
     A gauge the run published no forecast for (it is out, like Back River's after the Thanksgiving storm) follows
-    the nearest gauge that has one, so its roads and buildings are not silently counted dry. The pages say so."""
+    the nearest gauge that has one, so its roads and buildings are not silently counted dry. So does a flagged
+    sensor (Laskin Rd from 29 Nov 2026, Derek 2026-12-06), whose levels carry `flagged` for the pages to draw it
+    black. The pages say so."""
     levels, lost = {}, []
     for st in stations:
         try:
@@ -117,6 +139,10 @@ def read_levels(site, stations, log=print):
                 except Exception:
                     continue
                 follows[st] = k
+                if isinstance(e, Flagged):
+                    levels[st]["flagged"] = flag_note(st)
+                    log(f"{st}: sensor flagged; its roads and buildings follow {k}, {km:.1f} km away")
+                    break
                 log(f"{st}: no forecast in this run; its roads and buildings follow {k}, {km:.1f} km away")
                 break
             else:

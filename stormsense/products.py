@@ -15,7 +15,7 @@ from datetime import timedelta
 
 import numpy as np
 
-from . import charts as C, flood, skill as SK, station as STN
+from . import charts as C, flags as FL, flood, skill as SK, station as STN
 
 FORE72_HEAD = ["date_time_z", "astro_tide_ft", "surge_ft", "bias_ft", "residual_ft", "SSforecast_ft",
                "SSforecast_p10_ft", "SSforecast_p90_ft", "surge_p10_ft", "surge_p90_ft", "m30_ft"]
@@ -96,6 +96,7 @@ def fore72(site, st, info, d, grid, t0, cols, prim, cone, chances, m30, levels_m
               "SSforecast_p90_ft": p90, "surge_p10_ft": surge_lo, "surge_p90_ft": surge_hi,
               "m30_ft": np.full(len(grid), np.nan if m30 is None else m30)}
     out = {}
+    flag = FL.active(st, t0)
     for datum in datums_for(info, d):
         sh = shift_of(datum, info["navd88"])
         rows = [[iso(grid[i])] + [fmt(fields[h][i] + (sh if h in LEVELS else 0.0)) for h in FORE72_HEAD[1:]]
@@ -113,13 +114,16 @@ def fore72(site, st, info, d, grid, t0, cols, prim, cone, chances, m30, levels_m
                      flood_levels_ft=flood_lv or None,
                      flood_levels_estimated=[k for k in flood.CATEGORIES if k in estimated and k in flood_lv] or None,
                      chance_of_reaching_within_72h={k: round(v, 3) for k, v in (chances or {}).items()} or None,
-                     xhw_threshold_ft=None if thr is None else round(thr + sh, 2), xhw_peaks=peaks, **(extra or {}))
+                     xhw_threshold_ft=None if thr is None else round(thr + sh, 2), xhw_peaks=peaks,
+                     **({"flagged": {"message": FL.MESSAGE, "since": flag["since"].strftime("%Y-%m-%dT%H:%MZ"),
+                                     "reason": flag.get("reason", "")}} if flag else {}), **(extra or {}))
         write_json(base + ".json", FORE72_HEAD, rows, hdr)
         past = (lead >= -24) & (lead <= 0)
         tide_all = cols["astro_tide"]
         series = [
             {"data": C.pts(grid[past], cols["observed"][past] + sh, GRID_GAP), "type": "line", "color": "red", "name": "Observed",
              "lineWidth": 2, "zIndex": 4},
+            *flagged_obs(grid[past], cols, past, sh),
             {"data": C.pts(grid[past], tide_all[past] + sh), "type": "line", "color": "blue", "name": "Astronomic Tide"},
             {"data": C.pts(grid[past], cols["observed"][past] - tide_all[past], GRID_GAP), "type": "line", "color": C.RESIDUAL,
              "name": "Residual"},
@@ -136,7 +140,7 @@ def fore72(site, st, info, d, grid, t0, cols, prim, cone, chances, m30, levels_m
         ]
         lines, hat, hk = C.datum_lines(d, datum, info["navd88"], levels_mllw, chances, m30, estimated)
         C.page(base + ".html", f"72 Hour StormSense Forecast for {st}", t0, datum, series, lines, hat, hk,
-               guidance=f"{guidance}; shaded cone: {cone_label}")
+               guidance=f"{guidance}; shaded cone: {cone_label}", flag=FL.MESSAGE if flag else None)
     return out
 
 
@@ -156,13 +160,29 @@ def hindcast(site, prod, days, st, info, d, obs, tide_fn, levels_mllw, updated, 
         base = os.path.join(site, prod, f"{st}_{prod}_{datum}")
         write_csv(base + ".csv", HC_HEAD, rows)
         write_json(base + ".json", HC_HEAD, rows, header(st, prod, datum, updated, source))
-        series = [{"data": C.pts(t, v + sh, gap), "type": "line", "color": "red", "name": "Observed", "zIndex": 3},
+        # a flagged sensor's readings inside its flag in light gray, and no residual from them (Derek, 2026-12-07)
+        bad = FL.flagged_at(st, t) if FL.active(st, t_last) else np.zeros(len(t), bool)
+        vg, vb = np.where(bad, np.nan, v), np.where(bad, v, np.nan)
+        series = [{"data": C.pts(t, vg + sh, gap), "type": "line", "color": "red", "name": "Observed", "zIndex": 3},
+                  *([{"data": C.pts(t, vb + sh, gap), "type": "line", "color": FLAGGED_GRAY, "lineWidth": 2,
+                      "name": "Observed (flagged, not used)", "zIndex": 2}] if bad.any() else []),
                   {"data": C.pts(t, tide + sh), "type": "line", "color": "blue", "name": "Astronomic Tide"},
-                  {"data": C.pts(t, v - tide, gap), "type": "line", "color": C.RESIDUAL, "name": "Residual"}]
+                  {"data": C.pts(t, vg - tide, gap), "type": "line", "color": C.RESIDUAL, "name": "Residual"}]
         lines, hat, hk = C.datum_lines(d, datum, info["navd88"], levels_mllw, estimated=estimated)
         C.page(base + ".html", f"{days} Day StormSense Observations for {st}", t_last, datum, series, lines, hat, hk,
-               guidance=f"Observations: {source}")
+               guidance=f"Observations: {source}", flag=FL.MESSAGE if FL.active(st, t_last) else None)
     return True
+
+
+def flagged_obs(times, cols, sel, sh):
+    """A flagged sensor's own readings (Derek, 2026-12-07): drawn in light gray, not used by the forecast."""
+    if "observed_flagged" not in cols:
+        return []
+    return [{"data": C.pts(times, cols["observed_flagged"][sel] + sh, GRID_GAP), "type": "line", "color": FLAGGED_GRAY,
+             "name": "Observed (flagged, not used)", "lineWidth": 2, "zIndex": 3}]
+
+
+FLAGGED_GRAY = "#b5b5b5"
 
 
 # --- ens72 -----------------------------------------------------------------------------------------
@@ -175,6 +195,7 @@ def ens_series(grid, cols, sh, t0):
 
     s = [{"data": C.pts(g, col("observed"), GRID_GAP), "type": "line", "color": "red", "name": "Observed", "lineWidth": 3,
           "zIndex": 5},
+         *flagged_obs(g, cols, keep, sh),
          {"data": C.pts(g, col("astro_tide")), "type": "line", "color": "blue", "name": "Astronomic Tide",
           "lineWidth": 1, "dashStyle": "Dot"}]
     if "petss_p10" in cols:
@@ -214,4 +235,4 @@ def ens72(site, st, info, d, grid, t0, cols, notes, levels_mllw, tables, updated
             json.dump(doc, f, separators=(",", ":"))
         lines, hat, hk = C.datum_lines(d, datum, info["navd88"], levels_mllw, estimated=estimated)
         C.page(base + ".html", f"72 Hour StormSense Ensemble for {st}", t0, datum, ens_series(grid, cols, sh, t0),
-               lines, hat, hk, guidance=guide, after_html=below)
+               lines, hat, hk, guidance=guide, after_html=below, flag=FL.MESSAGE if FL.active(st, t0) else None)

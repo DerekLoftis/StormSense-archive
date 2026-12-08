@@ -14,7 +14,7 @@ pages afterwards (styler/add_datums.py in StormSense-latest):
   * every reference line's label hides or shows the line when clicked
   * the residual in StormSense cyan, the disclaimer and guidance line under the time axis, and
     the StormSense logo faded into the first corner no series crosses
-  * forecast high waters labelled "(XHW: 4.23)" (a series point with a dataLabel)
+  * forecast high waters labeled "(XHW: 4.23)" (a series point with a dataLabel)
 """
 import json
 import os
@@ -78,7 +78,7 @@ def logo_aspect():
 def datum_lines(d, datum, navd88, flood=None, chances=None, m30=None, estimated=()):
     """Reference lines for one chart. d: datums ft above MLLW; datum: 'MLLW' or 'NAVD'; navd88: NAVD88
     zero above MLLW; flood: {category: ft MLLW}; chances: {category: 0-1}; m30: ft MLLW; estimated: the
-    flood categories that are StormSense estimates, not NWS's own (labelled "Est. Action 2.40").
+    flood categories that are StormSense estimates, not NWS's own (labeled "Est. Action 2.40").
     Returns (lines, top, top name) in the chart's datum. MLLW charts: top is HAT (MHHW or MSL where a
     station has none), the HAT+n lines count from it, and the bottom is the line keyed LAT (MLLW where
     there is none). NAVD88 charts: top is the Action line (HAT where there is none), top name None (no
@@ -120,7 +120,7 @@ def datum_lines(d, datum, navd88, flood=None, chances=None, m30=None, estimated=
 
 
 def xhw_points(times, vals, idx):
-    """Line data with the points at idx labelled '(XHW: x.xx)'."""
+    """Line data with the points at idx labeled '(XHW: x.xx)'."""
     keep = set(int(i) for i in idx)
     out = []
     for i, (t, v) in enumerate(zip(times, vals)):
@@ -231,6 +231,9 @@ STYLER = r"""
     xa.setTitle({text: xa.options.title.text + '<br/><span style="font-size:10px;color:#6f6f6f">' + cfg.disclaimer +
                  '</span>' + (cfg.guidance ? '<br/><span style="font-size:10px;color:#14285a">' + cfg.guidance + '</span>' : '')});
     if (cfg.note) chart.setTitle(null, {text: cfg.note, style: {color: '#a05a00', fontSize: '11px'}});
+    // a flagged sensor (stormsense/data/flagged.json): the warning in black under the title
+    if (cfg.flag) chart.setTitle(null, {text: '<span style="background:#000000;color:#ffffff;padding:3px 10px;border-radius:3px">&#9873; ' +
+                                         cfg.flag + '</span>', useHTML: true, style: {fontSize: '12px', fontWeight: 'bold'}});
 
     // faded logo in the first corner that no visible series crosses
     if (cfg.logo) {
@@ -264,10 +267,10 @@ STYLER = r"""
 
 
 def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, guidance=None, note=None,
-         jsdir="../jslib", after_html="", page_title=None):
+         jsdir="../jslib", after_html="", page_title=None, flag=None):
     """Write one chart page. t_last: time of the latest observation (x-axis title); datum: 'MLLW' or
     'NAVD'; series: Highcharts series dicts; lines: datum_lines() output; after_html: HTML placed
-    below the chart (e.g. skill tables)."""
+    below the chart (e.g. skill tables); flag: the warning of a flagged sensor (flags.MESSAGE), shown under the title."""
     label, tz = local_label(t_last)
     option = {
         "chart": {"renderTo": "container", "zoomType": "x", "height": 560},
@@ -280,7 +283,7 @@ def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, gui
         "yAxis": {"title": {"text": "Water Level (feet above %s)" % ("MLLW" if datum == "MLLW" else "NAVD88")}},
     }
     cfg = {"lines": lines, "hat": hat, "hatName": hat_name, "hatSteps": HAT_STEPS, "latSteps": LAT_STEPS, "style": STYLE, "disclaimer": DISCLAIMER,
-           "residual": RESIDUAL, "guidance": guidance, "note": note,
+           "residual": RESIDUAL, "guidance": guidance, "note": note, "flag": flag,
            "marginRight": 136 if any(str(l.get("name", "")).startswith("Est. ") for l in lines) else 112,
            "logo": f"{jsdir}/stormsense_logo.png", "logoAspect": logo_aspect()}
     scripts = "\n".join(f'<script src="{jsdir}/{s}"></script>' for s in SCRIPTS)

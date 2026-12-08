@@ -1,0 +1,480 @@
+lat,lon,name,nwps_lid,usgs_site,water_body,county,operator,type,reporting,vdem
+38.7933,-77.2181,Accotink Creek at Lake Accotink near Springfield,LACV2,,Accotink Creek,Fairfax,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+38.8461,-77.2375,Accotink Creek at Woodburn Road / Strathmeade Springs,WBAV2,,Accotink Creek,Fairfax,Not stated on NWPS,Stream,Yes,No
+38.8128,-77.2286,Accotink Creek near Annandale,ANAV2,01654000,Accotink Creek,Fairfax,USGS,Stream,Yes,No
+36.6794,-78.3269,Allen Creek at BOYDTON-ALLEN CREEK,ALKV2,02079640,Allen Creek,Mecklenburg,USGS,Stream,Yes,No
+36.5973,-79.404,Apple Branch at Goodyear Blvd in Danville,DABV2,,Apple Branch,City of Danville,VDEM,Stream,Yes,Yes
+37.3069,-78.3889,Appomattox River at Farmville,FRMV2,02039500,Appomattox River,Cumberland,USGS,Stream,Yes,No
+37.225,-77.4756,Appomattox River at Matoaca,MTCV2,02041650,Appomattox River,Chesterfield,USGS,Stream,Yes,No
+37.4214,-77.8592,Appomattox River at Mattoax,MTXV2,02040000,Appomattox River,Amelia,USGS,Stream,Yes,No
+37.1955,-77.7939,Appomattox River at Namozine Creek at Rt 625 near Hebron,NCHV2,,Appomattox River,Amelia,VDEM,Stream,Yes,Yes
+37.3181,-77.8017,Appomattox River at ROUTE 602 NEAR MANNBORO,MNBV2,02040892,Appomattox River,Chesterfield,USGS,Stream,Yes,No
+37.4277,-78.1974,Appomattox River near Stony Point Mills,SPMV2,,Appomattox River,Amelia,VDEM,Stream,Yes,Yes
+37.3372,-78.5195,Appomattox River near Tuggle,APPV2,,Appomattox River,Prince Edward,VDEM,Stream,Yes,Yes
+38.4903,-77.4339,Aquia Creek near Garrisonville,GACV2,01660400,Aquia Creek,Stafford,USGS,Stream,Yes,No
+37.3926,-79.0411,Archer Creek near Kelly,ARCV2,,Archer Creek,Campbell,VDEM,Stream,Yes,Yes
+36.7764,-75.9844,Ashville Bridge Creek at Old Dam Neck Road,ACOV2,,Ashville Bridge Creek,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+36.7317,-75.9847,Ashville Bridge Creek at Sandbridge Road,ACSV2,,Ashville Bridge Creek,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+36.5906,-75.993,Back Bay at Back Bay Landing,BBLV2,,Back Bay,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+38.1903,-79.8119,Back Creek (Bath Co. VA) at Sunrise (blw PSS),SUNV2,02011470,Back Creek (Bath Co. VA),Bath,USGS,Stream,Yes,No
+38.0694,-79.8972,Back Creek (Bath Co. VA) near Mountain Grove,BKCV2,02011500,Back Creek (Bath Co. VA),Bath,USGS,Stream,Yes,No
+38.2453,-79.7686,Back Creek (Bath Co. VA) near Sunrise (abv PSS),BKSV2,02011460,Back Creek (Bath Co. VA),Bath,USGS,Stream,Yes,No
+37.4517,-79.7835,Back Creek at Camp Bethel,LITV2,,Back Creek,Botetourt,VDEM,Stream,Yes,Yes
+37.9806,-78.9533,Back Creek at Sherando,BCSV2,,Back Creek,Augusta,Not stated on NWPS,Stream,Yes,No
+37.2275,-79.8683,Back Creek near Dundee,BCKV2,02056650,Back Creek,Roanoke,USGS,Stream,Yes,No
+39.2603,-78.3336,Back Creek near Gore,BCGV2,,Back Creek,Frederick,VDEM,Stream,Yes,Yes
+38.8039,-77.1283,Backlick Run at Armistead Boothe Park,ABPV2,,Backlick Run,City of Alexandria,Not stated on NWPS,Stream,Yes,No
+38.8033,-77.1339,Backlick Run at Van Dorn Street in Alexandria,BLRV2,,Backlick Run,City of Alexandria,Not stated on NWPS,Stream,Yes,No
+36.7764,-78.9161,Banister River at Halifax,HALV2,02077000,Banister River,Pittsylvania,USGS,Stream,Yes,No
+38.6556,-78.0742,Battle Run near Laurel Mills,LRLV2,01662800,Battle Run,Rappahannock,USGS,Stream,Yes,No
+36.6417,-82.1114,Beaver Creek (VA) above Beaver Creek Dam (HW) near Bristol 3ENE,BCLV2,,Beaver Creek,Washington,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+36.6317,-82.1339,Beaver Creek (VA) at Bristol,BCBV2,03478400,Beaver Creek,City of Bristol,USGS,Stream,Yes,No
+36.6315,-81.7903,Beaverdam Creek at Damascus,BVDV2,,Beaverdam Creek,Washington,VDEM,Stream,Yes,Yes
+39.0378,-77.7222,Beaverdam Creek near Mountville,MUVV2,01643880,Beaverdam Creek,Loudoun,USGS,Stream,Yes,No
+37.2515,-81.2714,Beaverpond Creek at Bluefield,BPCV2,,Beaverpond Creek,Tazewell,VDEM,Stream,Yes,Yes
+37.4804,-79.7873,Bechner Branch at Buchanan,SLOV2,,Bechner Branch,Botetourt,VDEM,Stream,Yes,Yes
+36.6798,-75.984,Beggars Bridge Creek near Dawley Corners,BGCV2,0204300267,Beggars Bridge Creek,City of Virginia Beach,USGS,Wind-driven tidewater (no lunar tide),Yes,No
+36.8959,-82.0266,Big Cedar Creek 1E Lebanon,IGCV2,,Big Cedar Creek 1E Lebanon,Russell,VDEM,Stream,Yes,Yes
+36.988,-80.5187,Big Indian Creek near Copper Valley,FICV2,03169771,Big Indian Creek,Floyd,Virginia DEQ,Stream,Yes,No
+36.6483,-82.5535,Big Moccasin Creek at Gate City,BMCV2,,Big Moccasin Creek,Scott,VDEM,Stream,Yes,Yes
+37.2083,-79.3039,Big Otter River near Evington,EVGV2,02061500,Big Otter River,Campbell,USGS,Stream,Yes,No
+36.7606,-80.6223,Big Reed Island Creek at Silverleaf Road,BISV2,,Big Reed Island Creek,Carroll,VDEM,Stream,Yes,Yes
+36.7432,-75.9549,Black Gut Canal at Sandbridge Road,BGUV2,,Black Gut Canal,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),No,No
+36.7419,-80.0024,Blackberry Creek near Bassett,BLBV2,,Blackberry Creek,Henry,VDEM,Stream,Yes,Yes
+36.6077,-76.0846,Blackwater Creek at Blackwater Trading Post,BTPV2,,Blackwater Creek,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+36.7625,-76.8986,Blackwater River (VA) above Franklin,FKNV2,02049500,Blackwater River,Southampton,USGS,Stream,Yes,No
+37.025,-76.875,Blackwater River (VA) at Dendron,DNDV2,02047500,Blackwater River,Surry,USGS,Stream,Yes,No
+36.9064,-76.8203,Blackwater River (VA) near ZUNI,ZUNV2,02047783,Blackwater River,Isle of Wight,USGS,Stream,Yes,No
+37.0247,-80.0231,Blackwater River below Callaway,BCYV2,,Blackwater River,Franklin,VDEM,Stream,Yes,Yes
+37.045,-79.8444,Blackwater River near Rocky Mount,BLAV2,02056900,Blackwater River,Franklin,USGS,Stream,Yes,No
+37.2714,-81.305,Bluestone River at Falls Mills,BRVV2,03177710,Bluestone River,Tazewell,USGS,Stream,Yes,No
+37.4872,-77.445,Broad Rock Creek at Rt 1 at Richmond,RCBV2,,Broad Rock Creek,City of Richmond,VDEM,Stream,Yes,Yes
+38.6984,-77.4854,Broad Run at Brentsville Road,ODBV2,,Broad Run,Prince William,Prince William County,Stream,Yes,No
+38.7805,-77.6721,Broad Run at Buckland,BKLV2,,Broad Run,Prince William,VT Occoquan Monitoring Laboratory,Stream,No,No
+38.7372,-77.5346,Broad Run at Nokesville Road (VA-28),BRRV2,,Broad Run,Prince William,Prince William County,Stream,No,No
+38.7609,-77.6191,Broad Run at Rollins Ford Road,RFRV2,,Broad Run,Prince William,Prince William County,Stream,Yes,No
+38.7494,-77.5633,Broad Run near Bristow,BRSV2,,Broad Run,Prince William,VT Occoquan Monitoring Laboratory,Stream,No,No
+39.0464,-77.4325,Broad Run near Sterling,LRGV2,01644280,Broad Run,Loudoun,USGS,Stream,Yes,No
+38.7442,-77.4367,Buckhall Branch at Signal Hill Road,BBSV2,,Buckhall Branch,Prince William,Prince William County,Stream,Yes,No
+37.2569,-78.4867,Buffalo Creek (VA) near HAMPDEN SYDNEY,BFCV2,02039000,Buffalo Creek,Prince Edward,USGS,Stream,Yes,No
+37.7457,-79.5264,Buffalo Creek at Murat,MURV2,,Buffalo Creek,Rockbridge,VDEM,Stream,Yes,Yes
+37.4054,-79.8889,Buffalo Creek at Troutville,TRUV2,,Buffalo Creek,Botetourt,VDEM,Stream,Yes,Yes
+38.8896,-77.5701,Bull Run near Catharpin,CTHV2,,Bull Run,Prince William,VT Occoquan Monitoring Laboratory,Stream,No,No
+38.8031,-77.4497,Bull Run near Manassas Park,MPBV2,,Bull Run,Fairfax,VT Occoquan Monitoring Laboratory,Stream,No,No
+38.1953,-79.5706,Bullpasture River at Williamsville,BPRV2,02015700,Bullpasture River,Bath,USGS,Stream,Yes,No
+36.8074,-80.5388,Burkes Fork at Bolt Mill RD near Dugspur,FBFV2,03167217,Burkes Fork,Floyd,Virginia DEQ,Stream,Yes,No
+37.9878,-79.4939,Calfpasture River at Goshen,GOHV2,02020500,Calfpasture River,Rockbridge,USGS,Stream,Yes,No
+38.2304,-79.3447,Calfpasture River near Deerfield,CALV2,,Calfpasture River,Augusta,Not stated on NWPS,Stream,Yes,No
+38.8064,-77.11,Cameron Run at Alexandria,ACRV2,,Cameron Run,City of Alexandria,USGS,Stream,No,No
+38.8044,-77.1061,Cameron Run at Eisenhower Avenue in Alexandria,CRPV2,01653000,Cameron Run,City of Alexandria,USGS,Stream,Yes,No
+37.3511,-79.9417,Carvin's Creek at Lee Highway,CAVV2,,Carvin's Creek,Roanoke,VDEM,Stream,Yes,Yes
+37.4681,-80.0053,Catawba Creek near Catawba,CTWV2,02018500,Catawba Creek,Botetourt,USGS,Stream,Yes,No
+37.5077,-79.9032,Catawba Creek near Howell Mills,NTFV2,,Catawba Creek,Botetourt,VDEM,Stream,Yes,Yes
+38.8497,-77.6385,Catharpin Creek at US-15,CCUV2,,Catharpin Creek,Prince William,Prince William County,Stream,Yes,No
+39.255,-77.5767,Catoctin Creek at Taylorstown,TAYV2,01638480,Catoctin Creek,Loudoun,USGS,Stream,Yes,No
+39.0811,-78.3297,Cedar Creek (VA) near Winchester,WCCV2,01634500,Cedar Creek,Frederick,USGS,Stream,Yes,No
+38.6872,-77.4912,Cedar Run at Bristow Road,DRCV2,,Cedar Run,Prince William,Prince William County,Stream,Yes,No
+38.6151,-77.5534,Cedar Run near Aden,ADEV2,,Cedar Run,Prince William,VT Occoquan Monitoring Laboratory,Stream,Yes,No
+38.6367,-77.6253,Cedar Run near Catlett,CDRV2,01656000,Cedar Run,Fauquier,USGS,Stream,Yes,No
+36.6458,-80.9194,Chestnut Creek at Galax,CCKV2,03165000,Chestnut Creek,City of Galax,USGS,Stream,Yes,No
+37.4361,-77.0611,Chickahominy River near Providence Forge,CKHV2,02042500,Chickahominy River,New Kent,USGS,Stream,Yes,No
+38.1132,-79.0116,Christians Creek at Brand,CCBV2,,Christians Creek,Augusta,Not stated on NWPS,Stream,Yes,No
+36.6625,-82.12,Clear Creek (VA) above Clear Creek Lake near Bristol VA,CCLV2,,Clear Creek,Washington,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+36.9955,-81.9434,Clinch River at Blackford,CLIV2,,Clinch River,Russell,VDEM,Stream,Yes,Yes
+36.9447,-82.155,Clinch River at Cleveland,CLVV2,03524000,Clinch River,Russell,USGS,Stream,Yes,No
+36.8313,-82.4621,Clinch River at Dungannon,DNGV2,,Clinch River,Scott,VDEM,Stream,Yes,Yes
+36.7661,-82.5825,Clinch River at Ft Blackmore,FTBV2,,Clinch River,Scott,Not stated on NWPS,Stream,No,No
+37.1349,-81.5154,Clinch River at North Tazewell,NTWV2,,Clinch River,Tazewell,VDEM,Stream,Yes,Yes
+37.0861,-81.7811,Clinch River near Richlands,RLRV2,03521500,Clinch River,Tazewell,USGS,Stream,Yes,No
+36.648,-82.7492,Clinch River near Speers Ferry,SFYV2,03527000,Clinch River,Scott,USGS,Stream,Yes,No
+37.7626,-79.5503,Colliers Creek at Effinger,NOHV2,,Colliers Creek,Rockbridge,VDEM,Stream,Yes,Yes
+38.9644,-77.3175,Colvin Run at Lake Fairfax near Reston,LFFV2,,Colvin Run,Fairfax,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+38.3679,-78.4293,Conway River at Kinderhook Road,CRKV2,,Conway River,Madison,VDEM,Stream,Yes,Yes
+38.0456,-79.6541,Cowpasture River at McClung,CRMV2,,Cowpasture River,Bath,VDEM,Stream,Yes,Yes
+37.7917,-79.7594,Cowpasture River near Clifton Forge,COWV2,02016000,Cowpasture River,Alleghany,USGS,Stream,Yes,No
+37.5359,-80.0341,Craig Creek above Camp Easterseals,CCIV2,,Craig Creek,Craig,VDEM,Stream,Yes,Yes
+37.4515,-80.1127,Craig Creek at Broad Run near New Castle,ABBV2,,Craig Creek,Craig,VDEM,Stream,Yes,Yes
+37.6658,-79.9114,Craig Creek at Parr,CRGV2,02018000,Craig Creek,Botetourt,USGS,Stream,Yes,No
+37.0597,-82.4944,Cranes Nest River at Darwin,DARV2,,Cranes Nest River,Wise,Not stated on NWPS,Stream,No,No
+37.124,-82.4388,Cranes Nest River near Clintwood,CNRV2,03208950,Cranes Nest River,Dickenson,USGS,Stream,Yes,No
+36.8155,-81.1979,Cripple Creek near Speedwell,SPDV2,,Cripple Creek,Wythe,VDEM,Stream,Yes,Yes
+37.1207,-78.0844,Crystal Lake Dam near Nottoway Court House,CLDV2,,Crystal Lake Dam,Nottoway,VDEM,"Lake, reservoir or pond",Yes,Yes
+37.0792,-78.7639,Cub Creek at Phenix,CUBV2,02065500,Cub Creek,Charlotte,USGS,Stream,Yes,No
+38.8208,-77.4667,Cub Run near Centreville,CRCV2,,Cub Run,Fairfax,VT Occoquan Monitoring Laboratory,Stream,No,No
+36.7838,-75.9639,Dam Neck Canal at Dam Neck Annex,DNCV2,,Dam Neck Canal,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),No,No
+36.5899,-79.4126,Dan River at Central Blvd in Danville,DCBV2,,Dan River,City of Danville,VDEM,Stream,Yes,Yes
+36.6422,-79.0897,Dan River at Paces,PCEV2,02075500,Dan River,Halifax,USGS,Stream,Yes,No
+36.5872,-79.3826,Dan River at Riverwalk Trail in Danville,DRIV2,,Dan River,City of Danville,VDEM,Stream,No,Yes
+36.5784,-79.4314,Dan River at Robertson Bridge in Danville,DROV2,,Dan River,City of Danville,VDEM,Stream,Yes,Yes
+36.6933,-78.9006,Dan River at South Boston,SBNV2,02076000,Dan River,Halifax,USGS,Stream,Yes,No
+36.5625,-79.37,Dan River at STP near Danville,DVLV2,02075045,Dan River,Pittsylvania,USGS,Stream,Yes,No
+38.9597,-77.1761,Dead Run near McLean,MDRV2,01646305,Dead Run,Fairfax,USGS,Stream,Yes,No
+37.1943,-78.0091,Deep Creek at Rt 611 near Denaro,DCDV2,,Deep Creek,Nottoway,VDEM,Stream,Yes,Yes
+37.2831,-77.87,Deep Creek near MANNBORO,DECV2,02041000,Deep Creek,Amelia,USGS,Stream,Yes,No
+38.8847,-77.3328,Difficult Run above Fox Lake near Fairfax,FFDV2,01645704,Difficult Run,Fairfax,USGS,"Lake, reservoir or pond",Yes,No
+38.9528,-77.2911,Difficult Run at Browns Mill Road / Wolf Trap,DRBV2,,Difficult Run,Fairfax,Not stated on NWPS,Stream,Yes,No
+38.9758,-77.2461,Difficult Run near Great Falls,GFLV2,01646000,Difficult Run,Fairfax,USGS,Stream,Yes,No
+37.2388,-81.9127,Dismal Creek at Pilgrims Knob,DMLV2,,Dismal Creek,Buchanan,Not stated on NWPS,Stream,Yes,No
+36.9085,-80.339,Dodd Creek at Floyd,FDFV2,,Dodd Creek,Floyd,VDEM,Stream,Yes,Yes
+37.6336,-76.6967,Dragon Swamp near MASCOT,DGSV2,01669520,Dragon Swamp,King And Queen,USGS,Stream,Yes,No
+39.1925,-78.0686,Dry Marsh Run near Berryville,BERV2,01616100,Dry Marsh Run,Clarke,USGS,Stream,Yes,No
+37.8028,-80.0472,Dunlap Creek near Covington,DLPV2,02013000,Dunlap Creek,Alleghany,USGS,Stream,Yes,No
+38.6509,-77.2624,Easy Creek at Prince William Parkway,ECPV2,,Easy Creek,Prince William,Prince William County,Stream,Yes,No
+36.5867,-79.3789,Fall Creek at River Street in Danville,DFCV2,,Fall Creek,City of Danville,VDEM,Stream,Yes,Yes
+37.461,-77.4661,Falling Creek at Hopkins Rd near Ampt Hill,FHRV2,,Falling Creek,Chesterfield,VDEM,Stream,Yes,Yes
+37.4705,-77.6292,Falling Creek at Lucks Lane near Lake Crystal Farms,FCLV2,,Falling Creek,Chesterfield,VDEM,"Lake, reservoir or pond",Yes,Yes
+37.4501,-77.5111,Falling Creek at Turner Road near Ampt Hill,FCTV2,,Falling Creek,Chesterfield,VDEM,Stream,Yes,Yes
+37.1269,-78.9597,Falling River near Naruna,FLRV2,02064000,Falling River,Campbell,USGS,Stream,Yes,No
+37.5981,-77.8197,Fine Creek near FINE CREEK MILLS,FNCV2,02036500,Fine Creek,Powhatan,USGS,Stream,Yes,No
+38.7913,-77.4763,Flat Branch at Ben Lomond Park,FBPV2,,Flat Branch,City of Manassas Pk,Prince William County,Stream,Yes,No
+38.7896,-77.4756,Flat Branch near Unnamed Tributary at Amherst Drive,UTFV2,,Flat Branch,Prince William,Prince William County,Stream,Yes,No
+37.4139,-77.9603,Flat Creek at Rt 609 near Fieldstown,FCFV2,,Flat Creek,Amelia,VDEM,Stream,Yes,Yes
+38.8822,-77.4319,Flatlick Branch at Chantilly,CTYV2,01656903,Flatlick Branch,Fairfax,USGS,Stream,Yes,No
+38.8433,-77.0858,Four Mile Run at Alexandria,AFRV2,01652500,Four Mile Run,Arlington,USGS,Stream,Yes,No
+38.8863,-77.1635,Four Mile Run at HWY 29,FMHV2,01652090,Four Mile Run,City of Falls Church,USGS,Stream,Yes,No
+37.2411,-79.9221,Garnand Branch at Garden City in Roanoke,RGBV2,,Garnand Branch,City of Roanoke,City of Roanoke,Stream,No,No
+37.2845,-79.9013,Glade Creek at Gus Nicks Blvd in Roanoke,RGCV2,,Glade Creek,City of Roanoke,City of Roanoke,Stream,Yes,No
+37.335,-79.8587,Glade Creek at Smith Cemetary,TKSV2,,Glade Creek,Roanoke,VDEM,Stream,Yes,Yes
+37.3659,-79.818,Glade Creek Tributary at Blue Ridge,GLEV2,,Glade Creek Tributary,Botetourt,VDEM,Stream,Yes,Yes
+37.0939,-80.2073,Goose Creek at Route 653 near Crockett Spring,FGCV2,02053730,Goose Creek,Floyd,Virginia DEQ,Stream,Yes,No
+37.1731,-79.5206,Goose Creek near Huddleston,HDSV2,02059500,Goose Creek,Bedford,USGS,Stream,Yes,No
+39.0194,-77.5778,Goose Creek near Leesburg,LEEV2,01644000,Goose Creek,Loudoun,USGS,Stream,Yes,No
+38.9864,-77.7969,Goose Creek near Middleburg,MDLV2,01643700,Goose Creek,Loudoun,USGS,Stream,Yes,No
+36.8795,-80.5892,Greasy Creek near Indian Valley,FGIV2,,Greasy Creek,Floyd,Virginia DEQ,Stream,Yes,No
+36.5933,-76.3844,Great Dismal Swamp Canal near Arbuckle Landing,DSMV2,,Great Dismal Swamp Canal,City of Chesapeake,USACE,Stream,Yes,No
+36.595,-76.4392,Great Dismal Swamp Canal near Feeder Ditch East of Lake Drummond,LKDV2,,Great Dismal Swamp Canal,City of Chesapeake,USACE,"Lake, reservoir or pond",No,No
+36.9292,-82.4564,Guest River at Coeburn,GSTV2,,Guest River,Wise,Not stated on NWPS,Stream,No,No
+36.9552,-82.6113,Guest River at Esserville,GSEV2,,Guest River,Wise,VDEM,Stream,Yes,Yes
+36.9357,-82.4866,Guest River at Riverview,GSRV2,,Guest River,Wise,VDEM,Stream,Yes,Yes
+38.9143,-78.1857,Happy Creek at Front Royal,HCFV2,,Happy Creek,Warren,VDEM,Stream,Yes,Yes
+37.8125,-78.4556,Hardware River below BRIERY RUN NR SCOTTSVILLE,HWRV2,02030000,Hardware River,Fluvanna,USGS,Stream,Yes,No
+37.4853,-79.1667,Harris Creek below Route 130 near Monroe,HCRV2,02025652,Harris Creek,Amherst,USGS,Stream,Yes,No
+37.2397,-77.3629,Harrison Creek near Fort Gregg-Adams,HCGV2,,Harrison Creek,City of Petersburg,VDEM,Stream,Yes,Yes
+38.5917,-77.9653,Hazel River at Rixeyville,RXYV2,01663500,Hazel River,Culpeper,USGS,Stream,Yes,No
+38.5323,-78.1201,Hazel River at Sperryville Pike,HRPV2,,Hazel River,Culpeper,Not stated on NWPS,Stream,Yes,No
+36.7329,-75.9711,Hell Point Creek at Sandbridge Road,HPCV2,,Hell Point Creek,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+39.2144,-78.2883,Hogue Creek near Hayfield,HFDV2,01613900,Hogue Creek,Frederick,USGS,Stream,Yes,No
+37.4153,-78.6361,Holiday Creek at nr. Andersonville,HLCV2,02038850,Holiday Creek,Appomattox,USGS,Stream,Yes,No
+38.8308,-77.1347,Holmes Run at Alexandria / Fairfax Border,DKNV2,,Holmes Run,City of Alexandria,Not stated on NWPS,Stream,No,No
+38.87,-77.2128,Holmes Run at Fairview Lake,FVLV2,,Holmes Run,Fairfax,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+38.82,-77.1278,Holmes Run at Van Dorn Street,HRVV2,,Holmes Run,City of Alexandria,Not stated on NWPS,Stream,No,No
+38.4706,-79.1428,Hone Quarry Run above Hone Quarry Dam,HQDV2,,Hone Quarry Run,Augusta,Not stated on NWPS,"Lake, reservoir or pond",No,No
+37.5644,-79.2478,Horsley Creek at Pedlar Mills,HPMV2,,Horsley Creek,Amherst,VDEM,Stream,Yes,Yes
+37.288,-79.9792,Hortons Branch at Forest Park Elementary in Roanoke,RHBV2,,Hortons Branch,City of Roanoke,City of Roanoke,Stream,Yes,No
+38.5418,-78.2438,Hughes River at F.T. Valley Road,HRFV2,,Hughes River,Madison,VDEM,Stream,Yes,Yes
+36.5429,-78.9631,Hyco River at Alton,HRAV2,,Hyco River,Halifax,VDEM,Stream,Yes,Yes
+37.7886,-80.0008,Jackson River at Covington,CVGV2,02013100,Jackson River,Alleghany,USGS,Stream,Yes,No
+37.8767,-79.9775,Jackson River at Falling Spring,FLGV2,02012500,Jackson River,Alleghany,USGS,Stream,Yes,No
+37.9458,-79.9542,Jackson River at Gathright Dam,GDMV2,,Jackson River,Alleghany,Not stated on NWPS,"Lake, reservoir or pond",No,No
+38.0422,-79.8817,Jackson River near Bacova,BCVV2,02011400,Jackson River,Bath,USGS,Stream,Yes,No
+37.5361,-78.8297,James River (VA) at Bent Creek,BECV2,02026000,James River,Nelson,USGS,Stream,Yes,No
+37.7102,-78.3025,James River (VA) at Bremo Bluff,BREV2,,James River,Fluvanna,VDEM,Stream,Yes,Yes
+37.5306,-79.6792,James River (VA) at Buchanan,BNNV2,02019500,James River,Botetourt,USGS,Stream,Yes,No
+37.6708,-78.0861,James River (VA) at Cartersville,CARV2,02035000,James River,Goochland,USGS,Stream,Yes,No
+37.5011,-79.2628,James River (VA) at Holcomb Rock,HRKV2,02025500,James River,Bedford,USGS,Stream,Yes,No
+37.5644,-77.5744,James River (VA) at KANAWHA CANAL near Richmond,JRKV2,02037000,James River,Henrico,USGS,Canal,Yes,No
+37.7737,-79.7845,James River (VA) at Lick Run,LIRV2,02016500,James River,Botetourt,USGS,Stream,Yes,No
+37.5631,-77.5472,James River (VA) at Richmond-Westham,RMDV2,02037500,James River,Henrico,USGS,Stream,Yes,No
+37.7974,-78.4914,James River (VA) at Scottsville,SVEV2,02029000,James River,Albemarle,USGS,Stream,Yes,No
+38.2311,-79.1672,Jennings Branch near Churchville,CHHV2,,Jennings Branch,Augusta,Not stated on NWPS,Stream,No,No
+37.5061,-80.1067,Johns Creek at New Castle,JCRV2,02017500,Johns Creek,Craig,USGS,Stream,Yes,No
+37.8257,-79.4431,Kerrs Creek near Lexington,KCKV2,02022500,Kerrs Creek,Rockbridge,USGS,Stream,Yes,No
+38.7031,-77.5332,Kettle Run at Bristow Manor GC,BKRV2,,Kettle Run,Prince William,Prince William County,Stream,Yes,No
+37.3858,-82.0001,Knox Creek at Blackey,KNXV2,0321357157,Knox Creek,Buchanan,USGS,Stream,Yes,No
+37.9494,-79.9594,Lake Moomaw at Gathright Dam,MOOV2,02011795,Lake Moomaw,Bath,USGS,"Lake, reservoir or pond",Yes,No
+36.6256,-81.7705,Laurel Creek 1SE Damascus,DMCV2,,Laurel Creek 1SE Damascus,Washington,VDEM,Stream,Yes,Yes
+37.3427,-79.8491,Laymantown Creek at Welches Run Road,EGLV2,,Laymantown Creek,Botetourt,VDEM,Stream,Yes,Yes
+37.2133,-82.0069,Levisa Fork at Oakwood,OAWV2,,Levisa Fork,Buchanan,Not stated on NWPS,Stream,Yes,No
+37.3536,-82.1958,Levisa Fork River at Big Rock,BIGV2,03207800,Levisa Fork River,Buchanan,USGS,Stream,Yes,No
+37.2321,-82.0997,Levisa Fork River at Vansant,VASV2,,Levisa Fork River,Buchanan,Not stated on NWPS,Stream,Yes,No
+38.146,-79.0754,Lewis Creek at Church Street,LCCV2,,Lewis Creek,City of Staunton,City of Staunton,Stream,Yes,No
+38.1323,-79.0921,Lewis Creek at Middlebrook Road and Rt. 262,MRLV2,,Lewis Creek,City of Staunton,City of Staunton,Stream,Yes,No
+38.1209,-79.1231,Lewis Creek at Middlebrook Road near Cedar Green,CDGV2,,Lewis Creek,City of Staunton,City of Staunton,Stream,Yes,No
+38.1481,-79.0713,Lewis Creek at Mill Street,LCMV2,,Lewis Creek,City of Staunton,City of Staunton,Stream,Yes,No
+37.2779,-79.9376,Lick Run in Roanoke,LRNV2,0205551460,Lick Run in Roanoke,City of Roanoke,City of Roanoke,Stream,Yes,No
+37.2338,-77.3966,Lieutenant Run Creek at Bollingbrook at Petersburg,LRCV2,,Lieutenant Run Creek,City of Petersburg,VDEM,Stream,Yes,Yes
+37.2243,-77.3942,Lieutenant Run Creek at St Andrews St at Petersburg,LCSV2,,Lieutenant Run Creek,City of Petersburg,VDEM,Stream,Yes,Yes
+39.1675,-77.5358,Limestone Branch near Leesburg,LBUV2,01643590,Limestone Branch,Loudoun,USGS,Stream,Yes,No
+38.6067,-78.8036,Linville Creek at Broadway,BDWV2,01632082,Linville Creek,Rockingham,USGS,Stream,Yes,No
+37.0375,-80.5569,Little  River at Graysontown,GRYV2,03170000,Little  River,Pulaski,USGS,Stream,Yes,No
+38.8243,-77.5767,Little Bull Run at Artemus Road,ARTV2,,Little Bull Run,Prince William,Prince William County,Stream,No,No
+38.0196,-79.4325,Little Calfpasture River above Lake Merriweather,RLMV2,,Little Calfpasture River,Rockbridge,VDEM,"Lake, reservoir or pond",Yes,Yes
+38.5458,-77.3352,Little Creek at US-1,LCUV2,,Little Creek,Prince William,Prince William County,Stream,No,No
+38.7479,-77.0904,Little Hunting Creek Trib at Audubon Ave,LHAV2,,Little Hunting Creek Trib,Fairfax,Fairfax County,Stream,Yes,No
+37.1358,-78.1327,Little Nottoway River at Rt 49 near Crewe,LNRV2,,Little Nottoway River,Nottoway,VDEM,Stream,Yes,Yes
+37.0775,-80.5725,Little River (VA) at Little River Reservoir,LRSV2,03170500,Little River,Wythe,USGS,"Lake, reservoir or pond",Yes,No
+36.9569,-80.3511,Little River at Gallimore Lane near Floyd,FGLV2,03169244,Little River,Floyd,Virginia DEQ,Stream,Yes,No
+36.9796,-80.1782,Little River at River Ridge Road near Floyd,FLFV2,03169055,Little River,Floyd,Virginia DEQ,Stream,Yes,No
+37.0146,-80.4046,Little River at White Oak Grove RD near Riner,FWOV2,03169378,Little River,Floyd,Virginia DEQ,Stream,Yes,No
+37.8725,-77.5133,Little River near DOSWELL,LTTV2,01671100,Little River,Hanover,USGS,Stream,Yes,No
+36.5924,-81.05,"Little River near Peach Bottom, VA",LPBV2,,Little River,Grayson,VDEM,Stream,Yes,Yes
+37.5082,-79.7144,Looney Creek at Buchanan,APEV2,,Looney Creek,Botetourt,VDEM,Stream,Yes,Yes
+37.3192,-80.0043,Lower N. Lakes Detention at Lower N Lakes,LNLV2,,Lower N. Lakes Detention,City of Roanoke,Not stated on NWPS,Stream,No,No
+37.1369,-79.9769,Maggodee Creek above Boones Mill,MGDV2,,Maggodee Creek,Franklin,VDEM,Stream,Yes,Yes
+37.3276,-80.0405,Mason Creek at Hanging Rock,MHRV2,,Mason Creek,Roanoke,VDEM,Stream,Yes,Yes
+38.0617,-77.3861,Mattaponi River at Bowling Green,BWLV2,01674000,Mattaponi River,Caroline,USGS,Stream,Yes,No
+37.8839,-77.1653,Mattaponi River near Beulahville,BLHV2,01674500,Mattaponi River,King William,USGS,Stream,Yes,No
+37.6315,-79.4439,Maury River at Glasgow,GLSV2,,Maury River,Rockbridge,VDEM,Stream,Yes,Yes
+37.9072,-79.4222,Maury River at Rockbridge Baths,ROBV2,02021500,Maury River,Rockbridge,USGS,Stream,Yes,No
+37.7625,-79.3917,Maury River near Buena Vista,BVSV2,02024000,Maury River,Rockbridge,USGS,Stream,Yes,No
+37.1267,-82.3847,McClure River at Fremont,FMTV2,,McClure River,Dickenson,Not stated on NWPS,Stream,Yes,No
+38.1025,-78.5928,Mechums River near White Hall,MECV2,02031000,Mechums River,Albemarle,USGS,Stream,Yes,No
+36.69,-77.5408,Meherrin River at Emporia,EPOV2,02052000,Meherrin River,Greensville,USGS,Stream,Yes,No
+36.57,-77.3614,Meherrin River near BRYANTS CORNER,BRTV2,02052090,Meherrin River,Southampton,USGS,Stream,Yes,No
+36.7167,-77.8319,Meherrin River near Lawrenceville,LAWV2,02051500,Meherrin River,Brunswick,USGS,Stream,Yes,No
+36.7869,-78.1175,Meherrin River near SOUTH HILL,SOHV2,02051190,Meherrin River,Lunenburg,USGS,Stream,Yes,No
+36.8072,-81.6222,Middle Fork Holston River at Seven Mile Ford,SMFV2,03474000,Middle Fork Holston River,Smyth,USGS,Stream,Yes,No
+36.7131,-81.8189,Middle Fork Holston River near Meadowview 4SE,MFHV2,03475000,Middle Fork Holston River,Washington,USGS,Stream,Yes,No
+38.2164,-79.1331,Middle River at Rt 250,MIRV2,,Middle River,Augusta,Not stated on NWPS,Stream,Yes,No
+38.2617,-78.8622,Middle River near Grottoes,GROV2,01625000,Middle River,Augusta,USGS,Stream,Yes,No
+38.7544,-77.2553,Middle Run at Huntsman Lake,HTLV2,,Middle Run,Fairfax,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+36.5819,-76.0757,Milldam Creek at Blackwater Road,MCBV2,,Milldam Creek,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+38.1406,-78.5561,Moormans River near Free Union,FUVV2,02032250,Moormans River,Albemarle,USGS,Stream,Yes,No
+38.4782,-77.996,Mountain Run at Old Rixeyville Road,MRRV2,,Mountain Run,Culpeper,Not stated on NWPS,Stream,Yes,No
+38.4867,-78.9606,Muddy Creek at Mount Clinton,MUDV2,01621050,Muddy Creek,Rockingham,USGS,Stream,Yes,No
+37.2522,-79.9981,Mudlick Creek in Roanoke,RMCV2,,Mudlick Creek in Roanoke,City of Roanoke,City of Roanoke,Stream,Yes,No
+37.2468,-79.9797,Murray Run at Fishburn Park in Roanoke,RMRV2,,Murray Run,City of Roanoke,City of Roanoke,Stream,Yes,No
+36.8005,-81.9917,N Fork Holston River at White Mills 2N,WHMV2,,N Fork Holston River,Washington,VDEM,Stream,Yes,Yes
+37.1867,-80.3525,N. F. Roanoke River near Ellett,NROV2,,N. F. Roanoke River,Montgomery,VDEM,Stream,Yes,Yes
+38.6643,-78.2178,N.F. Thornton River at Lee Highway,NTRV2,,N.F. Thornton River,Rappahannock,Not stated on NWPS,Stream,Yes,No
+38.4499,-78.5721,Naked Creek near Furnace,NCFV2,,Naked Creek,Page,VDEM,Stream,Yes,Yes
+36.9375,-80.7458,New River at Allisonia,ALSV2,03168000,New River,Pulaski,USGS,Stream,Yes,No
+37.0744,-80.5847,New River at Claytor Dam,CLLV2,03169000,New River,Pulaski,USGS,"Lake, reservoir or pond",Yes,No
+36.6472,-80.9792,New River at Galax,GAXV2,03164000,New River,Grayson,USGS,Stream,Yes,No
+37.3728,-80.8608,New River at Glen Lyn,GLLV2,03176500,New River,Giles,USGS,Stream,Yes,No
+36.8347,-80.9528,New River at Ivanhoe,IVNV2,03165500,New River,Wythe,USGS,Stream,Yes,No
+36.5853,-81.3141,New River at Mouth of Wilson,MOWV2,,New River,Grayson,VDEM,Stream,Yes,Yes
+37.1417,-80.5694,New River at Radford,RDFV2,03171000,New River,Pulaski,USGS,Stream,Yes,No
+37.1256,-82.6267,NF Pound River above Pound,NFPV2,,NF Pound River,Wise,Not stated on NWPS,Stream,Yes,No
+37.8256,-77.4264,North Anna River at Doswell,DOSV2,01671025,North Anna River,Hanover,USGS,Stream,No,No
+37.85,-77.4281,North Anna River at HART CORNER NR DOSWELL,HRCV2,01671020,North Anna River,Hanover,USGS,Stream,Yes,No
+38.0128,-77.7014,North Anna River near Partlow,PARV2,01670400,North Anna River,Louisa,USGS,Stream,Yes,No
+39.205,-77.6239,North Fork Catoctin Creek near Waterford,WNFV2,01638420,North Fork Catoctin Creek,Loudoun,USGS,Stream,Yes,No
+36.7114,-82.7957,North Fork Clinch River at Duffield,DFIV2,,North Fork Clinch River,Scott,VDEM,Stream,Yes,Yes
+39.0722,-77.6839,North Fork Goose Creek near Lincoln,NFGV2,01643805,North Fork Goose Creek,Loudoun,USGS,Stream,Yes,No
+36.8967,-81.7464,North Fork Holston River at Saltville,SALV2,03488000,North Fork Holston River,Smyth,USGS,Stream,Yes,No
+36.6086,-82.5681,North Fork Holston River near Gate City,GATV2,03490000,North Fork Holston River,Scott,USGS,Stream,Yes,No
+37.1232,-82.6343,North Fork Pound River Lake,POUV2,,North Fork Pound River Lake,Wise,USACE,"Lake, reservoir or pond",Yes,No
+38.1633,-78.425,North Fork Rivanna River near Earlysville,NFRV2,02032640,North Fork Rivanna River,Albemarle,USGS,Stream,Yes,No
+38.6369,-78.8531,North Fork Shenandoah River at Cootes Store,COOV2,01632000,North Fork Shenandoah River,Rockingham,USGS,Stream,Yes,No
+38.7457,-78.6389,North Fork Shenandoah River near Mount Jackson,MOJV2,01633000,North Fork Shenandoah River,Shenandoah,USGS,Stream,Yes,No
+38.9767,-78.3364,North Fork Shenandoah River near Strasburg,STGV2,01634000,North Fork Shenandoah River,Warren,USGS,Stream,Yes,No
+36.7178,-76.1006,North Landing River at CHESAPEAKE AND ALBEMARLE CANAL,CACV2,,North Landing River,City of Chesapeake,Not stated on NWPS,Stream,Yes,No
+36.7448,-76.1162,North Landing River at Indian River Road,NLIV2,,North Landing River,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+36.5819,-76.0398,North Landing River at Munden Point Park,MPPV2,,North Landing River,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+36.6181,-76.0463,North Landing River near Creeds,NLRV2,02043269,North Landing River,City of Virginia Beach,USGS,Wind-driven tidewater (no lunar tide),Yes,No
+36.5681,-79.9872,North Mayo River near Spencer,NMRV2,02070000,North Mayo River,Henry,USGS,Stream,Yes,No
+36.9972,-78.35,North Meherrin River near Lunenburg,LNBV2,02051000,North Meherrin River,Lunenburg,USGS,Stream,Yes,No
+38.3403,-78.9139,North River near Burketown,BKTV2,01622000,North River,Rockingham,USGS,Stream,Yes,No
+38.335,-79.2392,North River near Stokesville,SKVV2,01620500,North River,Augusta,USGS,Stream,Yes,No
+36.5666,-76.1988,Northwest River near Northwest,NWRV2,02043390,Northwest River,City of Chesapeake,USGS,Wind-driven tidewater (no lunar tide),Yes,No
+37.0462,-78.1496,Nottoway River at Nottoway Falls Reservoir,NRNV2,,Nottoway River,Lunenburg,VDEM,"Lake, reservoir or pond",Yes,Yes
+36.9011,-77.6736,Nottoway River near MCKENNEY,MKNV2,02045320,Nottoway River,Brunswick,USGS,Stream,Yes,No
+36.9833,-77.8,Nottoway River near Rawlings,RAWV2,02044500,Nottoway River,Brunswick,USGS,Stream,Yes,No
+36.7703,-77.1664,Nottoway River near Sebrell,SEBV2,02047000,Nottoway River,Southampton,USGS,Stream,Yes,No
+36.9,-77.4,Nottoway River near Stony Creek,STYV2,02045500,Nottoway River,Sussex,USGS,Stream,Yes,No
+38.6939,-77.2772,Occoquan River above Occoquan Upper Dam,OUDV2,,Occoquan River,Prince William,VT Occoquan Monitoring Laboratory,"Lake, reservoir or pond",No,No
+38.6838,-77.2586,Occoquan River at VA-123,OCRV2,,Occoquan River,Prince William,Prince William County,Stream,No,No
+38.7053,-77.4453,Occoquan River below Lake Jackson,LKJV2,,Occoquan River,Prince William,VT Occoquan Monitoring Laboratory,Stream,No,No
+39.1747,-78.0783,Opequon Creek near Berryville,BYVV2,01615000,Opequon Creek,Frederick,USGS,Stream,Yes,No
+37.425,-79.9324,Orchard Lake Outflow at Glebe Mills,TIKV2,,Orchard Lake Outflow,Botetourt,VDEM,"Lake, reservoir or pond",Yes,Yes
+37.7675,-77.3325,Pamunkey River near Hanover,PAMV2,01673000,Pamunkey River,Hanover,USGS,Stream,Yes,No
+38.9581,-78.2669,Passage Creek near Buckton,BTNV2,01635500,Passage Creek,Warren,USGS,Stream,Yes,No
+36.6362,-81.1574,Peach Bottom Creek at Independence,PBIV2,,Peach Bottom Creek,Grayson,VDEM,Stream,Yes,Yes
+37.0357,-80.8118,Peak Creek (VA) below Hogans Branch,HBPV2,,Peak Creek,Pulaski,Not stated on NWPS,Stream,No,No
+37.0473,-80.7824,Peak Creek at Pulaski,PCRV2,,Peak Creek,Pulaski,VDEM,Stream,Yes,Yes
+37.2827,-80.0089,Peters Creek at Strauss Park,RPCV2,,Peters Creek,City of Roanoke,City of Roanoke,Stream,Yes,No
+38.1637,-79.0862,Peyton's Creek at Gypsy Hill Park,PCGV2,,Peyton's Creek,City of Staunton,City of Staunton,Stream,Yes,No
+38.1575,-79.0743,Peyton's Creek at Pump Street,CPSV2,,Peyton's Creek,City of Staunton,City of Staunton,Stream,No,No
+36.9458,-79.525,Pigg River near Sandy Level,SANV2,02058400,Pigg River,Pittsylvania,USGS,Stream,Yes,No
+37.7022,-79.0278,Piney River at Piney River,PIRV2,02027500,Piney River,Nelson,USGS,Stream,Yes,No
+39.3108,-77.7186,Piney Run (VA) near Lovettsville,LVTV2,01636690,Piney Run,Loudoun,USGS,Stream,Yes,No
+37.8769,-76.9008,Piscataway Creek near TAPPAHANNOCK,TPPV2,01669000,Piscataway Creek,Essex,USGS,Stream,Yes,No
+38.1714,-77.595,Po River near Spotsylvania,SPTV2,01673800,Po River,Spotsylvania,USGS,Stream,Yes,No
+37.4644,-77.5385,Pocoshock Creek at Rt 360 near Falling Creek Farms,PCFV2,,Pocoshock Creek,Chesterfield,VDEM,Stream,Yes,Yes
+37.9603,-77.3433,Polecat Creek near PENOLA,PCKV2,01674182,Polecat Creek,Caroline,USGS,Stream,Yes,No
+37.7289,-80.0422,Potts Creek near Covington,PTCV2,02014000,Potts Creek,Alleghany,USGS,Stream,Yes,No
+37.1239,-82.6081,Pound River above Indian Creek near Pound,PICV2,,Pound River,Wise,Not stated on NWPS,Stream,Yes,No
+37.2344,-82.3436,Pound River at John Flannagan Lake,FLAV2,03209000,Pound River,Dickenson,USGS,"Lake, reservoir or pond",Yes,No
+37.1642,-82.525,Pound River at Norland,GFPV2,03208900,Pound River,Dickenson,USGS,Stream,Yes,No
+37.1219,-82.5986,Pound River below Bold Camp Creek near Pound,PBCV2,,Pound River,Wise,Not stated on NWPS,Stream,Yes,No
+37.2369,-82.3428,Pound River below John Flannagan Lake,HAYV2,03209000,Pound River,Dickenson,USGS,Stream,Yes,No
+37.2333,-82.3483,Pound River below John Flannagan Lake,HYSV2,,Pound River,Dickenson,USACE,Stream,No,No
+36.8689,-82.7756,Powell River at Big Stone Gap,BSGV2,03529500,Powell River,Wise,USGS,Stream,Yes,No
+36.9419,-82.6432,Powell River at Dorchester,PDOV2,,Powell River,Wise,VDEM,Stream,Yes,Yes
+36.6619,-83.095,Powell River near Jonesville,JNSV2,03531500,Powell River,Lee,USGS,Stream,Yes,No
+38.1349,-78.3928,Preddy Creek at Watts Passage,PCWV2,,Preddy Creek,Albemarle,VDEM,Stream,Yes,Yes
+36.5616,-79.3749,Pumpkin Creek at Goodyear Blvd in Danville,DPGV2,,Pumpkin Creek,City of Danville,VDEM,Stream,Yes,Yes
+38.6914,-77.4306,Purcell Branch at Purcell Road,PBPV2,,Purcell Branch,Prince William,Prince William County,Stream,Yes,No
+38.5662,-77.3253,Quantico Creek at Dumfries,QCDV2,,Quantico Creek,Prince William,Prince William County,Stream,Yes,No
+38.3796,-77.7851,Rapidan River at Germanna Highway,RGHV2,,Rapidan River,Culpeper,Not stated on NWPS,Stream,Yes,No
+38.281,-78.1396,Rapidan River at U.S. 15,RRUV2,,Rapidan River,Madison,Not stated on NWPS,Stream,Yes,No
+38.3538,-78.3741,Rapidan River at Wolftown-Hood Road,RWHV2,,Rapidan River,Madison,Not stated on NWPS,Stream,Yes,No
+38.3503,-77.9753,Rapidan River near Culpeper,CLPV2,01667500,Rapidan River,Culpeper,USGS,Stream,Yes,No
+38.2806,-78.3403,Rapidan River near Ruckersville,RUCV2,01665500,Rapidan River,Madison,USGS,Stream,Yes,No
+38.3083,-77.5294,Rappahannock River above Fredericksburg,FDBV2,01668000,Rappahannock River,Spotsylvania,USGS,Stream,Yes,No
+38.6841,-77.9035,Rappahannock River at  Lee Highway,RRLV2,,Rappahannock River,Fauquier,Not stated on NWPS,Stream,Yes,No
+38.7594,-78.028,Rappahannock River at Crest Hill Road,RRCV2,,Rappahannock River,Fauquier,VDEM,Stream,Yes,Yes
+38.5306,-77.8139,Rappahannock River at Remington,RENV2,01664000,Rappahannock River,Fauquier,USGS,Stream,Yes,No
+36.9394,-80.8869,Reed Creek at Grahams Forge,GRHV2,03167000,Reed Creek,Wythe,USGS,Stream,Yes,No
+36.9293,-81.1322,Reed Creek at Old Stage Road near Wytheville,WROV2,,Reed Creek,Wythe,VDEM,Stream,Yes,Yes
+37.3972,-80.8012,Rich Creek at Peterstown,RCRV2,,Rich Creek,Giles,VDEM,Stream,Yes,Yes
+37.8578,-78.2661,Rivanna River at Palmyra,PYAV2,02034000,Rivanna River,Fluvanna,USGS,Stream,Yes,No
+37.1057,-79.2856,Roanoke River at Altavista,ALTV2,02060500,Roanoke River,Campbell,USGS,Stream,Yes,No
+37.0394,-78.9457,Roanoke River at Brookneal,BROV2,02062500,Roanoke River,Campbell,USGS,Stream,Yes,No
+36.6031,-78.2981,Roanoke River at BUGGS ISLAND,BUGV2,02079500,Roanoke River,Mecklenburg,USGS,Stream,Yes,No
+37.2678,-80.1394,Roanoke River at Glenvar,GNVV2,02054530,Roanoke River,Roanoke,USGS,Stream,Yes,No
+36.5983,-78.2992,Roanoke River at John H. Kerr Dam,KERV2,02079490,Roanoke River,Mecklenburg,USGS,"Lake, reservoir or pond",Yes,No
+37.2364,-80.2094,Roanoke River at Lafayette,LAAV2,02054500,Roanoke River,Montgomery,USGS,Stream,Yes,No
+37.255,-79.8717,Roanoke River at Niagara,NIAV2,02056000,Roanoke River,Roanoke,USGS,Stream,Yes,No
+36.915,-78.7411,Roanoke River at Randolph,RNDV2,02066000,Roanoke River,Halifax,USGS,Stream,Yes,No
+37.2583,-79.9389,Roanoke River at Roanoke,RONV2,02055000,Roanoke River,City of Roanoke,USGS,Stream,Yes,No
+37.2716,-80.0079,Roanoke River at Roanoke River at Route 117 at Roanoke,RORV2,02054750,Roanoke River,Roanoke,USGS,Stream,No,No
+37.02,-79.53,Roanoke River at Smith Mountain Lake,SMIV2,,Roanoke River,Pittsylvania,Not stated on NWPS,"Lake, reservoir or pond",No,No
+38.4734,-78.3144,Robinson River at Quaker Run Road,RROV2,,Robinson River,Madison,Not stated on NWPS,Stream,Yes,No
+38.4001,-78.2276,Robinson River at US 29,RBRV2,,Robinson River,Madison,Not stated on NWPS,Stream,Yes,No
+38.325,-78.0958,Robinson River near Locust Dale,LOCV2,01666500,Robinson River,Madison,USGS,Stream,Yes,No
+37.8694,-78.8236,Rockfish River near Greenfield,RKRV2,02028500,Rockfish River,Nelson,USGS,Stream,Yes,No
+38.9375,-77.2414,Rocky Run near Tysons Corner (Pulte/McLean Regional Pond),PRPV2,,Rocky Run,Fairfax,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+37.2459,-82.3235,Russell Fork River at Bartlick,BRFV2,03209200,Russell Fork River,Dickenson,USGS,Stream,Yes,No
+37.1803,-82.2747,Russell Fork River at Birchleaf,BHLV2,,Russell Fork River,Dickenson,USGS,Stream,No,No
+37.2071,-82.2957,Russell Fork River at Haysi,HAIV2,03208500,Russell Fork River,Dickenson,USGS,Stream,Yes,No
+37.1683,-82.3608,Russell Fork River below Clinchco,CLCV2,,Russell Fork River,Dickenson,USGS,Stream,No,No
+36.6194,-79.5044,Sandy River near Danville,SDRV2,02074500,Sandy River,Pittsylvania,USGS,Stream,Yes,No
+36.8463,-82.672,SF Powell River at Big Cherry Dam,BCDV2,,SF Powell River,Wise,Not stated on NWPS,"Lake, reservoir or pond",No,No
+38.4381,-78.8628,Siebert Creek at Harrisonburg,SCHV2,,Siebert Creek,City of Harrisonburg,Not stated on NWPS,Stream,Yes,No
+37.2786,-82.0994,Slate Creek at Grundy (Slate Creek 460/Levisa Fork),GRUV2,,Slate Creek,Buchanan,USGS,Stream,No,No
+37.7028,-78.3778,Slate River near Arvonia,ARVV2,02030500,Slate River,Buckingham,USGS,Stream,Yes,No
+38.6774,-77.5095,Slate Run at Old Church Rd,SRBV2,,Slate Run,Prince William,Not stated on NWPS,Stream,Yes,No
+38.6933,-78.6431,Smith Creek near New Market,NWMV2,01632900,Smith Creek,Shenandoah,USGS,Stream,Yes,No
+36.77,-80.0011,Smith River at Bassett,BASV2,02072500,Smith River,Henry,USGS,Stream,Yes,No
+36.6611,-79.8808,Smith River at Martinsville,SMMV2,02073000,Smith River,Henry,USGS,Stream,Yes,No
+36.6642,-79.8838,Smith River at Martinsville Hydroelectic Dam,MTVV2,,Smith River,Henry,VDEM,"Lake, reservoir or pond",Yes,Yes
+36.7764,-80.0272,Smith River at Philpott Dam,PTTV2,02071900,Smith River,Henry,USGS,"Lake, reservoir or pond",Yes,No
+36.7783,-80.2494,Smith River at Smith River Church near Woolwine,SMWV2,02071530,Smith River,Patrick,USGS,Stream,Yes,No
+37.7967,-77.5492,South Anna River near Ashland,AHLV2,01672500,South Anna River,Hanover,USGS,Stream,Yes,No
+39.1911,-77.6156,South Fork Catoctin Creek near Waterford,WATV2,01638350,South Fork Catoctin Creek,Loudoun,USGS,Stream,Yes,No
+36.7603,-81.6314,South Fork Holston River at Riverside nr Chilhowie,SHLV2,03471500,South Fork Holston River,Smyth,USGS,Stream,Yes,No
+36.65,-81.85,South Fork Holston River near Damascus,VSTV2,,South Fork Holston River,Washington,Not stated on NWPS,Stream,Yes,No
+36.8651,-82.7712,South Fork Powell River at Big Stone Gap,GAPV2,,South Fork Powell River,Wise,VDEM,Stream,Yes,Yes
+38.5872,-77.4289,South Fork Quantico Creek near Independent Hill,INHV2,01658500,South Fork Quantico Creek,Prince William,USGS,Stream,Yes,No
+38.1017,-78.4608,South Fork Rivanna River at Hollymead near Charlottesville,SORV2,02032515,South Fork Rivanna River,Albemarle,USGS,Stream,Yes,No
+37.1411,-80.2655,South Fork Roanoke River near Shawsville,SHAV2,02053800,South Fork Roanoke River,Montgomery,USGS,Stream,Yes,No
+38.9139,-78.2111,South Fork Shenandoah River at Front Royal,FROV2,01631000,South Fork Shenandoah River,Warren,USGS,Stream,Yes,No
+38.6461,-78.535,South Fork Shenandoah River at Luray,SFSV2,01629500,South Fork Shenandoah River,Page,USGS,Stream,Yes,No
+38.3225,-78.755,South Fork Shenandoah River near Lynnwood,LYWV2,01628500,South Fork Shenandoah River,Rockingham,USGS,Stream,Yes,No
+36.5708,-80.1297,South Mayo River near Nettleridge,NTLV2,02069700,South Mayo River,Patrick,USGS,Stream,Yes,No
+37.8052,-79.3236,South River (VA) at Route 716 nr Buena Vista,CRNV2,02023480,South River,Rockbridge,VDEM,Stream,Yes,Yes
+38.2186,-78.8369,South River at Harriston,HARV2,01627500,South River,Augusta,USGS,Stream,Yes,No
+38.0608,-78.895,South River at Lyndhurst Rd,SRLV2,,South River,City of Waynesboro,Not stated on NWPS,Stream,Yes,No
+38.3482,-78.4575,South River AT McMullen Mill,RMMV2,,South River,Greene,VDEM,Stream,Yes,Yes
+37.915,-79.1942,South River at Vesuvius,VSUV2,,South River,Rockbridge,VDEM,Stream,Yes,Yes
+38.0575,-78.9083,South River at Waynesboro near Lyndhurst Road,WAYV2,01626000,South River,City of Waynesboro,USGS,Stream,Yes,No
+38.0608,-78.8958,South River at Waynesboro near Rife Road,WRRV2,,South River,City of Waynesboro,Not stated on NWPS,Stream,No,No
+38.0886,-78.8772,South River near Dooms,DOOV2,01626850,South River,City of Waynesboro,USGS,Stream,Yes,No
+38.7378,-77.2547,South Run at Lake Mercer,LMRV2,,South Run,Fairfax,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+39.0669,-78.0039,Spout Run near Millwood,MLWV2,01636316,Spout Run,Clarke,USGS,Stream,Yes,No
+36.7739,-83.0325,Stone Creek above Stone,SNCV2,,Stone Creek,Lee,Not stated on NWPS,Stream,No,No
+36.7922,-82.5911,Stoney Creek above Stoney Creek,SCKV2,,Stoney Creek,Scott,Not stated on NWPS,Stream,No,No
+38.8208,-78.5676,Stony Creek at Edinburg,SCEV2,,Stony Creek,Shenandoah,Not stated on NWPS,Stream,Yes,No
+36.8154,-82.6162,Stony Creek at Fort Blackmore 3NNW,SCLV2,,Stony Creek,Scott,VDEM,Stream,Yes,Yes
+37.0669,-77.6028,Stony Creek near DINWIDDIE,SNKV2,02046000,Stony Creek,Dinwiddie,USGS,Stream,Yes,No
+36.9263,-79.9567,Story Creek near Ferrum,FSFV2,,Story Creek,Franklin,VDEM,Stream,Yes,Yes
+37.4109,-77.6181,Swift Creek at Bailey Bridge Rd near Midlothian,SCBV2,,Swift Creek,Chesterfield,VDEM,Stream,Yes,Yes
+37.3148,-77.4948,Swift Creek at Bradley Bridge Rd near the Highlands,SBBV2,,Swift Creek,Chesterfield,VDEM,Stream,Yes,Yes
+37.2756,-77.415,Swift Creek at Colonial Heights,SCCV2,,Swift Creek,Chesterfield,VDEM,Stream,Yes,Yes
+37.4548,-77.7028,Swift Creek at Otterdale Rd near Hallsboro,SCOV2,,Swift Creek,Chesterfield,VDEM,Stream,Yes,Yes
+37.3898,-77.5759,Swift Creek at Pocahontas State Park Pedestrian Bridge,SCPV2,,Swift Creek,Chesterfield,VDEM,Stream,Yes,Yes
+37.3847,-77.5411,Swift Creek Lake Dam near Chesterfield,SCDV2,,Swift Creek Lake Dam,Chesterfield,VDEM,"Lake, reservoir or pond",Yes,Yes
+37.403,-77.6818,Swift Creek Reservoir at Rt 360 near Woodlake,SCRV2,,Swift Creek Reservoir,Chesterfield,VDEM,"Lake, reservoir or pond",Yes,Yes
+38.6485,-78.0871,Thornton River at Laurel Mills Road,TRLV2,,Thornton River,Rappahannock,Not stated on NWPS,Stream,Yes,No
+38.6427,-78.1702,Thornton River at Rudasill Mill Road,THRV2,,Thornton River,Rappahannock,Not stated on NWPS,Stream,Yes,No
+38.6541,-78.2451,Thornton River at Sperryville,SVTV2,,Thornton River,Rappahannock,VDEM,Stream,No,Yes
+37.2778,-79.9094,Tinker Creek above Glade Creek at Roanoke,TNKV2,0205551614,Tinker Creek,City of Roanoke,USGS,Stream,No,No
+37.3737,-79.9051,Tinker Creek at Lee Highway,CLOV2,,Tinker Creek,Botetourt,VDEM,Stream,Yes,Yes
+37.4176,-79.9353,Tinker Creek near Daleville,DAEV2,02055100,Tinker Creek,Botetourt,USGS,Stream,Yes,No
+37.9639,-78.9469,Toms Branch Back Creek above Toms Branch Dam,TBRV2,,Toms Branch Back Creek,Augusta,Not stated on NWPS,"Lake, reservoir or pond",No,No
+37.6625,-77.2581,Totopotomoy Creek near STUDLEY,SDLV2,01673550,Totopotomoy Creek,Hanover,USGS,Stream,Yes,No
+37.4759,-79.8762,Town Branch near Fincastle,ORIV2,,Town Branch,Botetourt,VDEM,Stream,Yes,Yes
+37.0878,-80.8057,Tract Fork near Pulaski,TFPV2,,Tract Fork,Pulaski,Not stated on NWPS,Stream,Yes,No
+38.8794,-77.1792,"Tripps Run at Falls Church, VA",TRFV2,01652620,Tripps Run,Fairfax,USGS,Stream,Yes,No
+37.2764,-79.9486,Trout Run above 5th St. NW in Roanoke,RTRV2,,Trout Run,City of Roanoke,City of Roanoke,Stream,Yes,No
+37.7153,-78.9819,Tye River near Lovingston,TYLV2,02027000,Tye River,Nelson,USGS,Stream,Yes,No
+38.6422,-78.3639,Unnamed Tributary above Lake Morning Star Dam,MSLV2,,Unnamed Tributary,Page,Not stated on NWPS,"Lake, reservoir or pond",No,No
+38.7764,-77.0556,Unnamed Tributary above New Alexandria Tide Gate,ATGV2,,Unnamed Tributary,Fairfax,Not stated on NWPS,Stormwater,Yes,No
+38.7856,-77.2956,Unnamed Tributary at Burke Centre Regional Pond,BCNV2,,Unnamed Tributary,Fairfax,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+38.7953,-77.0661,Unnamed Tributary at Huntington Ponding Area,HPAV2,,Unnamed Tributary,Fairfax,Not stated on NWPS,Stormwater,Yes,No
+38.7964,-77.3081,Unnamed Tributary at Lake Barton in Burke,LBTV2,,Unnamed Tributary,Fairfax,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+38.7997,-77.2728,Unnamed Tributary at Lake Braddock in Burke,LBDV2,,Unnamed Tributary,Fairfax,Not stated on NWPS,"Lake, reservoir or pond",Yes,No
+38.7767,-77.0586,Unnamed Tributary at New Alexandria Pump Station - Upstream,PSUV2,,Unnamed Tributary,Fairfax,Not stated on NWPS,Stormwater,Yes,No
+38.7764,-77.0586,Unnamed Tributary at New Alexandria Storm Water Pumping Station - Downstream,APSV2,,Unnamed Tributary,Fairfax,Not stated on NWPS,Stormwater,Yes,No
+38.7758,-77.0556,Unnamed Tributary below New Alexandria Tide Gate,NADV2,,Unnamed Tributary,Fairfax,Not stated on NWPS,Stormwater,Yes,No
+37.4565,-80.3198,Upper Johns Creek below Maggie,UJCV2,,Upper Johns Creek,Craig,VDEM,Stream,Yes,Yes
+37.2681,-80.7097,Walker Creek at Bane,BANV2,03173000,Walker Creek,Giles,USGS,Stream,Yes,No
+36.767,-83.0302,Wallen Creek at Pennington Gap,WLCV2,,Wallen Creek,Lee,VDEM,Stream,Yes,Yes
+37.2719,-78.0099,West Creek near Denaro,WCDV2,,West Creek,Amelia,VDEM,Stream,Yes,Yes
+36.721,-76.0337,West Neck Creek at Indian River Road,WNIV2,,West Neck Creek,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+36.6953,-76.041,West Neck Creek at West Neck Road,WNRV2,,West Neck Creek,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+36.6638,-81.6454,Whitetop Laurel Creek near Konnarock,KONV2,,Whitetop Laurel Creek,Washington,VDEM,Stream,Yes,Yes
+37.2019,-77.4057,Wilcox Lake Dam at Petersburg,WDPV2,,Wilcox Lake Dam,City of Petersburg,VDEM,"Lake, reservoir or pond",No,Yes
+36.7093,-75.9882,Witch's Creek at Muddy Creek Road,WICV2,,Witch's Creek,City of Virginia Beach,City of Virginia Beach,Wind-driven tidewater (no lunar tide),Yes,No
+37.3056,-80.85,Wolf Creek near Narrows,WOLV2,03175500,Wolf Creek,Giles,USGS,Stream,Yes,No
+38.8179,-77.5265,Youngs Branch at Manassas Battlefield,SRUV2,,Youngs Branch,Prince William,Prince William County,Stream,Yes,No
+38.7752,-77.2032,"Accotink Creek at Keene Mill Rd at Springfield, VA",,01654670,Accotink Creek,Fairfax,USGS,Stream,Yes,No
+37.6024,-77.6061,"Canterbury Lk at Tuckahoe Village, VA",,0203668612,Canterbury Lk,Henrico,USGS,"Lake, reservoir or pond",Yes,No
+36.8083,-79.3642,"Cherrystone Ck above nr Co Rd 1444 nr Chatham, VA",,0207635082,Cherrystone Ck,Pittsylvania,USGS,Stream,No,No
+36.8084,-79.3627,"Cherrystone Ck below nr Co Rd 1444 nr Chatham, VA",,0207635085,Cherrystone Ck,Pittsylvania,USGS,Stream,Yes,No
+37.5769,-77.3338,"Chickahominy Riv at Rt 615 nr Highland Spgs, VA",,02042435,Chickahominy Riv,Hanover,USGS,Stream,Yes,No
+37.6414,-77.4211,"Chickahominy River at Chamberlayne Rd nr Atlee, VA",,02042287,Chickahominy River,Henrico,USGS,Stream,Yes,No
+36.6906,-76.2123,"Conveyance Chan at Ramsgate Ln nr Great Bridge, VA",,0204309906,Conveyance Chan,City of Chesapeake,USGS,Canal,Yes,No
+37.6744,-77.5475,"Echo Lake at Dam nr Glen Allen, VA",,0204226958,Echo Lake,Henrico,USGS,"Lake, reservoir or pond",Yes,No
+37.422,-77.3093,"Fourmile Creek at Kingsland Rd nr Varina, VA",,0203873175,Fourmile Creek,Henrico,USGS,Stream,Yes,No
+37.4546,-77.3315,"Fourmile Creek near Richmond Heights, VA",,02038730,Fourmile Creek,Henrico,USGS,Stream,Yes,No
+36.8796,-80.5793,"Greasy Creek nr Indian Valley, VA",,03167317,Greasy Creek,,USGS,Stream,Yes,No
+36.549,-78.4664,"Island Creek Reservoir at Dam near Clarksville, VA",,02079241,Island Creek Reservoir,Mecklenburg,USGS,"Lake, reservoir or pond",Yes,No
+37.9485,-79.9492,"Jackson River bl Gathright Dam nr Hot Spgs, VA",,02011800,Jackson River,Alleghany,USGS,Stream,Yes,No
+37.5798,-79.3764,"James River at Bedford Dam nr Major, VA",,02024750,James River,Amherst,USGS,"Lake, reservoir or pond",Yes,No
+37.5554,-79.3673,"James River at Blue Ridge Pkwy nr Big Island, VA",,02024752,James River,Amherst,USGS,Stream,Yes,No
+38.2146,-79.8376,"Little Back Creek near Sunrise, VA",,02011490,Little Back Creek,Bath,USGS,Stream,Yes,No
+37.5743,-77.5375,"Little Westham Creek at Ur Drive at Richmond, VA",,0203755233,Little Westham Creek,City of Richmond,USGS,Stream,Yes,No
+38.8173,-77.2505,"Long Branch ab Woodland Way near Fairfax, VA",,01654345,Long Branch,Fairfax,USGS,Stream,No,No
+38.8246,-77.2667,"Long Branch at Olley Lane nr Fairfax, VA",,01654107,Long Branch,Fairfax,USGS,Stream,Yes,No
+38.8136,-77.2365,"Long Branch near Annandale, VA",,01654500,Long Branch,Fairfax,USGS,Stream,Yes,No
+37.7122,-77.1464,"Moncuin Creek below US Hwy 360 near Manquin, VA",,0167357970,Moncuin Creek,King William,USGS,Stream,Yes,No
+38.139,-78.0067,"N Anna River at Rt 669 nr Monrovia, VA",,16701405,N Anna River,Louisa,USGS,Stream,Yes,No
+38.7409,-77.0696,"N Branch Little Hunting Creek nr Gum Springs, VA",,01653719,N Branch Little Hunting Creek,Fairfax,USGS,Stream,Yes,No
+37.6177,-77.4578,"North Run at Hilliard Rd near Richmond, VA",,0204241951,North Run,Henrico,USGS,Stream,Yes,No
+37.6649,-77.4976,"North Run at Mountain Road at Glen Allen, VA",,0204241200,North Run,Henrico,USGS,Stream,Yes,No
+37.675,-77.5033,"North Run at Old Washington Hwy at Glen Allen, VA",,0204241133,North Run,Henrico,USGS,Stream,Yes,No
+38.1546,-77.9503,"Pamunkey Creek at Rt 651 near Lahore, VA",,01670200,Pamunkey Creek,Orange,USGS,Stream,Yes,No
+37.6975,-79.2783,"Pedlar River at Forest Road near Buena Vista, VA",,02024915,Pedlar River,Amherst,USGS,Stream,Yes,No
+36.6518,-81.844,"S F Holston River near Damascus, VA",,03473000,S F Holston River,Washington,USGS,Stream,Yes,No
+38.9089,-77.3383,"S F Little Difficult Run above Mouth nr Vienna, VA",,01645762,S F Little Difficult Run,Fairfax,USGS,Stream,Yes,No
+36.7788,-76.1265,"Salem Canal at S. Ind Blvd at Virginia Beach, VA",,02043135,Salem Canal,City of Virginia Beach,USGS,Wind-driven tidewater (no lunar tide),Yes,No
+36.6892,-79.4866,"Sandy Creek above near Mount Herman, VA",,02074556,Sandy Creek,Pittsylvania,USGS,Stream,No,No
+36.6886,-79.4859,"Sandy Creek below near Mount Herman, VA",,02074557,Sandy Creek,Pittsylvania,USGS,Stream,Yes,No
+36.7807,-80.0248,"Smith River near Philpott, VA",,02072000,Smith River,Franklin,USGS,Stream,Yes,No
+38.9297,-77.3411,"Snakeden Branch above Lake Audubon at Reston, VA",,0164578734,Snakeden Branch,Fairfax,USGS,"Lake, reservoir or pond",Yes,No
+38.1237,-78.2053,"South Anna River near Gordonsville, VA",,01671200,South Anna River,Louisa,USGS,Stream,Yes,No
+37.0377,-76.3861,"Storm Drain at Coliseum Drive at Hampton, VA",,0167891721,Storm Drain,City of Hampton,USGS,Storm sewer,Yes,No
+36.8835,-76.3806,"Storm Drain at Craneybrook Lane at Edgefield, VA",,0204289402,Storm Drain,City of Portsmouth,USGS,Storm sewer,Yes,No
+36.8625,-76.3842,"Storm Drain at Daisy Drive near Portsmouth, VA",,0204289131,Storm Drain,City of Portsmouth,USGS,Storm sewer,Yes,No
+37.1026,-76.5444,"Storm Drain at Lakewood Pk Dr nr Newport News, VA",,0204279294,Storm Drain,City of Newport News,USGS,Storm sewer,Yes,No
+36.858,-76.0222,"Storm Drain at Lindsley Dr near Virginia Beach, VA",,0204295063,Storm Drain,City of Virginia Beach,USGS,Storm sewer,Yes,No
+36.7912,-76.1313,"Storm Drain at Ludlow Drive near Kempsville, VA",,0204306533,Storm Drain,City of Virginia Beach,USGS,Storm sewer,Yes,No
+36.7638,-76.2291,"Storm Drain at Professional Pl near Chesapeake, VA",,0204288786,Storm Drain,City of Chesapeake,USGS,Storm sewer,Yes,No
+37.1672,-76.5662,"Storm Drain at Rivers Rdg Cir nr Newport News, VA",,0204279245,Storm Drain,City of Newport News,USGS,Storm sewer,Yes,No
+36.9235,-76.2505,"Storm Drain at Sheppard Avenue near Norfolk, VA",,0204289989,Storm Drain,City of Norfolk,USGS,Storm sewer,Yes,No
+37.0185,-76.3935,"Storm Drain West of Garrett Drive at Hampton, VA",,0167889257,Storm Drain West of Garrett Drive,City of Hampton,USGS,Storm sewer,Yes,No
+38.1868,-77.9271,"Terrys Run near Tatum, VA",,01670230,Terrys Run,Orange,USGS,Stream,Yes,No
+38.9256,-77.3293,"The Glade near Howland Drive at Reston, VA",,0164579522,The Glade,Fairfax,USGS,Stream,Yes,No
+37.5875,-77.6183,"Tuckahoe Creek at River Rd at Tuckahoe Village, VA",,0203668750,Tuckahoe Creek,Henrico,USGS,Stream,Yes,No
+37.5256,-77.3435,"Unnamed Trib at Oakleys Ln nr Richmond, VA",,02037724,Unnamed Trib,Henrico,USGS,Stream,Yes,No
+37.5989,-77.4655,"Upham Brook at Spring Pk at Rt 161 at Richmond, VA",,02042410,Upham Brook,Henrico,USGS,Stream,Yes,No
+37.6131,-77.4241,"Upham Brook near Richmond, VA",,02042426,Upham Brook,Henrico,USGS,Stream,Yes,No
+38.565,-78.7155,"War Branch below Trib near Tenth Legion, VA",,0163287828,War Branch,Rockingham,USGS,Stream,Yes,No
+37.6615,-77.5752,"Waterfront Lake at Cox Rd at Innsbrook, VA",,0204226163,Waterfront Lake,Henrico,USGS,"Lake, reservoir or pond",Yes,No
+37.6453,-77.6259,"Wellesley Lake at Dam at Short Pump, VA",,0203667630,Wellesley Lake,Henrico,USGS,"Lake, reservoir or pond",Yes,No
+36.7723,-79.4004,"White Oak Creek below near Chatham, VA",,02076296,White Oak Creek,Pittsylvania,USGS,Stream,Yes,No
+37.4885,-77.27,"White Oak Swamp at Portugee Road nr Elko, VA",,0204244887,White Oak Swamp,Henrico,USGS,Stream,Yes,No
+37.6981,-77.6068,Wyndham Lake at Dam at Wyndham Va,,0204225968,Wyndham Lake,Henrico,USGS,"Lake, reservoir or pond",Yes,No

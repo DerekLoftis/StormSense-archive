@@ -36,7 +36,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install -q numpy pandas websockets
+        run: |
+          pip install -q numpy pandas websockets playwright
+          python -m playwright install --with-deps chromium  # GreenStream's dashboard (stormsense/gsdash.py)
 
       - name: Read the gauges
         id: fetch

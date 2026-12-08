@@ -156,6 +156,8 @@ function drawCard(){
   ];
   $("strip").innerHTML = tiles.map(function(t){return '<div class="tile"><span class="k">' + t[0] + '</span><span class="v">' + esc(t[1]) + '</span><span class="d">' + t[2] + "</span></div>"}).join("");
   $("verdict").textContent = (DOC.suspect ? "This gauge's archived observations were another gauge's record, so its scores are not trusted. " : "") + (c.verdict || "Not enough verified forecasts yet.");
+  if (DOC.flagged){ var fv = $("verdict"); fv.innerHTML = '<span style="display:inline-block;background:#000;color:#fff;border-radius:3px;padding:2px 8px;margin-bottom:4px;font-weight:600">&#9873; ' + esc(DOC.flagged.message) + "</span><br>" +
+    "Flagged since " + esc(DOC.flagged.since) + ": its readings from then on are left out of the record, the scores and the floods here. " + esc(fv.textContent); }
 }
 function drawLB(){
   var lb = DOC.lb[state.regime] || {}, n = DOC.names;

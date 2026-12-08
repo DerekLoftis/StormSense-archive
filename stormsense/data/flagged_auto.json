@@ -1,0 +1,21 @@
+{
+ "flags": [
+  {
+   "station": "VALR",
+   "since": "2026-12-07T06:21Z",
+   "until": null,
+   "source": "auto",
+   "reason": "neighbor agreement S 0.11 (best: BBIV, 9 km by water); pinned",
+   "by": "stormsense.reliability"
+  }
+ ],
+ "state": {
+  "VALR": {
+   "bad": 2,
+   "good": 0,
+   "first_bad": "2026-12-07T06:21Z",
+   "first_good": null
+  }
+ },
+ "_about": "Automatic flags from stormsense/reliability.py, written by every StormSense run: a sensor whose readings over the last 72 h agree with no neighbor by water (Derek's skill S < 0.45 for the best of them) and show a sensor fault (pinned, jumps, reading below its neighbors) for 2 runs running; it ends after 2 runs with S >= 0.6. Derek's own flags are in flagged.json. Times UTC."
+}

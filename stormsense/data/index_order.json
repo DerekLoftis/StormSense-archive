@@ -1,0 +1,528 @@
+{
+ "_about": "Station order and groups of the StormSense Latest and Ensemble index pages, copied from the Tidewatch Latest index (https://derekloftis.github.io/tidewatch_latest/) by tools/tidewatch_order.py (Derek, 2026-12-03: match the Tidewatch pages exactly). Ids are Tidewatch's current ones; `source` is put in parentheses before the name on the StormSense pages. A listed station StormSense does not publish keeps an empty row in its place; a StormSense station not listed here goes at the end under 'Other Tide Gauges'. `notes` (by hand) replace Tidewatch's name on an empty row.",
+ "notes": {
+  "NSWV": "Nassawadox Creek near Bayford (NWS gauge NSWV2, published under NCSV)"
+ },
+ "groups": [
+  {
+   "title": "NOAA Tide Gauges",
+   "stations": [
+    {
+     "id": "SWPT",
+     "tidewatch_name": "Sewells Point"
+    },
+    {
+     "id": "YRCG",
+     "tidewatch_name": "Yorktown"
+    },
+    {
+     "id": "WMPT",
+     "tidewatch_name": "Windmill Point"
+    },
+    {
+     "id": "LEWI",
+     "tidewatch_name": "Lewisetta"
+    },
+    {
+     "id": "BISH",
+     "tidewatch_name": "Bishops Head"
+    },
+    {
+     "id": "DAHL",
+     "tidewatch_name": "Dahlgren"
+    },
+    {
+     "id": "WADC",
+     "tidewatch_name": "Washington DC"
+    },
+    {
+     "id": "KIPT",
+     "tidewatch_name": "Kiptopeke"
+    },
+    {
+     "id": "WACH",
+     "tidewatch_name": "Wachapreague"
+    },
+    {
+     "id": "CBBT",
+     "tidewatch_name": "Chesapeake Bay Bridge Tunnel"
+    },
+    {
+     "id": "MNPT",
+     "tidewatch_name": "Money Point"
+    },
+    {
+     "id": "SLIM",
+     "tidewatch_name": "Solomons Island"
+    }
+   ]
+  },
+  {
+   "title": "USGS Tide Gauges",
+   "stations": [
+    {
+     "id": "LTCV",
+     "tidewatch_name": "Little Neck Creek"
+    },
+    {
+     "id": "USLN-X",
+     "tidewatch_name": "Little Neck Creek (FloodVISION-AI webcam)"
+    },
+    {
+     "id": "JSFV",
+     "tidewatch_name": "Jamestown"
+    },
+    {
+     "id": "BKNV",
+     "tidewatch_name": "Brick Kiln Creek"
+    },
+    {
+     "id": "NMCV",
+     "tidewatch_name": "Newmarket Creek"
+    },
+    {
+     "id": "HMNV",
+     "tidewatch_name": "Hampton River"
+    },
+    {
+     "id": "FTMV",
+     "tidewatch_name": "Fort Monroe"
+    },
+    {
+     "id": "NMDV",
+     "tidewatch_name": "Nansemond River"
+    },
+    {
+     "id": "ELZV",
+     "tidewatch_name": "Elizabeth River WB"
+    },
+    {
+     "id": "THAV",
+     "tidewatch_name": "Thalia Creek"
+    },
+    {
+     "id": "LONV",
+     "tidewatch_name": "London Bridge Creek"
+    },
+    {
+     "id": "LRBV",
+     "tidewatch_name": "Lake Rudee"
+    },
+    {
+     "id": "EREV",
+     "tidewatch_name": "Princess Anne Bridge"
+    },
+    {
+     "id": "BCMV",
+     "tidewatch_name": "Mapleton Bridge"
+    },
+    {
+     "id": "WNMV",
+     "tidewatch_name": "West Neck Creek"
+    },
+    {
+     "id": "BLYV",
+     "tidewatch_name": "Bailey Creek"
+    },
+    {
+     "id": "BMCV",
+     "tidewatch_name": "Bells Mill Creek"
+    },
+    {
+     "id": "NCSV",
+     "tidewatch_name": "Nassawadox Creek"
+    },
+    {
+     "id": "GTND",
+     "tidewatch_name": "Georgetown"
+    },
+    {
+     "id": "AXTV",
+     "tidewatch_name": "Alexandria"
+    },
+    {
+     "id": "CRSM",
+     "tidewatch_name": "Crisfield"
+    },
+    {
+     "id": "EZMV",
+     "tidewatch_name": "Elizabeth River EB"
+    },
+    {
+     "id": "BPAD",
+     "tidewatch_name": "Buzzard Point"
+    },
+    {
+     "id": "IHDM",
+     "tidewatch_name": "Indian Head"
+    },
+    {
+     "id": "LENM",
+     "tidewatch_name": "McIntosh Run"
+    },
+    {
+     "id": "RICV",
+     "tidewatch_name": "Richmond Locks"
+    },
+    {
+     "id": "ALEV",
+     "tidewatch_name": "Four Mile Run"
+    },
+    {
+     "id": "LHNV",
+     "tidewatch_name": "Lynnhaven River near Lynnhaven Inlet"
+    },
+    {
+     "id": "NSWV",
+     "tidewatch_name": "Nassawadox Creek near Bayford"
+    },
+    {
+     "id": "RAPV",
+     "tidewatch_name": "Rappahannock River at Tappahannock"
+    },
+    {
+     "id": "LABV",
+     "tidewatch_name": "SW Branch Back River at Langley Marina"
+    },
+    {
+     "id": "HPKV",
+     "tidewatch_name": "Cameron Run at Huntington"
+    },
+    {
+     "id": "CHVM",
+     "tidewatch_name": "Beaverdam Creek near Cheverly"
+    }
+   ]
+  },
+  {
+   "title": "VDEM Tide Gauges",
+   "stations": [
+    {
+     "id": "SAXV",
+     "tidewatch_name": "Starling Creek"
+    },
+    {
+     "id": "CHIV",
+     "tidewatch_name": "Chincoteague Channel"
+    },
+    {
+     "id": "PRTV",
+     "tidewatch_name": "Tangier Island"
+    },
+    {
+     "id": "WCKV",
+     "tidewatch_name": "Wharf Creek"
+    },
+    {
+     "id": "WRVV",
+     "tidewatch_name": "Ware River"
+    },
+    {
+     "id": "WSPV",
+     "tidewatch_name": "West Point"
+    },
+    {
+     "id": "JPHV",
+     "tidewatch_name": "Jordan Point"
+    },
+    {
+     "id": "SMSV",
+     "tidewatch_name": "Pagan River"
+    },
+    {
+     "id": "JLMV",
+     "tidewatch_name": "Leeward Marina"
+    },
+    {
+     "id": "NRSV",
+     "tidewatch_name": "Nansemond River (Sleepy Hole Park)"
+    },
+    {
+     "id": "LCEV",
+     "tidewatch_name": "East Beach Marina"
+    },
+    {
+     "id": "ELGV",
+     "tidewatch_name": "Grandy Village"
+    },
+    {
+     "id": "ARPV",
+     "tidewatch_name": "Appomattox River"
+    },
+    {
+     "id": "KMNV",
+     "tidewatch_name": "Knitting Mill Creek"
+    },
+    {
+     "id": "ONAV",
+     "tidewatch_name": "Onancock Creek"
+    },
+    {
+     "id": "PCCV",
+     "tidewatch_name": "Scuffeltown Creek"
+    },
+    {
+     "id": "SLRV",
+     "tidewatch_name": "Salters Creek"
+    },
+    {
+     "id": "WRDV",
+     "tidewatch_name": "Warwick River, Denbigh"
+    },
+    {
+     "id": "WRSV",
+     "tidewatch_name": "Warwick River, Shellaberger"
+    },
+    {
+     "id": "FEDV",
+     "tidewatch_name": "Fredericksburg"
+    }
+   ]
+  },
+  {
+   "title": "StormSense and Other Tide Gauges",
+   "stations": [
+    {
+     "id": "SGSM",
+     "tidewatch_name": "(St. Mary's County) St. George Creek at Straits Point",
+     "source": "St. Mary's County"
+    },
+    {
+     "id": "CCHV",
+     "tidewatch_name": "(UVA) Atlantic Coast near Anheuser Busch Coastal Research Center",
+     "source": "UVA"
+    },
+    {
+     "id": "LSPV",
+     "tidewatch_name": "(Prince William) Potomac River at Leesylvania State Park",
+     "source": "Prince William"
+    },
+    {
+     "id": "DPCV",
+     "tidewatch_name": "(USACE) Deep Creek at Deep Creek Lock Park",
+     "source": "USACE"
+    },
+    {
+     "id": "BBIV",
+     "tidewatch_name": "(StormSense) Long Creek Canal at Canal Road",
+     "source": "StormSense"
+    },
+    {
+     "id": "HPPV",
+     "tidewatch_name": "(StormSense) Elizabeth River at Hunts Pointe Park",
+     "source": "StormSense"
+    },
+    {
+     "id": "RDIV",
+     "tidewatch_name": "(StormSense) Atlantic Coast near Rudee Inlet",
+     "source": "StormSense"
+    },
+    {
+     "id": "CRAM",
+     "tidewatch_name": "(StormSense) Chickahominy River at Mamanahunt",
+     "source": "StormSense"
+    },
+    {
+     "id": "PRLL",
+     "tidewatch_name": "(StormSense) Pamunkey River at Lay Landing Rd",
+     "source": "StormSense"
+    },
+    {
+     "id": "CNRC",
+     "tidewatch_name": "(StormSense) Crows Nest Research Center",
+     "source": "StormSense"
+    },
+    {
+     "id": "BRDH",
+     "tidewatch_name": "(VIMS) Back River Dandy Haven",
+     "source": "VIMS"
+    },
+    {
+     "id": "VIMS",
+     "tidewatch_name": "(VIMS) Virginia Institute of Marine Science at Gloucester Point",
+     "source": "VIMS"
+    },
+    {
+     "id": "TPLD",
+     "tidewatch_name": "(VIMS) Town Point Landing",
+     "source": "VIMS"
+    },
+    {
+     "id": "WHLH",
+     "tidewatch_name": "(VIMS) Winter Harbor Landing",
+     "source": "VIMS"
+    },
+    {
+     "id": "RPLP",
+     "tidewatch_name": "(VIMS) Roane Point Landing",
+     "source": "VIMS"
+    },
+    {
+     "id": "HHMH",
+     "tidewatch_name": "(VIMS) Horn Harbor Marina",
+     "source": "VIMS"
+    },
+    {
+     "id": "HRBT",
+     "tidewatch_name": "(HRPDC) Bay Tree Creek at Bay Tree Road",
+     "source": "HRPDC"
+    },
+    {
+     "id": "HRCS",
+     "tidewatch_name": "(HRPDC) Chisman Creek at Seaford Road",
+     "source": "HRPDC"
+    },
+    {
+     "id": "HRDP",
+     "tidewatch_name": "(HRPDC) Drum Point Creek at Taylor Road",
+     "source": "HRPDC"
+    },
+    {
+     "id": "HRBB",
+     "tidewatch_name": "(HRPDC) Elizabeth River at Bainbridge Boulevard",
+     "source": "HRPDC"
+    },
+    {
+     "id": "HRBF",
+     "tidewatch_name": "(HRPDC) Elizabeth River at Battlefield Boulevard",
+     "source": "HRPDC"
+    },
+    {
+     "id": "HRLY",
+     "tidewatch_name": "(HRPDC) Lyons Creek at Hunts Neck Road",
+     "source": "HRPDC"
+    },
+    {
+     "id": "HRNW",
+     "tidewatch_name": "(HRPDC) Northwest Branch Back River at Little Florida Road",
+     "source": "HRPDC"
+    },
+    {
+     "id": "HREC",
+     "tidewatch_name": "(HRPDC) Easton Cove at Poquoson Avenue",
+     "source": "HRPDC"
+    },
+    {
+     "id": "HRSP",
+     "tidewatch_name": "(HRPDC) Salt Ponds at Old Buckroe Road",
+     "source": "HRPDC"
+    },
+    {
+     "id": "HRWC",
+     "tidewatch_name": "(HRPDC) Wallace Creek at Beach Road",
+     "source": "HRPDC"
+    },
+    {
+     "id": "HRSW",
+     "tidewatch_name": "(HRPDC) Southwest Branch Back River at Charlton Drive",
+     "source": "HRPDC"
+    },
+    {
+     "id": "NPHP",
+     "tidewatch_name": "(Newport News) James River at Hilton Fishing Pier",
+     "source": "Newport News"
+    },
+    {
+     "id": "NPLC",
+     "tidewatch_name": "(Newport News) Lucas Creek at Lucas Creek Rd",
+     "source": "Newport News"
+    },
+    {
+     "id": "NPSC",
+     "tidewatch_name": "(Newport News) Salters Creek at 16th St",
+     "source": "Newport News"
+    },
+    {
+     "id": "NPSK",
+     "tidewatch_name": "(Newport News) Skiffe's Creek Dam",
+     "source": "Newport News"
+    },
+    {
+     "id": "NPSR",
+     "tidewatch_name": "(Newport News) Stoney Run at Beechmont Dr",
+     "source": "Newport News"
+    },
+    {
+     "id": "VALI",
+     "tidewatch_name": "(Virginia Beach) Atlantic Ocean at Little Island Pier",
+     "source": "Virginia Beach"
+    },
+    {
+     "id": "VACL",
+     "tidewatch_name": "(Virginia Beach) Crystal Lake",
+     "source": "Virginia Beach"
+    },
+    {
+     "id": "VALR",
+     "tidewatch_name": "(Virginia Beach) Laskin Rd",
+     "source": "Virginia Beach"
+    },
+    {
+     "id": "VACB",
+     "tidewatch_name": "(Virginia Beach) London Bridge Creek at Cox's Bridge",
+     "source": "Virginia Beach"
+    },
+    {
+     "id": "VALM",
+     "tidewatch_name": "(Virginia Beach) Long Creek at Lynnhaven Marine",
+     "source": "Virginia Beach"
+    },
+    {
+     "id": "VAPH",
+     "tidewatch_name": "(Virginia Beach) Pleasure House Creek at Shore Drive",
+     "source": "Virginia Beach"
+    },
+    {
+     "id": "VASP",
+     "tidewatch_name": "(Virginia Beach) Western Branch Lynnhaven River at Saw Pen Point",
+     "source": "Virginia Beach"
+    },
+    {
+     "id": "VAWC",
+     "tidewatch_name": "(Virginia Beach) Wolfsnare Creek",
+     "source": "Virginia Beach"
+    },
+    {
+     "id": "RESV",
+     "tidewatch_name": "(HRPDC) Jones Creek at Rescue Road",
+     "source": "HRPDC"
+    },
+    {
+     "id": "RGIV",
+     "tidewatch_name": "(HRPDC) Ragged Island Creek at US 17",
+     "source": "HRPDC"
+    },
+    {
+     "id": "BLDM",
+     "tidewatch_name": "(NWS) Anacostia River at Bladensburg",
+     "source": "NWS"
+    }
+   ]
+  },
+  {
+   "title": "Legacy Feeds (web4 Only)",
+   "stations": [
+    {
+     "id": "USAR",
+     "tidewatch_name": "Little Annemessex at Crisfield, MD"
+    },
+    {
+     "id": "USBB",
+     "tidewatch_name": "Dawley Corners, Beggars Bridge Creek, Virginia Beach"
+    },
+    {
+     "id": "USCB",
+     "tidewatch_name": "Chincoteague Bay Inlet at Chincoteague, VA"
+    },
+    {
+     "id": "USNR",
+     "tidewatch_name": "Nansemond River at Rte 460 at Suffolk, VA"
+    },
+    {
+     "id": "USSC",
+     "tidewatch_name": "Starling Creek at Port of Saxis at Saxis, VA"
+    }
+   ]
+  }
+ ]
+}

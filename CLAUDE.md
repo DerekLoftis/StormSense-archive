@@ -58,7 +58,11 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   stations without one); `tidewatch_id` (the Tidewatch f36 member); `alias_of`; `suspect_obs`.
   A source whose newest reading is >2 h old is filled in after it by the next source in the chain
   (`obs._fill_stale`); NMDV has `nwps:NMDV2` behind USGS (MLLW = stage - 0.112, Nov 2026 storm outage).
-  CRAM/PRLL have no keyless source (GreenStream API needs Derek's key). USAR = CRSM and USNR = NMDV are
+  CRAM/PRLL (VIMS's own sensors, not on VDEM's map) come from GreenStream's public dashboard since 2026-12-05 (Derek):
+  `gsdash:<site id>`, `stormsense/gsdash.py` reads the page's ApexCharts `stageChart` with headless Chromium
+  (Playwright, installed in stormsense.yml, archive-obs.yml and harmonics.yml), setting the Filter dates for 40+ days;
+  readings are ft NAVD88 (Chickahominy matched Tidewatch's GS01/GS02 NAVD88 record to 0.01 ft). A session cannot
+  reach the dashboard (proxy 403); Derek's built-in browser can. USAR = CRSM and USNR = NMDV are
   the same USGS sites. Datums ft above MLLW in `data/datums/<ST>.json` (NOAA or VDatum).
 - Added 2026-11-29 (Derek, after the gauge inventory of 28 Nov): RESV (Jones Creek at Rescue Road, VDEM, `nwps:RESV2`
   NAVD88), LABV (SW Branch Back River at Langley Marina, USGS 01679024 since May 2026, NWPS LABV2 in MLLW) and WNMV
@@ -133,6 +137,30 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   radar falls back to 2.72 to 2.82 ft NAVD88 (328 readings in four months). A reading in a station's band is kept only
   where the water is passing through it (within 0.15 ft of the line between the readings outside the band on either
   side). RESV has the same band on Derek's reading of its chart.
+- Flagged sensors (`stormsense/data/flagged.json`, manual; `flagged_auto.json` beside it for the automatic reliability
+  check; both read by `stormsense/flags.py`; Derek 2026-12-06): VALR (Laskin Rd) since 2026-11-29 00:00Z, readings wrong
+  (likely vandalized, maintenance scheduled by Virginia Beach). A flag never removes a sensor or its archive. While it
+  lasts: Latest and Ensemble charts carry a black banner "Flagged: Observation Anomalies at this Sensor May Cause Storm
+  Tide Forecasts derived from them to be Temporarily Unreliable" (`flags.MESSAGE`; fore72 JSON `flagged`, index rows
+  "Flagged"); the run uses none of its readings inside the flag (Derek's pick, 2026-12-07): its fore72 starts at the
+  run's time from its tide (fit and m30 from the readings before the flag) and the guidance, with no residual handover,
+  and every chart draws the flagged readings in light gray as "Observed (flagged, not used)"; skill does not use its readings as truth and keeps its pick on P-ETSS; CREST masks its readings and drops
+  scores and floods that meet the flag (`crest.build.without_flagged`), keeps it on the maps in black (feeds `flagged`,
+  `flag_note`) and lists its forecasts as "Flagged sensor"; the inundation maps draw it black and put its roads and
+  buildings on the nearest unflagged gauge (`status.Flagged`, levels.json `flagged`). Set `until` when it is fixed.
+- Automatic flags (`stormsense/reliability.py`, Derek's ask 2026-12-06; approved 2026-12-07 to run every 6-h build, PR 64): every run compares each
+  gauge's last 72 h with its 4 nearest gauges by water (`data/water_neighbors.json`, least-cost paths through the CoNED
+  topobathy at or below 0.3 m NAVD88 on a 64 m grid, `tools/water_neighbors.py`; USBB in Back Bay has none). A
+  neighbor's level is carried over by a lagged linear fit on the 21 days before; N = Derek's S of the best neighbor.
+  Anomalous = N < 0.45 plus a sensor signature (pinned 3-h stretches, jumps > 4 ft in 3 h the neighbor does not make,
+  or a quarter of readings > 1 ft below the neighbor); low N without one is `departs` (rivers after rain: ARPV, FEDV,
+  LENM, WNMV after the Thanksgiving nor'easter), never flagged. Two anomalous runs start a flag, two runs with N >= 0.6
+  end it; stormsense.yml commits `flagged_auto.json` when it changes; `reliability.json` on the Latest site lists every
+  station. Backtest Nov 20 to Dec 5 2026 (64 runs): only VALR, flagged 2 Dec 12:20Z. Weekly forecast S < 0.45 was
+  tried and rejected as the trigger (it flags rivers in flood and had no scores for VALR).
+- CREST opens on Sewells Point (`crest.schema.HOME`, Derek 2026-12-06): the dashboard's forecast list puts SWPT first
+  in each run and flagged sensors last (feed column `home`), its Station report panel opens on SWPT, and the GitHub
+  map opens SWPT's popup with SWPT first in the station table.
 - A gauge under 29 days old (`tide.carry_over`, used by `build.tide_for`): its tide is the best of its four nearest
   neighbors' stored fits with each tidal band scaled and shifted to fit its record (four days are enough; 0.03 to
   0.07 ft off after 11 days in a test with a surge in the record). Its own 13-constituent fit takes over at 29 days,
@@ -201,9 +229,26 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   ordered by SS-Skill over each forecast's period. Pick: best recent skill (10 d, e-fold 3 d), must lead by
   0.01 for 2 updates; P-ETSS until 7 days verified and >=12 scores. Never picked: tidewatch, baseline,
   tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR NCSV CRAM USBB stay on P-ETSS.
+- Index pages (Derek, 2026-12-03): the Latest and Ensemble index tables list the stations in the order and groups of the
+  Tidewatch Latest index (NOAA, USGS, VDEM, StormSense and Other, Legacy Feeds), from `data/index_order.json`
+  (`tools/tidewatch_order.py` rewrites it from Tidewatch's index.html; `notes` are by hand). StormSense-group names take
+  Tidewatch's source in parentheses ("(HRPDC) ..."), former ids show in gray, and a station without a chart this update
+  (or not in StormSense: NSWV; GNTD, a typo for GTND, dropped 2026-12-05) keeps a gray empty row. As on Tidewatch, `#`
+  counts every row and `No.` the rows of each group (Derek, 2026-12-04); the NWS gauge column says just "Est." (its
+  categories in a hover title) to keep the column narrow.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now
   2026-10-27T00:20 --stations SWPT,JSFV --latest /tmp/l --ensemble /tmp/e --work /tmp/w [--no-skill]`.
   A pull request runs a dry build of 22 stations (plus the gauges VIMS, USCB, HPKV and CHVM stand on) on Actions and keeps the sites as an artifact.
+
+## Sensor distance map (`tools/sensor_distances.py`, Derek 2026-12-06)
+
+- ArcGIS Online web map "StormSense Sensor Distances" (folder "StormSense Sensor Network", Imagery with Labels):
+  StormSense's sensors (cyan, black labels with a 1 px white halo) and the reporting non-tidal gauges of
+  `tools/data/nontidal_va.csv` (workbook "Non-tidal VA" tab, purple), each set linked by its Gabriel graph (all pairs
+  would be ~6,000 and ~90,000 lines), the geodesic distance at each line's middle with a 1 px black halo.
+  `pairs_tidal.csv` has every pair. Non-tidal labels: NWPS id without the state digit, whole id where that is a
+  StormSense id (BMCV2), else 4 letters made from the name (`id_estimated`). `sensor-distances.yml` publishes on main
+  when stations.csv or these files change, and by hand (`map` = rebuild rewrites the web map); sharing is Derek's.
 
 ## CREST (`crest/`, design: https://claude.ai/artifact/3nm4xQmmyPP1BMSgBUNWob)
 
@@ -317,6 +362,29 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   selected datum with both ends labeled; on the map of all localities a click on a gauge also narrows the counts and
   the plot to the roads and buildings that follow it (`SC`, `setScope`; "Whole coastal zone" undoes it). Check these
   in a browser on a local build (`python -m inundation.site`, then `python3 -m http.server`), in each datum and unit.
+- Derek's asks of 2026-12-05 (both pages): title "StormSense Inundation Map | <place>", subtitle "Projected Storm Tide
+  Impacts to Roadways and Buildings in the Next 72 Hours", "|" separators; the map stretches to the height of the right
+  column; a gauge click switches the plot and the counts on locality pages too, and the plot's gauge has a pulsing cyan
+  ring; the clicked building is outlined in white; plot and slider cover only the hours every counted gauge has a level
+  (`span()`), slider as wide as the plot area, right axes in five divisions. "Show Stormwater Drainage" draws
+  `page/drains.json` (`inundation.drains`, from the prep layers; on for localities, off on the map of all localities);
+  `inundation.yml` input `drains` adds it to already prepared localities without preparing them again.
+- Derek's asks of 2026-12-06 (both pages): a "View" menu opening on "Forecast peak"; the plot (and map, counts, slider)
+  begins 24 hours before the forecast (`levels.json` `o` readings, `fi` forecast start, `f` before `fi` = readings with
+  outages filled by the tide, `page.past_fill`); a locality's plot opens on a gauge inside it, NOAA first, then USGS,
+  nearest its center (`page.home_gauge`, `site.home_page`); "How to read this chart and map" is a dialog linked under
+  the plot, and the map's layer switches and key are in a card under the plot.
+- ArcGIS Online version (Derek, 2026-12-06: "a version that maintains all of the existing functionality of the current map
+  that works on ArcGIS Online"; he chose an Experience Builder app on native layers): `inundation/agol/` (README.md there
+  has the control-by-control table). `feeds.py` writes `forecast.gdb` (every run) and `reference.gdb` (only when its
+  content hash changes), `tiles.py` the depth pictures for the forecast peak, the run's time and the last reading
+  (`site/inundation/xyz/`, land only, zoom 8 to 15, deployed with Pages), `push.py` (`inundation.yml` job `arcgis`, main
+  only) publishes them as "StormSense Inundation Forecast" and "StormSense Inundation Reference" in folder "StormSense
+  Inundation" and creates the web map and the Web Experience once (input `arcgis_app` = rebuild writes them again).
+  The app embeds `index.html?plot=1&gauge=<id>` (the map of all localities' plot and counts alone) for the gauge
+  selected on the map, and opens with `#data_s=id%3AdataSource_1-ss-gauges%3A1` (Sewells Point, written first). Check
+  changes with `tools/inundation_app_preview.py` + `tools/dashboard_preview.js` against the real Experience Builder
+  (experience.arcgis.com, allowed in Derek's environment since 2026-12-06). Sharing is Derek's.
 - Historical floods (`history.py`, `events/<id>/`): the 72 hours around the highest water at Sewells Point for the 2026
   Thanksgiving Day Nor'easter (from the archived runs, with every forecast), Matthew 2016, Sandy 2012, Irene 2011,
   Nor'Ida 2009, Isabel 2003 and the 1933 Hurricane (NOAA CO-OPS, USGS since 2007; ft NAVD88; the menu lists them
@@ -402,6 +470,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   from raw.githubusercontent.
 - CNRC (Accokeek Creek at Crow's Nest): GreenStream/VDEM sensor archived by tidewatch_latest
   `greenstream.py` to `greenstream/CNRC_YYYY-MM.csv` (level NAVD = 5.89 - stage), NAVD88 0.691 above MLLW.
+  Since 2026-12-04 (Derek) read first from VDEM's map feed (`vdem:6b097ffa-6db1-4a73-a87d-44acd7c422a8`, whose
+  `sensorElev` is the same 5.89 ft), with that archive behind it (Tidewatch's capture stopped 3 Dec 12:00Z).
 - Station ids may contain '-'. **USLN-X and CNRC history lives in tidewatch_latest**; moving those
   scrapers here is a decision for Derek.
 
@@ -416,7 +486,9 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   of those places are on VDEM's map and come in under new ids, on Derek's word of 2026-11-29.)
 - Aliasing: Tidewatch publishes identical obs under several ids (DAHL/USNC/USSC, WADC/USAR/USBK,
   USFM/USCB, USSF/USNR, USHR/USSB, GS01/GS02). DAHL's are New Market Creek's; USSB, USCB, USNR aren't
-  their sites; GS01/GS02 is GS02 (Pamunkey). USBB repeats values in ~18-min steps. USLI's f36 px30 is
+  their sites; Tidewatch's GS01 and GS02 both carry Chickahominy at Mamanahunt (CRAM; checked against
+  GreenStream's dashboard 5 Dec 2026), so PRLL's Tidewatch member is Chickahominy's forecast (PRLL is not `suspect_obs`: that would
+  also take it off the inundation maps' gauges). USBB repeats values in ~18-min steps. USLI's f36 px30 is
   empty. Exclude Tidewatch's DAHL/WADC from skill comparisons. Details: `handoff/skill/tidewatch-asa/output/aliasing/`.
 - NWPS observation datum shifts vs Tidewatch: WMPT +0.044, YRCG +0.045, BISH -0.036, WACH -0.035 ft.
 - Model datum gotchas: STOFS SHEF MLLW ft; NWM SHEF NAVD88 ft and 0.6-0.7 ft low everywhere; CBOFS zeta m
@@ -482,7 +554,7 @@ private pipeline (2026-10-27).
 Next: Boon's remaining proposals (see the Claude Doc reviewing them, https://claude.ai/artifact/ChchgM35wx6tKVc9VfUQWf);
 phase 3 regime rules (QPF/rivers, NHC advisories, nor'easter winds); phase 4 analog and learned weights from
 the archives (ensemble releases, tidewatch_archive model/NWPS releases, AWS STOFS/NWM history, IEM NWS HML);
-GreenStream key for CRAM/PRLL; embeddable interactive archive viewer (iframe for pages like
+embeddable interactive archive viewer (iframe for pages like
 https://www.vims.edu/people/loftis_jd/StormSense/forecasts/noaa/swpt/), which needs a public-read Cloudflare
 R2 or VIMS S3 bucket with its key as repo secrets (Derek creates).
 

@@ -93,11 +93,12 @@ def grid_for(t0):
     return np.array([t0 - timedelta(hours=24) + k * STEP for k in range((HOURS + 24) * 10 + 1)])
 
 
-def build(obs, tide_fn, raw, pet, pet_cycle, etss_surge=None, tw=None):
+def build(obs, tide_fn, raw, pet, pet_cycle, etss_surge=None, tw=None, t0=None):
     """(t0, grid, cols, surges, notes) for one station. obs: (times, ft); tide_fn(times) -> m30 tide;
     raw: {key: (run, (t, v, datum, (stitched t, v)))} of this station's members; pet: its P-ETSS
-    station dict; etss_surge: (times, surge ft); tw: Tidewatch (times, ft)."""
-    t0 = obs[0][-1]
+    station dict; etss_surge: (times, surge ft); tw: Tidewatch (times, ft). t0: the forecast's start, the last
+    observation unless given (a flagged sensor's forecast starts at the run's time, with no readings behind it)."""
+    t0 = t0 or obs[0][-1]
     grid = grid_for(t0)
     cols = {"observed": on_grid(obs, grid, obs_gap(obs, t0))}
     cols["observed"][grid > t0] = np.nan

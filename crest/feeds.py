@@ -25,6 +25,8 @@ import os
 import numpy as np
 import pandas as pd
 
+from stormsense import flags as FL
+
 from . import schema, stats
 
 BASE = os.environ.get("CREST_BASE_URL", "https://derekloftis.github.io/StormSense-archive/crest/")
@@ -63,7 +65,9 @@ def write(out, net, docs, sc, obs, levels, changes, period):
                "cone_pct": round(s["cone"] * 100, 1) if s["cone"] is not None else None,
                "obs_coverage_pct": s["cov"], "runs": s["runs"], "events": s["events"],
                "last_event": (s["last_event"] or "") + (" (in progress)" if s.get("last_event_ongoing") else ""),
-               "suspect_obs": int(bool(s["suspect"])), "verdict": s["verdict"],
+               "suspect_obs": int(bool(s["suspect"])), "flagged": int(bool(s.get("flagged"))),
+               "flag_note": (f"{s['flagged']['message']} (since {s['flagged']['since']})" if s.get("flagged") else ""),
+               "home": int(s["id"] == schema.HOME), "verdict": s["verdict"],
                "crest_url": f"{BASE}crest_{s['id'].lower()}.html",
                "forecast_url": f"{LATEST}{s['id']}_fore72_NAVD.html"}
         for m in MAIN:
@@ -181,6 +185,8 @@ def forecast_rows(docs, sc, period):
                 elif g.get("S_0_12") is not None:
                     status = "Partly verified"
                     summary = f"First 12 h S {g['S_0_12']:.3f} · later hours not observed yet"
+                elif FL.overlaps(st, t, t + pd.Timedelta(hours=72)):
+                    status, summary = "Flagged sensor", "Not scored: the sensor is flagged (observation anomalies)"
                 else:
                     status, summary = "Awaiting observations", "Awaiting observations"
                 # the forecast's own highest water and the NWS flood category it reaches
@@ -202,5 +208,6 @@ def forecast_rows(docs, sc, period):
                     "fc_peak_ft_mllw": None if peak is None else round(peak, 2), "fc_peak_time": None if peak_t is None else _iso(peak_t),
                     "fc_category": cat.capitalize() if cat else "", "fc_over_action_ft": over,
                     "summary": summary,
-                    "chart_url": f"{BASE}crest_{st.lower()}.html?embed=1&view=forecast&theme=light#run={cyc}&show={m}"})
+                    "chart_url": f"{BASE}crest_{st.lower()}.html?embed=1&view=forecast&theme=light#run={cyc}&show={m}",
+                    "flagged": int(bool(FL.active(st, t))), "home": int(st == schema.HOME)})
     return rows
