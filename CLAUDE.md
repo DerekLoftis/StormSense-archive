@@ -250,6 +250,34 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   StormSense id (BMCV2), else 4 letters made from the name (`id_estimated`). `sensor-distances.yml` publishes on main
   when stations.csv or these files change, and by hand (`map` = rebuild rewrites the web map); sharing is Derek's.
 
+## Hindcasts and the Catch the King event archive (Derek 2026-12-07)
+
+- `catch the king flooding events/2026/<event>/` (folder names as on Derek's list: "1. Wet Run" Sep 11-13,
+  "2. September Full Moon tides" Sep 26-Oct 1, "3. Catch the King" Oct 9-11, "4. October Full Moon tides" Oct 25-30,
+  "5. Fall Storm Tides" Sep 23-Oct 24, "6. Thanksgiving nor'easter" Nov 25-29; `events.json` beside them): the
+  StormSense forecasts of each mapped flooding event, its window one day wider either side, written by
+  `tools/event_archive.py` (hourly forecast table, forecast and observed high waters, 6-minute observations, and the
+  whole 6-minute fore72 CSVs for Catch the King). Archived forecasts as published where StormSense has them, a
+  hindcast where it does not (`source` column).
+- What is archived: ensemble runs from 2026-10-16 00Z (the `stormsense` member from Oct 21 18Z, `primary` from Oct 27
+  12Z), Latest fore72 builds from Oct 21 17:26Z (the old system, 38 stations, until Oct 27 06Z; the current pipeline
+  after). Nothing before Oct 16: events 1 to 3 and most of 5 are hindcasts.
+- `tools/hindcast_replay.py` replays `stormsense.build` cycle by cycle with nothing from after each run's time:
+  gauge records from local files, model runs by NOAA's posting time (`tools/hindcast_prefetch.py`: STOFS-2D/3D, NWM,
+  CBOFS from the AWS buckets, with each file's Last-Modified), NWS forecasts by issue time and Tidewatch's f36 from
+  the tidewatch_archive run tarballs (+ `nws-backfill`), and skill, pick, corrector and cone from the replay's own
+  earlier cycles in a local store that stands in for the releases (start a week or more before the first cycle kept).
+  P-ETSS, ETSS and P-Surge were archived by nobody before Oct 16 (NOMADS keeps days), so a hindcast's fore72 is the
+  StormSense model member or the adaptive pick among STOFS, NWM and NWS, and its guidance line says "Hindcast".
+  About 90 s a cycle on one core; stations are independent, so run station groups as separate chains in parallel
+  (OMP_NUM_THREADS=1). The replay removes the work folder's `fore72_history.csv.gz` before each cycle: build.py does
+  not download it again when it is there, and a stale copy gave cones made from one run.
+- `tools/hindcast_obs.py` + `hindcast-obs.yml` (by hand, and on a pull request that changes them) read back the
+  records a session cannot reach (VDEM's feed, NWPS stages from the Iowa Environmental Mesonet's HML archive, the
+  THREDDS gauge, GreenStream's dashboard) into a tarball on the release `hindcast-inputs`. VDEM's feed only counts
+  hours back from now and does not answer for months of a busy sensor's record: half the sensors gave nothing for
+  July to October 2026 when asked in December.
+
 ## CREST (`crest/`, design: https://claude.ai/artifact/3nm4xQmmyPP1BMSgBUNWob)
 
 - Chart Review and Evaluation Statistics Tool, StormSense's counterpart of Tidewatch's TWiST (tidewatch_archive
