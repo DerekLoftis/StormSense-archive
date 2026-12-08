@@ -55,12 +55,55 @@ def iem(lid, a, b):
     return t, np.array([pts[x] for x in t])
 
 
+def vdem_records(sensors, a, b, waits=(240, 480, 900)):
+    """The map's whole record of each sensor back to a, one sensor at a time over two lines: months of readings
+    take the feed minutes to send, longer than the run's own reader (a few days) waits."""
+    import asyncio
+    from stormsense import vdem
+    days = (datetime.now(timezone.utc) - a).total_seconds() / 86400 + 0.1
+    sids = [vdem.site_id(s) for s in sensors]
+
+    async def read():
+        first = vdem.Line(vdem.feed_url(), opens=40)
+        feats = {f["properties"]["id"]: f for f in (await first.sites())[0]["features"]}
+        todo, out, errors = list(dict.fromkeys(sids)), {}, {}
+
+        async def work(line):
+            try:
+                while todo:
+                    sid = todo.pop()
+                    if sid not in feats:
+                        errors[sid] = "not on VDEM's map"
+                        continue
+                    for wait in waits:
+                        try:
+                            out[sid] = vdem.levels(feats[sid], await line.history(sid, days, wait))
+                            errors.pop(sid, None)
+                            print(f"vdem {sid}: {len(out[sid][0])} readings", flush=True)
+                            break
+                        except vdem.FAILED as e:
+                            errors[sid] = f"{type(e).__name__} {e}"[:160]
+                            print(f"vdem {sid}: {errors[sid]} after {wait} s", flush=True)
+                            await line.close()
+            finally:
+                await line.close()
+        await asyncio.gather(work(first), work(vdem.Line(first.url, opens=40)))
+        return out, errors
+    try:
+        out, errors = asyncio.run(read())
+    except Exception as e:
+        out, errors = {}, {s: f"{type(e).__name__} {e}"[:160] for s in sids}
+    for s in sids:
+        vdem._state["records"][s] = (a, b, out.get(s), errors.get(s))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", required=True)
     ap.add_argument("--end", required=True)
     ap.add_argument("--out", default="obs")
     ap.add_argument("--stations", default="")
+    ap.add_argument("--sources", default="", help="only these of vdem,nwps,thredds,gsdash")
     a_ = ap.parse_args(argv)
     a = datetime.strptime(a_.start, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     b = datetime.strptime(a_.end, "%Y-%m-%d").replace(tzinfo=timezone.utc)
@@ -69,11 +112,12 @@ def main(argv=None):
     want = set(a_.stations.split(",")) if a_.stations else None
     todo = {st: r for st, r in table.items() if not r["alias_of"] and r["chain"] and (want is None or st in want)
             and (r["chain"][0][0] in HERE or (want is not None))}
-    sensors = [sid for r in todo.values() for src, sid in r["chain"] if src == "vdem"]
+    only = set(a_.sources.split(",")) if a_.sources else set(HERE)
+    todo = {st: r for st, r in todo.items() if any(src in only for src, _ in r["chain"])}
+    sensors = [sid for r in todo.values() for src, sid in r["chain"] if src == "vdem"] if "vdem" in only else []
     if sensors:
-        from stormsense import vdem
-        vdem.prefetch(sensors, a, b)
-    boards = [sid for r in todo.values() for src, sid in r["chain"] if src == "gsdash"]
+        vdem_records(sensors, a, b)
+    boards = [sid for r in todo.values() for src, sid in r["chain"] if src == "gsdash"] if "gsdash" in only else []
     if boards:
         try:
             from stormsense import gsdash
@@ -84,7 +128,7 @@ def main(argv=None):
     for st, info in sorted(todo.items()):
         got, errors = None, []
         for src, sid in info["chain"]:
-            if src not in HERE:
+            if src not in HERE or src not in only:
                 continue
             try:
                 if src == "nwps":

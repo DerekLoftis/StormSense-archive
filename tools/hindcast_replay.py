@@ -37,7 +37,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from stormsense import (build as B, members as M, members_run as MR, observe, products as P, psurge,  # noqa: E402
-                        releases, reliability as REL, thresholds as THR)
+                        releases, reliability as REL, skill as SK, thresholds as THR, tide as TIDE)
 
 UTC = timezone.utc
 NOW = None            # the time of the run being replayed
@@ -206,6 +206,33 @@ def patch():
     def no_psurge(now, stations):
         raise RuntimeError("not archived for this date")
     psurge.fetch = no_psurge
+    # the same answers, sooner: a run's scores are final 72 hours after it (the live run rescores 5 days because
+    # readings can arrive late; a replay's record is whole), each gauge's file is parsed once, and a station's
+    # skill tables are worked out once per run
+    SK.RESCORE_DAYS = 3.25
+    read_dir, files, tables, memo = observe._read_dir, {}, SK.tables, {}
+    observe._read_dir = lambda path: files[path] if path in files else files.setdefault(path, read_dir(path))
+
+    def tables_once(rec, frec, station=None):
+        key = (id(rec), id(frec), station)
+        if key not in memo:
+            if len(memo) > 400:
+                memo.clear()
+            memo[key] = (rec, frec, tables(rec, frec, station))     # rec and frec are held so their ids stay theirs
+        return memo[key][2]
+    SK.tables = tables_once
+    predict, tides = TIDE.predict, {}
+
+    def predict_once(coef, times):      # the corrector asks for the tide on each of the last week's grids again every run
+        if len(times) > 1000:
+            return predict(coef, times)
+        key = (id(coef), times[0], times[-1], len(times))
+        if key not in tides:
+            if len(tides) > 20000:
+                tides.clear()
+            tides[key] = (coef, predict(coef, times))
+        return tides[key][1].copy()
+    TIDE.predict = predict_once
     gather = observe.gather
 
     def gathered(table, now, **k):                          # a gauge whose record starts after this run has none yet
