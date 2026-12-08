@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from stormsense import skill as SK
+from stormsense import stations as STN
 
 BANDS = ["0-12", "12-36", "36-72", "0-36", "0-72", "full"]
 SEGMENTS = [s for s, _, _ in SK.SEGMENTS]
@@ -323,6 +324,13 @@ def report_card(lb, dec, cn, hl, ev):
     return card
 
 
+def chart_datums(st, info):
+    """HAT, MHHW, MSL and LAT ft above MLLW for the forecast chart's range (LAT to HAT, as on the StormSense
+    Latest charts); an alias stands on its gauge's datums."""
+    d = STN.datums(st) or (STN.datums(info["alias_of"]) if info.get("alias_of") else {})
+    return {k: round(float(d[k]), 3) for k in ("HAT", "MHHW", "MSL", "LAT") if d.get(k) is not None}
+
+
 def station_doc(st, info, period, sc, fs, ph, runs, obs, levels, hx, changes):
     """Everything one station page shows for one period."""
     start, end = period["start_t"], period["end_t"]
@@ -349,7 +357,8 @@ def station_doc(st, info, period, sc, fs, ph, runs, obs, levels, hx, changes):
     obs_end = end + pd.Timedelta(days=3)
     return {
         "station": st, "name": info.get("name") or st, "lat": info.get("lat"), "lon": info.get("lon"),
-        "navd": info.get("navd88"), "levels": levels or {}, "suspect": bool(info.get("suspect")), "flagged": info.get("flagged"),
+        "navd": info.get("navd88"), "levels": levels or {}, "datums": chart_datums(st, info),
+        "suspect": bool(info.get("suspect")), "flagged": info.get("flagged"),
         "added": info.get("added") or "", "source": info.get("source", ""),
         "period": {k: period[k] for k in ("id", "label", "start", "end")},
         "members": members, "names": {m: NAMES.get(m, m) for m in members},

@@ -317,7 +317,9 @@ below the disclaimer. The shaded cone is the 10%&ndash;90% range of StormSense's
 <p class="disc">NAVD88 charts show the NWS flood categories (Action, Minor, Moderate, Major) with the chance of reaching each
 within 72 hours in parentheses, and the MLLW line; a category labeled "Est." is StormSense's estimate where NWS has set
 none (from the nearest NWS tide gauges' heights above MHHW and the first roads and buildings the elevation data floods
-near the gauge; flood_levels_estimated in the JSON). MLLW charts show the tidal datums. Forecast high waters within 0.5 ft of
+near the gauge; flood_levels_estimated in the JSON) and the MLLW line, and always reach from the MLLW line to the Action line.
+MLLW charts show the tidal datums and run from LAT to HAT; HAT+1, HAT+2 ... ft (to HAT+10) are added only when the water plotted
+reaches them, and LAT-1 ... LAT-5 ft only when it falls below LAT, so a line the water stays well under is left off. Forecast high waters within 0.5 ft of
 Action stage (NAVD88 charts) or above HAT (MLLW charts) are labeled XHW. Click a line's label to hide or show it.</p>
 <p class="disc">Field descriptions for the CSV and JSON downloads: {meta}.</p>
 <p class="disc">Stations are listed in the order and groups of the <a href="https://derekloftis.github.io/tidewatch_latest/">Tidewatch

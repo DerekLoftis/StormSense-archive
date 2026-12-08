@@ -233,6 +233,32 @@ function levelLines(){
   else if (DOC.navd != null) out.push({value: lvl(DOC.navd, null), color: css("--muted"), width: 1, dashStyle: "Dot", label: {text: "NAVD88", align: "left", style: {color: css("--muted"), fontSize: "11px"}}});
   return out;
 }
+/* As on the StormSense Latest charts: MLLW charts run from LAT to HAT, with HAT+1 ... HAT+10 ft only where the water
+   plotted reaches them (up to the first line above the highest value) and LAT-1 ... LAT-5 ft the same way below; NAVD88
+   charts show no tidal datums and run from the MLLW line to the Action line (HAT without one), stretched only for the water */
+function runAxis(ser){
+  var out = levelLines(), D = DOC.datums || {}, ft = k(), L = DOC.levels || {}, navd = U.datum === "NAVD";
+  var hk = ["HAT", "MHHW", "MSL"].filter(function(x){ return D[x] != null; })[0];
+  var hat = navd ? (L.action != null ? lvl(L.action, DOC.navd) : (D.HAT != null && DOC.navd != null ? lvl(D.HAT, DOC.navd) : null))
+                 : (hk ? lvl(D[hk], DOC.navd) : null);
+  if (hat == null) return {plotLines: out};
+  var lk = D.LAT != null && !navd ? "LAT" : "MLLW", lat = navd ? lvl(0, DOC.navd) : lvl(D.LAT != null ? D.LAT : 0, DOC.navd);
+  var hi = -1e9, lo = 1e9;
+  ser.forEach(function(s){ s.data.forEach(function(p){ p.slice(1).forEach(function(y){ if (y != null && !isNaN(y)){ hi = Math.max(hi, y); lo = Math.min(lo, y); } }); }); });
+  function line(name, v, dash){ out.push({value: v, color: css("--muted"), width: 1, dashStyle: dash, zIndex: 1,
+    label: {text: name + " " + fx(v, 2), align: "left", style: {color: css("--muted"), fontSize: "11px"}}}); }
+  var unit = U.units === "m" ? " ft" : "", up = 0, dn = 0;
+  if (!navd){
+    up = hi > hat ? Math.min(10, Math.ceil((hi - hat) / ft - 1e-6)) : 0;
+    dn = lo < lat ? Math.min(5, Math.ceil((lat - lo) / ft - 1e-6)) : 0;
+    line(hk, hat, "Dash");
+    line(lk, lat, lk === "LAT" ? "Dash" : "Solid");
+    for (var n = 1; n <= up; n++) line(hk + "+" + n + unit, hat + n * ft, "Dot");
+    for (var m = 1; m <= dn; m++) line(lk + "-" + m + unit, lat - m * ft, "Dot");
+  }
+  var pad = 0.25 * ft;
+  return {plotLines: out, max: Math.max(hat + up * ft, hi) + pad, min: Math.min(lat - dn * ft, lo) - pad, startOnTick: false, endOnTick: false};
+}
 function drawRun(){
   var r = DOC.runs.find(function(x){ return x.cycle === state.run; }); if (!r) return;
   var mems = Object.keys(r.series || {}).filter(function(m){ return !/_p10$|_p90$/.test(m) && m !== "tide"; });
@@ -257,7 +283,7 @@ function drawRun(){
       ser.push({name: DOC.names[m] || (m === "tide" ? "Tide" : m), color: col(m), lineWidth: lead ? 3 : 1.6, dashStyle: m === "tide" ? "Dot" : "Solid", zIndex: lead ? 4 : 2,
         data: r.series[m].map(function(v, i){ return [t0 + i * r.dt, lvl(v, DOC.navd)]; })}); });
     Highcharts.chart("runChart", {chart: {zoomType: "x"}, xAxis: {type: "datetime", plotLines: [{value: t0, color: css("--muted"), width: 1, label: {text: "issued", rotation: 0, y: 12, x: 4, style: {color: css("--muted"), fontSize: "11px"}}}]},
-      yAxis: {title: {text: "Water level (" + ul() + " " + (U.datum === "NAVD" ? "NAVD88" : "MLLW") + ")"}, plotLines: levelLines()},
+      yAxis: Object.assign({title: {text: "Water level (" + ul() + " " + (U.datum === "NAVD" ? "NAVD88" : "MLLW") + ")"}}, runAxis(ser)),
       tooltip: {shared: true, valueDecimals: 2, valueSuffix: " " + ul(), xDateFormat: "%a %e %b %H:%M UTC"}, series: ser});
   }
   $("runGuide").textContent = "Guidance shown: " + mems.filter(function(m){ return state.shown[m]; }).map(function(m){ return DOC.names[m] || m; }).join(", ");
