@@ -55,12 +55,15 @@ def iem(lid, a, b):
     return t, np.array([pts[x] for x in t])
 
 
-def vdem_records(sensors, a, b, waits=(240, 480, 900)):
-    """The map's whole record of each sensor back to a, one sensor at a time over two lines: months of readings
-    take the feed minutes to send, longer than the run's own reader (a few days) waits."""
+def vdem_records(sensors, a, b, wait=150, shorter=(75, 60)):
+    """The map's record of each sensor back to a, one sensor at a time over two lines. The feed only counts hours
+    back from now and does not answer for a busy sensor's whole summer however long it is given (Dec 2026: 18 of
+    33 sensors, 15 minutes each), so a sensor that fails is asked again for the last `shorter` days: a record that
+    starts later is still a record."""
     import asyncio
     from stormsense import vdem
     days = (datetime.now(timezone.utc) - a).total_seconds() / 86400 + 0.1
+    spans = [days] + [d for d in shorter if d < days]
     sids = [vdem.site_id(s) for s in sensors]
 
     async def read():
@@ -75,15 +78,15 @@ def vdem_records(sensors, a, b, waits=(240, 480, 900)):
                     if sid not in feats:
                         errors[sid] = "not on VDEM's map"
                         continue
-                    for wait in waits:
+                    for span in spans:
                         try:
-                            out[sid] = vdem.levels(feats[sid], await line.history(sid, days, wait))
+                            out[sid] = vdem.levels(feats[sid], await line.history(sid, span, wait))
                             errors.pop(sid, None)
-                            print(f"vdem {sid}: {len(out[sid][0])} readings", flush=True)
+                            print(f"vdem {sid}: {len(out[sid][0])} readings of the last {span:.0f} days", flush=True)
                             break
                         except vdem.FAILED as e:
                             errors[sid] = f"{type(e).__name__} {e}"[:160]
-                            print(f"vdem {sid}: {errors[sid]} after {wait} s", flush=True)
+                            print(f"vdem {sid}: {errors[sid]} for the last {span:.0f} days", flush=True)
                             await line.close()
             finally:
                 await line.close()

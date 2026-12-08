@@ -1,7 +1,7 @@
 # Reads back the gauge records a hindcast needs from the sources a Claude session cannot reach (VDEM's map feed,
 # the Iowa Environmental Mesonet's archive of NWS hydrograph products for the NWPS gauges, the VIMS THREDDS
 # gauge, GreenStream's dashboard) and attaches them to the `hindcast-inputs` release as one tarball
-# (tools/hindcast_obs.py). Run by hand, and on a pull request that changes the reader (about 45 minutes).
+# (tools/hindcast_obs.py). Run by hand, and on a pull request that changes the reader (up to two hours).
 name: Hindcast observations
 
 on:
@@ -32,7 +32,7 @@ permissions:
 jobs:
   read:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
