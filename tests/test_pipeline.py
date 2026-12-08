@@ -76,6 +76,14 @@ def test_estimated_flood_categories_fill_only_what_nws_leaves_unset(tmp_path):
     assert a["estimated"] == ["action"] and a["mllw"] == {"action": 3.5, "minor": 4.0, "moderate": 5.0, "major": 6.0}
     assert b["estimated"] == ["action", "minor", "moderate", "major"] and b["lid"] is None and b["mllw"]["major"] == 5.0
     assert "estimated" not in c and c["mllw"]["minor"] == 4.5          # same site: NWS's own, carried over in NAVD88
+    # an estimate that replaces NWS's own levels (JLMV, 8 Dec 2026), NWS's kept for reference
+    out["DDDD"] = {"lid": "DDDV2", "datum": "NAVD88", "action": 7.0, "minor": 9.0, "mllw": {"action": 8.7, "minor": 10.7}}
+    table["DDDD"] = {"name": "D", "navd88": 1.7, "nws_lid": "DDDV2", "alias_of": ""}
+    p.write_text(json.dumps({"stations": {"DDDD": {"categories": {"action": 3.0, "minor": 3.5}, "replaces_nws": True}}}))
+    T.add_estimates(out, table, str(p))
+    d = out["DDDD"]
+    assert d["estimated"] == ["action", "minor"] and d["mllw"] == {"action": 4.7, "minor": 5.2}
+    assert d["action"] == 3.0 and d["nws_own"] == {"action": 7.0, "minor": 9.0}
     lines, _, _ = C.datum_lines({}, "NAVD", 1.5, a["mllw"], estimated=set(a["estimated"]))
     names = [l["name"] for l in lines]
     assert "Est. Action" in names and "Minor" in names and all(l["key"] != "Est. Action" for l in lines)

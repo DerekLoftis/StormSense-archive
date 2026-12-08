@@ -92,7 +92,8 @@ def build(table=None):
 def add_estimates(out, table, path=ESTIMATED):
     """Fill in the categories NWS leaves unset from the estimates table (ft NAVD88), in place. A
     station's entry keeps the NWS values; categories taken from the table are listed under
-    "estimated" (ft above MLLW under "mllw", like the others)."""
+    "estimated" (ft above MLLW under "mllw", like the others). An entry with "replaces_nws" true
+    replaces NWS's own categories too (where they are known to be wrong); NWS's are kept under "nws_own"."""
     if not os.path.exists(path):
         return out
     doc = json.load(open(path))
@@ -107,15 +108,21 @@ def add_estimates(out, table, path=ESTIMATED):
         if st not in table or table[st].get("navd88") is None:
             continue
         have = out.get(st)
-        cats = {k: v for k, v in e["categories"].items() if k in CATS and (not have or k not in have.get("mllw", {}))}
+        replace = bool(e.get("replaces_nws")) and have is not None
+        cats = {k: v for k, v in e["categories"].items()
+                if k in CATS and (replace or not have or k not in have.get("mllw", {}))}
         if not cats:
             continue
         t = dict(have) if have else {"lid": None, "name": table[st]["name"], "datum": "NAVD88", "units": "ft"}
         t["mllw"] = dict(t.get("mllw", {}))
+        if replace:  # NWS's own levels kept for reference only
+            t["nws_own"] = {k: have[k] for k in CATS if k in have}
         for k, v in cats.items():
             t["mllw"][k] = round(v + table[st]["navd88"], 3)
             if not have:
                 t[k] = v
+            elif replace and k in have:
+                t[k] = round(v + table[st]["navd88"], 3) if have.get("datum") == "MLLW" else v
         t["mllw"] = {k: t["mllw"][k] for k in CATS if k in t["mllw"]}
         t["estimated"] = [k for k in CATS if k in cats]
         t["estimate_basis"] = e.get("basis", "")

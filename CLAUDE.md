@@ -192,7 +192,9 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   own only. Method in the file's `_about` (mean of an MHHW transfer from the 3 nearest NWS tide gauges and impact levels
   from the inundation tables within 3 km; left-one-out MAE 0.44/0.50/0.55/0.78 ft). `same_site`: USCB, USSC, USAR are the
   USGS sites of CHIV2, SAXV2, CRSM2 and USLN-X is LTCV, so they take those NWS categories. 61 stations have NWS categories (USBB = BGCV2 and NCSV = NSWV2 since
-  29 Nov: NWS covered them all along, stations.csv lacked their `nws_lid`); remove a row from the file when NWS sets the gauge's own. ARPV's Moderate/Major (river gauge) are not estimated.
+  29 Nov: NWS covered them all along, stations.csv lacked their `nws_lid`); remove a row from the file when NWS sets the gauge's own. A row with `replaces_nws` replaces NWS's own levels where they are wrong (NWS's kept under `nws_own`; then
+  that gauge is no longer flood-scored): JLMV (Derek, 2026-12-08: NWS's 7/9/10/11 ft NAVD88 sat 5.8 ft above its MHHW and
+  the Thanksgiving 2026 nor'easter, 6.23 ft, never reached Action) takes SLRV2's 3.0/3.5/4.0/5.0, and so does NPHP. ARPV's Moderate/Major (river gauge) are not estimated.
 - `members_run.py` + `members.py`/`petss.py`/`etss.py`/`psurge.py`: P-ETSS, ETSS (surge only, tgftp;
   403 from the sandbox), STOFS-2D/3D, CBOFS, NWM short/medium, NWS official, NHC P-Surge, Tidewatch f36
   px30 from web4 (the one web4 read; NAVD CSV + our navd88). `station.py` lines them up with the gauge

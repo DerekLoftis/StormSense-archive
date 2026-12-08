@@ -1,5 +1,5 @@
 {
- "_about": "Estimated flood categories (ft NAVD88) for StormSense stations where the National Weather Service has not set them. Charts, JSON and the inundation maps label them 'Est.'. Method (2026-11-28): the mean of (1) the NWS categories of the three nearest NWS tide gauges carried over as heights above mean higher high water (inverse-distance weights) and (2) impact levels read from the inundation tables (CoNED 1 m topobathy DEM, VGIN road centrelines and building footprints within 3 km of the gauge): Action from the level flooding the first 1% of low roads, 0.25 mi of road and 10 buildings; Minor, Moderate and Major from the same plus the first 100 buildings, each shifted by its median offset from the NWS categories at the gauges NWS does cover. Checked by leaving each of the 51 NWS tide gauges out: mean absolute error 0.44 ft (Action), 0.50 (Minor), 0.55 (Moderate), 0.78 (Major). Rechecked 29 Nov 2026 with the 56 NWS tide gauges StormSense then read: 0.50, 0.56, 0.60, 0.83 ft. A sensor within 1 km of an NWS gauge on the same creek takes that gauge's categories (NPSC, VALM). Categories at least 0.25 ft apart. Replace a row when NWS sets the gauge's own.",
+ "_about": "Estimated flood categories (ft NAVD88) for StormSense stations where the National Weather Service has not set them. Charts, JSON and the inundation maps label them 'Est.'. Method (2026-11-28): the mean of (1) the NWS categories of the three nearest NWS tide gauges carried over as heights above mean higher high water (inverse-distance weights) and (2) impact levels read from the inundation tables (CoNED 1 m topobathy DEM, VGIN road centrelines and building footprints within 3 km of the gauge): Action from the level flooding the first 1% of low roads, 0.25 mi of road and 10 buildings; Minor, Moderate and Major from the same plus the first 100 buildings, each shifted by its median offset from the NWS categories at the gauges NWS does cover. Checked by leaving each of the 51 NWS tide gauges out: mean absolute error 0.44 ft (Action), 0.50 (Minor), 0.55 (Moderate), 0.78 (Major). Rechecked 29 Nov 2026 with the 56 NWS tide gauges StormSense then read: 0.50, 0.56, 0.60, 0.83 ft. A sensor within 1 km of an NWS gauge on the same creek takes that gauge's categories (NPSC, VALM). An entry with replaces_nws replaces NWS's own categories where they are wrong (JLMV, 8 Dec 2026). Categories at least 0.25 ft apart. Replace a row when NWS sets the gauge's own.",
  "same_site": {
   "USCB": "CHIV",
   "USSC": "SAXV",
@@ -213,14 +213,24 @@
    },
    "basis": "NWS sets Action and Minor only; Moderate and Major estimated: MHHW transfer from AXTV, DAHL; first flooded roads and buildings within 3 km"
   },
+  "JLMV": {
+   "categories": {
+    "action": 3.0,
+    "minor": 3.5,
+    "moderate": 4.0,
+    "major": 5.0
+   },
+   "replaces_nws": true,
+   "basis": "Replaces NWS's own JLMV2 levels (7/9/10/11 ft NAVD88, 5.8 ft and more above this gauge's MHHW of 1.22 ft; Derek, 8 Dec 2026: the Thanksgiving 2026 nor'easter peaked here at 6.23 ft NAVD88, below that Action, while every gauge nearby reached Major). Taken from Salters Creek at 25th Street (SLRV2), the nearest NWS gauge on the same water with the same MHHW (1.23 ft), 6 km away across the Newport News shipyard. The full method gives 4.4/4.8/5.7/6.6 ft, its roads-and-buildings half lifted by the high ground within 3 km; its MHHW transfer alone gives 2.6/3.1/3.8/4.8 ft"
+  },
   "NPHP": {
    "categories": {
-    "action": 4.2,
-    "minor": 4.4,
-    "moderate": 5.4,
-    "major": 6.0
+    "action": 3.0,
+    "minor": 3.5,
+    "moderate": 4.0,
+    "major": 5.0
    },
-   "basis": "MHHW transfer from SLRV, RGIV, RESV; first flooded roads and buildings within 3 km (189 road pieces, 26 buildings at or below 10 ft); this sensor's MHHW from its record against Sewells Point; low confidence: the two halves disagree (MHHW transfer 2.5, roads and buildings 5.8 ft at Action) and Leeward Marina (JLMV2) 2 km away has NWS Action at 7.0 ft"
+   "basis": "As Leeward Marina (JLMV), 2 km away on the same water (MHHW 1.21 ft NAVD88): Salters Creek at 25th Street's (SLRV2) NWS categories. Before 8 Dec 2026 4.2/4.4/5.4/6.0 ft from the full method, whose roads-and-buildings half rested on 189 road pieces and 26 buildings"
   },
   "NPLC": {
    "categories": {
