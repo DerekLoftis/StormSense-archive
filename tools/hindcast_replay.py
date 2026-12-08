@@ -23,6 +23,7 @@ Each cycle's sites are kept under OUT_DIR/<cycle>/latest and /ensemble (fore72 a
 observation pages are not written). Nothing is published and data/flagged_auto.json is not touched.
 """
 import argparse
+import copy
 import csv
 import glob
 import gzip
@@ -36,7 +37,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from stormsense import (build as B, members as M, members_run as MR, observe, products as P, psurge,  # noqa: E402
+from stormsense import (archive as ARC, build as B, members as M, members_run as MR, observe, products as P, psurge,  # noqa: E402
                         releases, reliability as REL, skill as SK, thresholds as THR, tide as TIDE)
 
 UTC = timezone.utc
@@ -233,6 +234,14 @@ def patch():
             tides[key] = (coef, predict(coef, times))
         return tides[key][1].copy()
     TIDE.predict = predict_once
+    for mod in (ARC, SK):               # an archived run's tarball is parsed once, not again by every later run
+        def once(path, navd88=None, _read=mod.read_run, _kept={}):
+            if path not in _kept:
+                while len(_kept) >= 40:
+                    _kept.pop(next(iter(_kept)))
+                _kept[path] = _read(path, navd88)
+            return copy.deepcopy(_kept[path])
+        mod.read_run = once
     gather = observe.gather
 
     def gathered(table, now, **k):                          # a gauge whose record starts after this run has none yet
@@ -295,6 +304,9 @@ def main(argv=None):
             continue
         print(f"=== {tag} ===", flush=True)
         site = os.path.join(A.work, "site")
+        for stale in (B.HISTORY,):                          # the live run starts in an empty folder: what it downloads
+            if os.path.exists(os.path.join(A.work, stale)):  # by a fixed name must not be last cycle's copy
+                os.remove(os.path.join(A.work, stale))
         rc = B.main(["--latest", os.path.join(site, "latest"), "--ensemble", os.path.join(site, "ensemble"),
                      "--work", A.work, "--stations", ",".join(names), "--now", NOW.strftime("%Y-%m-%dT%H:%M")])
         if rc:

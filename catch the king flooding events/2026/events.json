@@ -1,0 +1,12 @@
+{
+ "season": "Catch the King 2026",
+ "source": "Flooding events mapped by volunteers (Wetlands Watch Sea Level Rise app, Virginia Institute of Marine Science)",
+ "events": [
+  {"folder": "1. Wet Run", "start": "2026-09-11", "end": "2026-09-13", "dates": "Sep 11-13"},
+  {"folder": "2. September Full Moon tides", "start": "2026-09-26", "end": "2026-10-01", "dates": "Sep 26-Oct 1"},
+  {"folder": "3. Catch the King", "start": "2026-10-09", "end": "2026-10-11", "dates": "Oct 9-11, king tide weekend"},
+  {"folder": "4. October Full Moon tides", "start": "2026-10-25", "end": "2026-10-30", "dates": "Oct 25-30"},
+  {"folder": "5. Fall Storm Tides", "start": "2026-09-23", "end": "2026-10-24", "dates": "Sep 23-Oct 24, between events"},
+  {"folder": "6. Thanksgiving nor'easter", "start": "2026-11-25", "end": "2026-11-29", "dates": "Nov 25-29"}
+ ]
+}
