@@ -402,6 +402,11 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   outages filled by the tide, `page.past_fill`); a locality's plot opens on a gauge inside it, NOAA first, then USGS,
   nearest its center (`page.home_gauge`, `site.home_page`); "How to read this chart and map" is a dialog linked under
   the plot, and the map's layer switches and key are in a card under the plot.
+- Derek's asks of 2026-12-08 (both pages): the map and the plot fit one window (`body.fit`; tables and notes in popups,
+  details on hover; phones upright stack map over plot); the subtitle follows the view (Scenario Viewer / Historical
+  Flood Viewer); a water depth switch with a transparency slider; link options (`view`, `storm`, `level`, `datum`,
+  `units`, `forecast`, `gauge`, `scope`, `basemap`, `water`, `transparency`, `rivers`, `boundaries`, `drains`, `play`;
+  README "Link options": Derek shares these links with localities, so keep them stable) and "Copy link to this view".
 - ArcGIS Online version (Derek, 2026-12-06: "a version that maintains all of the existing functionality of the current map
   that works on ArcGIS Online"; he chose an Experience Builder app on native layers): `inundation/agol/` (README.md there
   has the control-by-control table). `feeds.py` writes `forecast.gdb` (every run) and `reference.gdb` (only when its

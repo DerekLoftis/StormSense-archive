@@ -366,6 +366,50 @@ python -m inundation.status --prepared prepared --name norfolk --site <StormSens
     that ends "Times are US Eastern Time."; `#how-to-read` opens it on load), and the map's layer switches and key sit
     in a card under the plot, so the plot stays beside the map.
 
+- Derek's asks of 2026-12-08 (both pages):
+  - One screen: on a computer, or a phone or tablet held sideways, the map and the plot fill the window (`body.fit`,
+    added unless `embed=1` or `plot=1`); the counts are one line each, and what they and the plot's key leave out shows
+    on hover. The gauge table (locality pages) and the localities table (the map of all localities) open in popups
+    from "Gauge table" / "Localities table" under the plot (`#gauges`, `#localities` open them on load), and the notes
+    that were under the plot and the map are in "How to read this chart and map". A phone held upright stacks the
+    counts two by two, then the map, then the plot. The plot's height follows its card (`plotChart` reads the chart's
+    height).
+  - The subtitle follows the view: the forecast views keep "Projected Storm Tide Impacts to Roadways and Buildings in
+    the Next 72 Hours"; Scenario reads "Scenario Viewer: Drag the slider to set the water level (0-10 ft above NAVD88;
+    0.25 ft increments)" in the datum and units shown; Historical Floods reads "Historical Flood Viewer: <storm> | peak
+    water levels at nearby gauges in the Gauge table under the plot" (the table is now a popup).
+  - A water depth switch and a 0-100% transparency slider beside the other layer switches ("Rivers and bay" is the old
+    "Water depth in the rivers, creeks and bay").
+  - "Copy link to this view" under the plot copies a link with the options below for the map as it is now.
+
+### Link options
+
+Options after the page's address (`https://derekloftis.github.io/StormSense-archive/inundation/` for the map of all
+localities, `.../inundation/<locality>/` for one, as in `.../inundation/hampton/`), joined by `&`, as in
+`.../inundation/hampton/?storm=isabel&datum=mllw&drains=off`. Without an option a page opens as it always has (Forecast
+peak, NAVD88 and feet unless the reader chose otherwise before, Satellite, every layer as now). Names and values are
+not case sensitive.
+
+| Option | Values | Notes |
+|---|---|---|
+| `view` | `now`, `peak`, `observed`, `historical`, `scenario` | `historical`: locality pages only (the first storm unless `storm` names one) |
+| `storm` | `thanksgiving`, `matthew`, `sandy`, `irene`, `norida`, `isabel`, `1933` (or an id such as `2003-isabel`) | locality pages; opens Historical Floods on that storm |
+| `level` | a number | Scenario's water level in the datum and units shown (0-10 ft or 0-3 m) |
+| `datum` | `navd88`, `mllw` | |
+| `units` | `ft`, `m` | |
+| `forecast` | `low`, `forecast`, `high` | the 10%, median or 90% line |
+| `gauge` | a gauge id, such as `SWPT` | the gauge in the plot; also counts only its roads and buildings, as a click does |
+| `scope` | `all`, `gauge` | whole locality (coastal zone) or the nearest gauge's roads and buildings |
+| `basemap` | `satellite`, `streets`, `plain` | `plain` on locality pages only |
+| `water` | `on`, `off` | the water depth layer |
+| `transparency` | 0 to 100 | of the water depth layer, in percent |
+| `rivers` | `on`, `off` | water depth in the rivers, creeks and bay |
+| `boundaries` | `on`, `off` | gauge boundaries (on by default on a locality page, off on the map of all localities) |
+| `drains` | `on`, `off` | Show Stormwater Drainage (on by default on a locality page, off on the map of all localities) |
+| `play` | `1` | plays the 72 hours (or the storm, or the levels) once the water layer on screen has loaded |
+| `embed` | `1` | no masthead, and the page flows instead of fitting the window (for an iframe) |
+| `plot` | `1` | map of all localities only: the plot and counts without the map (the ArcGIS Online app's embed) |
+
 ## The site and the map of all localities
 
 `areas.csv` lists the localities (FIPS, the short name used in file names and URLs, the title, the region, and a
