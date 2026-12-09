@@ -2,7 +2,37 @@
 var COL = __COLORS__;
 var DISCLAIMER = "StormSense(TM) Predictive Plots are computer-generated operational storm tide forecasts; the user assumes any and all risk.";
 var Q = new URLSearchParams(location.search);
-var U = {datum: (Q.get("datum") || "MLLW").toUpperCase() === "NAVD" ? "NAVD" : "MLLW", units: Q.get("units") === "m" ? "m" : "ft"};
+/* Link options (Derek, 2026-12-09; named as on the inundation maps): datum=mllw|navd88 (or navd), units=ft|m (or feet,
+   meters), period=30d|7d|month|2026-12|dec-2026 (or month=12&year=2026). A link without them opens as before: MLLW, feet,
+   the last 30 days. */
+function datumArg(v){ v = String(v || "").toUpperCase().replace(/[^A-Z]/g, ""); return /^NAVD|^NAV$/.test(v) ? "NAVD" : "MLLW"; }
+function unitsArg(v){ return /^m(eters?|etres?)?$/i.test(String(v || "").trim()) ? "m" : "ft"; }
+var U = {datum: datumArg(Q.get("datum")), units: unitsArg(Q.get("units"))};
+var MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+/* the period a link asks for, as one of the ids in `ids` (["30d", "7d", "2026-12", "2026-11", ...]), or null */
+function periodArg(ids){
+  var v = String(Q.get("period") || "").trim().toLowerCase().replace(/[\s_.]+/g, "-"), mo = String(Q.get("month") || "").trim().toLowerCase(), yr = String(Q.get("year") || "").trim();
+  var months = ids.filter(function(i){ return /^\d{4}-\d{2}$/.test(i); }).sort().reverse();
+  if (!v && (mo || yr)) v = (yr || "") + "|" + mo;
+  if (!v) return null;
+  if (ids.indexOf(v) >= 0) return v;
+  var d = /^(?:last-?)?(\d+)(?:-?d(?:ays?)?)?$/.exec(v); if (d && ids.indexOf(d[1] + "d") >= 0) return d[1] + "d";
+  if (/^(month|this-?month|current|so-?far|month-?so-?far|latest-?month)$/.test(v)) return months[0] || null;
+  var y = (/(\d{4})/.exec(v) || [])[1], m = null, mm;
+  if ((mm = /^\d{4}-(\d{1,2})$/.exec(v)) || (mm = /^(\d{1,2})-\d{4}$/.exec(v)) || (mm = /\|(\d{1,2})$/.exec(v))) m = +mm[1];
+  else MONTHS.forEach(function(n, i){ if (v.replace(/\d+|[-|]/g, "").indexOf(n) === 0) m = i + 1; });
+  if (!m) return null;
+  var want = months.filter(function(i){ return +i.slice(5) === m && (!y || i.slice(0, 4) === y); });
+  return want[0] || null;     // without a year, the newest month of that name
+}
+/* the link options to carry to another CREST page, and the link to this page as it is now */
+function linkOpts(period){ var p = [];
+  if (U.datum !== "MLLW") p.push("datum=navd88"); if (U.units !== "ft") p.push("units=m"); if (period) p.push("period=" + period);
+  ["theme"].forEach(function(k){ if (Q.get(k)) p.push(k + "=" + encodeURIComponent(Q.get(k))); });
+  return p; }
+function copyLink(btn, url){ var label = btn.textContent, done = function(t){ btn.textContent = t; setTimeout(function(){ btn.textContent = label; }, 2500); };
+  try { history.replaceState(null, "", url); } catch (e) {}
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ done("Link copied"); }, function(){ done("Link is in the address bar"); }); else done("Link is in the address bar"); }
 if (Q.get("embed") === "1") document.body.classList.add("embed");
 if (Q.get("name") === "1") document.body.classList.add("named");
 if (Q.get("theme") === "light" || Q.get("theme") === "dark") document.documentElement.setAttribute("data-theme", Q.get("theme"));

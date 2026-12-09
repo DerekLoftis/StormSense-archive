@@ -24,6 +24,7 @@ __LEAFLET_CSS__</style>
     <span><span class="lbl">Color by</span><select id="metric" aria-label="Color by">
       <option value="S">Skill S, 0-72 h</option><option value="bias">Bias, 0-72 h</option><option value="best">Best guidance</option>
       <option value="cone">Published 10-90% hit rate</option><option value="cov">Gauge coverage</option></select></span>
+    <button type="button" class="chip linkbtn" id="shareLink" title="Copy a link that opens this map with the period, guidance, coloring and station chosen now">Copy link to this view</button>
     <span class="note" id="built"></span>
   </div>
 
@@ -51,7 +52,11 @@ var MANIFEST = __MANIFEST__;
 var NET = __NET__;
 var COAST = __COAST__;
 var CACHE = {}; CACHE[NET.period.id] = NET;
-var state = {member: Q.get("guidance") || "primary", metric: "S"};
+/* link options: period= (as on the station pages), guidance=petss, color=S|bias|best|cone|coverage, station=SWPT (the popup
+   the map opens on); datum= and units= are passed on to the station pages it links to */
+var METRIC = {s: "S", skill: "S", bias: "bias", best: "best", cone: "cone", cov: "cov", coverage: "cov", gauge: "cov"};
+var state = {member: Q.get("guidance") || "primary", metric: METRIC[String(Q.get("color") || "").toLowerCase()] || "S"};
+if (!NET.names[state.member]) state.member = "primary";
 hcTheme();
 var map = L.map("map", {scrollWheelZoom: false}).setView([37.6, -76.5], 8);
 L.geoJSON(COAST, {style: {color: css("--muted"), weight: 1, opacity: .7}, interactive: false}).addTo(map);
@@ -84,15 +89,22 @@ function popup(s){
     "<div class='note' style='margin-top:4px'>Best: " + esc(s.best ? NET.names[s.best] : "–") + " · gauge " + (s.cov != null ? s.cov.toFixed(0) + "%" : "–") + (s.events ? " · " + s.events + " flood(s), last " + s.last_event + (s.last_event_ongoing ? " (in progress)" : "") : "") + "</div>" +
     (s.suspect ? "<div class='note' style='color:#b3261e'>Suspect gauge: scores not trusted.</div>" : "") +
     (s.flagged ? "<div class='note' style='color:#000;font-weight:600'>" + esc(s.flagged.message) + " (since " + esc(s.flagged.since) + "). Its forecasts from then on are not scored.</div>" : "") +
-    "<a class='btn' href='crest_" + s.id.toLowerCase() + ".html?period=" + NET.period.id + "'>Open the " + esc(s.id) + " review</a>";
+    "<a class='btn' href='" + stLink(s.id) + "'>Open the " + esc(s.id) + " review</a>";
 }
-var HOME = "SWPT";      // CREST opens on Sewells Point, Virginia's longest running gauge (Derek, 2026-12-06)
+var HOME = (function(){ var w = String(Q.get("station") || "").toUpperCase(); return NET.stations.some(function(s){ return s.id === w; }) ? w : "SWPT"; })();      // CREST opens on Sewells Point, Virginia's longest running gauge (Derek, 2026-12-06)
+function stLink(id){ return "crest_" + id.toLowerCase() + ".html?" + linkOpts(NET.period.id).join("&"); }
+function linkNow(){ var p = linkOpts(NET.period.id === MANIFEST.default ? null : NET.period.id);
+  if (state.member !== "primary") p.push("guidance=" + state.member); if (state.metric !== "S") p.push("color=" + state.metric);
+  if (HOME !== "SWPT") p.push("station=" + HOME);
+  return location.origin + location.pathname + (p.length ? "?" + p.join("&") : ""); }
+$("shareLink").onclick = function(){ copyLink(this, linkNow()); };
 function drawMap(){
   layer.clearLayers(); var b = [], home = null;
   NET.stations.forEach(function(s){ if (s.lat == null) return; var c = colorOf(s);
     var mk = L.circleMarker([s.lat, s.lon], {radius: s.id === HOME ? 10 : 8, color: s.suspect ? "#555" : "#fff", weight: s.suspect ? 2.5 : s.id === HOME ? 2.5 : 1.2, fillColor: c, fillOpacity: s.suspect ? 0.25 : 0.95});
     mk.bindPopup(popup(s), {autoPanPaddingTopLeft: [60, 12]}); mk.bindTooltip(s.id); mk.addTo(layer); b.push([s.lat, s.lon]); if (s.id === HOME) home = mk; });
   if (b.length && !fitted){ map.fitBounds(b, {padding: [20, 20]}); fitted = true; if (home) setTimeout(function(){ home.openPopup(); }, 400); }
+  else if (state.reopen && home){ state.reopen = false; home.openPopup(); }   // a link's period loaded after the first drawing
   legend();
 }
 function drawTables(){
@@ -105,14 +117,14 @@ function drawTables(){
     series: NET.members.filter(function(m){ return NET.decay[m]; }).map(function(m){ return {name: NET.names[m], color: col(m), data: NET.decay[m], marker: {enabled: false},
       lineWidth: m === "primary" || m === "stormsense" ? 3 : 1.5, visible: ["primary","stormsense","petss","nws","tidewatch"].indexOf(m) >= 0}; })});
   var m = state.member, srows = NET.stations.map(function(s){ return {s: s, id: s.id, name: s.name, S: s.S[m], best: s.best ? NET.names[s.best] : "", bm: s.best, cone: s.cone, cov: s.cov, runs: s.runs, events: s.events}; });
-  table($("stTable"), [{k: "id", label: "Station", t: 1, fmt: function(x){ return '<a href="crest_' + x.id.toLowerCase() + '.html?period=' + NET.period.id + '">' + esc(x.id) + "</a>"; }},
+  table($("stTable"), [{k: "id", label: "Station", t: 1, fmt: function(x){ return '<a href="' + stLink(x.id) + '">' + esc(x.id) + "</a>"; }},
     {k: "name", label: "Name", t: 1, fmt: function(x){ return esc(x.name) + (x.s.flagged ? ' <span title="' + esc(x.s.flagged.message) + '" style="background:#000;color:#fff;border-radius:3px;padding:0 5px;font-size:11px">Flagged</span>' : ""); }},
     {k: "S", label: "S " + esc(NET.names[m] || m), fmt: function(x){ return pill(x.S); }},
     {k: "best", label: "Best guidance", t: 1, fmt: function(x){ return x.bm ? sw(x.bm) + esc(x.best) : "–"; }},
     {k: "cone", label: "Cone hit", fmt: function(x){ return x.cone == null ? "–" : Math.round(x.cone * 100) + "%"; }},
     {k: "cov", label: "Gauge %", fmt: function(x){ return fx(x.cov, 0) + (x.s.suspect ? " ⚠" : ""); }}, {k: "runs", label: "Runs"}, {k: "events", label: "Floods"}],
     srows.sort(function(a, b){ return (b.id === HOME) - (a.id === HOME) || (!!a.s.flagged) - (!!b.s.flagged) || (b.S == null ? -1 : b.S) - (a.S == null ? -1 : a.S); }),
-    {sortKey: null, rowAttr: function(){ return ' class="click" tabindex="0"'; }, onRow: function(x){ location.href = "crest_" + x.id.toLowerCase() + ".html?period=" + NET.period.id; }});
+    {sortKey: null, rowAttr: function(){ return ' class="click" tabindex="0"'; }, onRow: function(x){ location.href = stLink(x.id); }});
 }
 function render(){
   $("built").textContent = "Built " + MANIFEST.built + " · " + NET.period.label; $("builtFoot").textContent = MANIFEST.built;
@@ -120,10 +132,12 @@ function render(){
   drawMap(); drawTables();
 }
 $("member").onchange = function(){ state.member = this.value; drawMap(); drawTables(); };
+$("metric").value = state.metric;
 $("metric").onchange = function(){ state.metric = this.value; drawMap(); };
 (function(){ var sel = $("period"); sel.innerHTML = MANIFEST.periods.map(function(p){ return '<option value="' + p.id + '"' + (p.id === NET.period.id ? " selected" : "") + ">" + esc(p.label) + "</option>"; }).join("");
   sel.onchange = function(){ var id = sel.value; if (CACHE[id]){ NET = CACHE[id]; render(); return; }
-    getJSON("data/network_" + id + ".json", function(d){ if (!d){ sel.value = NET.period.id; return; } CACHE[id] = d; NET = d; render(); }); }; })();
+    getJSON("data/network_" + id + ".json", function(d){ if (!d){ sel.value = NET.period.id; return; } CACHE[id] = d; NET = d; render(); }); };
+  var want = periodArg(MANIFEST.periods.map(function(p){ return p.id; })); if (want && want !== NET.period.id){ state.reopen = true; sel.value = want; sel.onchange(); } })();
 render();
 </script>
 </body>

@@ -287,6 +287,14 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   `?units=m`, `?period=`, `?theme=light|dark`, `#tab`), `index.html` map (Esri Ocean basemap, coastline fallback
   inlined), `feeds/` CSV + GeoJSON. `?embed=1&view=forecast#run=<cycle>&show=<member>` is the compact one-forecast
   chart the ArcGIS dashboard embeds (hash arguments re-point it without a reload); `&name=1` keeps the station name.
+- Link options (Derek, 2026-12-09, for the VIMS StormSense sensor pages; named like the inundation maps'; a link without
+  them opens as before: MLLW, feet, last 30 days, Leaderboard, Sewells Point): station pages take `datum=mllw|navd88`,
+  `units=ft|m`, `period=30d|7d|month` (the month so far)`|2026-11|nov-2026` (or `month=11&year=2026`), `tab=` or `view=`
+  (leaderboard, lead-time, over-time, forecasts, ensemble, floods, gauge, downloads; `view=forecast` stays the one-chart
+  view), `run=<cycle>|latest`, `show=petss,nws`, `conditions=high|calm`; `index.html` takes `period`, `guidance`,
+  `color=S|bias|best|cone|coverage`, `station=<id>` (the popup it opens on) and passes datum, units and period to the
+  station pages. "Copy link to this view" (`linkNow`) writes the link for the page as it is. Parsing is in `common.js`
+  (`datumArg`, `unitsArg`, `periodArg`). The ArcGIS dashboard takes none of these (it has no URL parameters set up).
 - ArcGIS Online (VIMS org vims-wm.maps.arcgis.com, folder "StormSense CREST", secrets `ARCGIS_URL` + `ARCGIS_USERNAME`/
   `ARCGIS_PASSWORD` or `ARCGIS_API_KEY`): `crest/schema.py` is the one list of feed columns, types, labels and guidance
   colors (the pages' colors too); `crest/arcgis_push.py` overwrites seven hosted layers in place on every run, typed
