@@ -668,5 +668,64 @@
     "one_story_classes": [
       "^[12]\\d -"
     ]
+  },
+  "51650": {
+    "name": "Hampton",
+    "tax_year": "2025",
+    "tax_year_note": "City of Hampton Real Estate Assessor, the values in the city's parcel layer of 29 April 2025 (ArcGIS Online, last edited April 2026)",
+    "firm_year": null,
+    "firm_note": "the year of the locality's first flood insurance rate map was not looked up, so every home uses the 3 ft floor height",
+    "parcels": {
+      "url": "https://services5.arcgis.com/cA4ofagPaJJ7qhEz/arcgis/rest/services/ParcelRM_29Apr2025/FeatureServer/0",
+      "key": "LRSN",
+      "fields": "LRSN,LandVal1,DwlgVal1,TotVal1,LocZip"
+    },
+    "assessment": {
+      "type": "parcels",
+      "name": "City of Hampton parcels with assessed values (ParcelRM_29Apr2025, ArcGIS Online)",
+      "columns": {
+        "key": "LRSN",
+        "improvement_value": "DwlgVal1",
+        "total_value": "TotVal1",
+        "land_value": "LandVal1",
+        "zip": "LocZip"
+      }
+    },
+    "more": [
+      {
+        "url": "https://services5.arcgis.com/cA4ofagPaJJ7qhEz/arcgis/rest/services/RealMaster/FeatureServer/0",
+        "key": "LRSN",
+        "columns": {
+          "use": "PCDesc"
+        },
+        "note": "the Assessor's real estate master table: property class by parcel number (values in it are from 2021 and not used)"
+      },
+      {
+        "url": "https://services5.arcgis.com/cA4ofagPaJJ7qhEz/arcgis/rest/services/Building_Footprint/FeatureServer/0",
+        "key": "LRSN",
+        "where": "UseDesc LIKE 'Single family%' OR UseDesc LIKE 'Duplex%' OR UseDesc LIKE 'Townhouse%'",
+        "columns": {
+          "year_built": "YrBuilt",
+          "class": "Stories",
+          "living_area": "FinSize"
+        },
+        "note": "the city's building footprints with the Assessor's dwelling data (October 2023): year built, stories and finished area of the homes"
+      }
+    ],
+    "residential_uses": [
+      "1 family",
+      "2 family",
+      "townhouse"
+    ],
+    "one_story_classes": [
+      "^1(\\.0*)?$"
+    ],
+    "two_story_classes": [
+      "^(1\\.5|1\\.75|2|2\\.5|3)"
+    ],
+    "split_level_classes": [
+      "^Split"
+    ],
+    "zip_note": "the property's ZIP code is the parcel layer's LocZip"
   }
 }

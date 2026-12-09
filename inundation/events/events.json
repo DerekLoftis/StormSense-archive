@@ -1,5 +1,5 @@
 [
- {"id": "2026-thanksgiving-noreaster", "name": "2026 Thanksgiving Day Nor'easter", "source": "stormsense",
+ {"id": "2026-thanksgiving-noreaster", "name": "2026 Thanksgiving Nor'Easter", "source": "stormsense",
   "search": ["2026-11-25", "2026-11-27"]},
  {"id": "2016-matthew", "name": "2016 Hurricane Matthew", "search": ["2016-10-07", "2016-10-10"],
   "note": "Mostly rainfall-driven flooding, which a tide gauge does not measure: the map shows the tide's part only."},
