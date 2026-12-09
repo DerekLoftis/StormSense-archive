@@ -171,10 +171,6 @@
      "tidewatch_name": "Nassawadox Creek near Bayford"
     },
     {
-     "id": "RAPV",
-     "tidewatch_name": "Rappahannock River at Tappahannock"
-    },
-    {
      "id": "LABV",
      "tidewatch_name": "SW Branch Back River at Langley Marina"
     },
@@ -295,6 +291,11 @@
      "id": "DPCV",
      "tidewatch_name": "(USACE) Deep Creek at Deep Creek Lock Park",
      "source": "USACE"
+    },
+    {
+     "id": "RAPV",
+     "tidewatch_name": "(VDEM) Rappahannock River at Tappahannock",
+     "source": "VDEM"
     },
     {
      "id": "BBIV",
