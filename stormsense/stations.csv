@@ -58,7 +58,7 @@ LRBV,Lake Rudee near Bells Rd in Virginia Beach (MLLW),36.8247258,-75.985253,nwi
 LSPV,Potomac River at Leesylvania State Park,38.5912,-77.2466,nwps:LSPV2,0.912,MLLW,0.0,,,LSPV2,est0036,,,,2026-10-27,NWPS datum entry inconsistent; the record matches MLLW at neighbouring NOAA gauges; treated as MLLW
 LTCV,Little Neck Creek at Pinewood Rd in Virginia Beach (MLLW),36.859269,-75.984473,nwis:0204295505,1.372,,,,,LTCV2,est2340,USLN,,,,
 MNPT,Elizabeth River near Money Point (IN MLLW),36.778333333333,-76.301666666667,coops:8639348,1.77,,,,,MNPV2,8639348,,,,,
-NCSV,Nassawadox Creek above Church Creek near Silver Beach,,,nwis:01484812,1.302,,,,,NSWV2,est2349,USSB,,yes,,
+NSWV,Nassawadox Creek near Bayford,,,nwis:01484812,1.302,,,,,NSWV2,est2349,USSB,,yes,,
 NMCV,New Market Creek near Hampton (IN MLLW),37.045,-76.367777777778,nwis:0167892964,1.496,,,,,NMCV2,est0034,USNC,,,,
 NMDV,Nansemond River at Suffolk (IN MLLW),36.739166666667,-76.582777777778,nwis:02042822;nwps:NMDV2,1.798,,-0.112,,,NMDV2,est2346,USSF,,,,"NWPS NMDV2 fills in when USGS goes stale (USGS = NWPS stage - 0.112 ft, 788 readings 22-25 Nov 2026, SD 0.000)"
 NPHP,James River at Hilton Fishing Pier,37.027719,-76.46595,vdem:1734ddfb-238e-4ca4-8f88-e6cc0e581b86,1.73,,,,,,8638610,,,,2026-11-29,"Newport News GreenStream sensor on VDEM's map (vdem.greenstream.io), ft NAVD88 (Derek 2026-11-29: the city sensors are all NAVD88); datums estimated from its Nov 2026 record against Sewells Point (about +/-0.15 ft)"

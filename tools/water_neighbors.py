@@ -31,7 +31,7 @@ X0, Y0, X1, Y1, RES = 230000, 4000000, 470000, 4330000, 32     # UTM 18N (EPSG:2
 OCEAN_X, OCEAN_Y = 410000, (4047000, 4250000)
 MIN_BODY_KM2 = 2.0
 # gauges without coordinates in stations.csv (USGS site records, 2026-12-06)
-COORDS = {"BCMV": (36.81577778, -76.0609167), "BMCV": (36.71169444, -76.2682222), "NCSV": (37.4763333, -75.9352222)}
+COORDS = {"BCMV": (36.81577778, -76.0609167), "BMCV": (36.71169444, -76.2682222), "NSWV": (37.4763333, -75.9352222)}
 HERE = os.path.dirname(os.path.abspath(__file__))
 TABLE = os.path.join(HERE, "..", "stormsense", "stations.csv")
 

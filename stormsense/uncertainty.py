@@ -156,6 +156,7 @@ def bootstrap_rows(tarball, table):
         from .stations import RENAMED, current
         members = t.getmembers()
         here = {os.path.basename(m.name) for m in members}
+        seen = set()
         for m in members:
             n = os.path.basename(m.name)
             if not (m.name.startswith("fore72/") and n.endswith("_fore72_NAVD.csv")):
@@ -164,6 +165,9 @@ def bootstrap_rows(tarball, table):
             if was in RENAMED and f"{RENAMED[was]}_fore72_NAVD.csv" in here:
                 continue                  # the copy under the former name, next to the station's own file
             st = current(was)
+            if st in seen:                # two former names of one station (USSB and NCSV, now NSWV): one copy
+                continue
+            seen.add(st)
             if st not in table or table[st]["navd88"] is None:
                 continue
             df = pd.read_csv(t.extractfile(m))

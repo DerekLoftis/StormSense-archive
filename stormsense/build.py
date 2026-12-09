@@ -246,7 +246,7 @@ def index_rows(table, have, ncols, cells, name_class="small"):
     former = {}
     try:
         for old, new in json.load(open(os.path.join(os.path.dirname(__file__), "data", "renamed.json")))["ids"].items():
-            former[new] = old
+            former[new] = f"{former[new]}, {old}" if new in former else old
     except (OSError, KeyError, ValueError):
         pass
     out, n = [], 0

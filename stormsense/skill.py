@@ -79,7 +79,7 @@ NOT_MEMBERS = {"observed", "astro_tide", "petss_surge", "etss_surge"}
 REFERENCE = {"tidewatch", "baseline", "tide", "stormsense_raw", "primary"}
 # Tidewatch published another gauge's observations under these ids (handoff aliasing check,
 # Oct 2026; USBB is held in ~18-min steps): scored for the record, never used to pick guidance.
-SUSPECT_OBS = {"USSC", "USAR", "USCB", "USNR", "NCSV", "CRAM", "USBB"}
+SUSPECT_OBS = {"USSC", "USAR", "USCB", "USNR", "NSWV", "CRAM", "USBB"}
 NAMES = {"primary": "StormSense Latest (published)", "stormsense": "StormSense model",
          "stormsense_raw": "StormSense model (uncorrected)", "petss": "NWS P-ETSS", "stofs2d": "NOAA STOFS-2D-Global",
          "stofs3d": "NOAA STOFS-3D-Atlantic", "cbofs": "NOAA CBOFS", "nwm_short": "NWM coastal (short range)",
