@@ -442,3 +442,19 @@ def test_renamed_stations_keep_their_files_and_their_history(tmp_path):
     assert list(archive.read_run(str(run))) == ["JSFV"]
     import pandas as pd
     assert list(S.renamed_frame(pd.DataFrame({"station": ["USJT", "SWPT"]}))["station"]) == ["JSFV", "SWPT"]
+
+
+def test_ncsv_is_published_as_nswv_under_both_former_names(tmp_path):
+    # Derek, 2026-12-09: NCSV (formerly USSB) is USGS 01484812 = NWS NSWV2, so it is NSWV
+    table = S.load()
+    assert "NSWV" in table and "NCSV" not in table and table["NSWV"]["nws_lid"] == "NSWV2"
+    assert S.current("USSB") == S.current("NCSV") == "NSWV" and sorted(S.FORMER["NSWV"]) == ["NCSV", "USSB"]
+    d = tmp_path / "fore72"
+    d.mkdir()
+    (d / "NSWV_fore72_NAVD.html").write_text("<html>new</html>")
+    (d / "NSWV_fore72_NAVD.csv").write_text("a\n1\n")
+    assert S.former_files(str(tmp_path)) == 4
+    assert (d / "NCSV_fore72_NAVD.csv").read_text() == (d / "USSB_fore72_NAVD.csv").read_text() == "a\n1\n"
+    assert "url=NSWV_fore72_NAVD.html" in (d / "USSB_fore72_NAVD.html").read_text()
+    order = [s["id"] for g in json.load(open(os.path.join(S.DATA, "index_order.json")))["groups"] for s in g["stations"]]
+    assert "NCSV" not in order and order.count("NSWV") == 1

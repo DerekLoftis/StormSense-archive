@@ -70,9 +70,9 @@ def write_site(out, manifest, table):
                                 __MANIFEST__=_js(manifest), __DOC__=_js(doc)))
         open(os.path.join(out, f"crest_{st.lower()}.html"), "w", encoding="utf-8").write(html)
         n += 1
-        if st in S.FORMER:   # a station renamed on 2026-11-29: its former page forwards here (outside links, embeds)
-            open(os.path.join(out, f"crest_{S.FORMER[st].lower()}.html"), "w", encoding="utf-8").write(
-                S.FORWARD.format(new=st, old=S.FORMER[st], target=f"crest_{st.lower()}.html"))
+        for was in S.FORMER.get(st, []):   # a renamed station: each former page forwards here (outside links, embeds)
+            open(os.path.join(out, f"crest_{was.lower()}.html"), "w", encoding="utf-8").write(
+                S.FORWARD.format(new=st, old=was, target=f"crest_{st.lower()}.html"))
     net_id = pid
     net = json.load(open(os.path.join(out, "data", f"network_{net_id}.json")))
     html = _fill(_read(T, "index.html"), dict(com, __MANIFEST__=_js(manifest), __NET__=_js(net),

@@ -27,8 +27,9 @@ falls back to when it loses the water: `false_level` (low, high in ft above MLLW
 data/sensor_offsets.json corrects a sensor whose surveyed elevation is off: `offsets` ({source: ft} added
 to every reading of that source of the station, obs.read_source). Its navd88_above_mllw_ft is set on the
 corrected readings, so its readings in ft above MLLW (and the obs archive's) are the same as before.
-data/renamed.json lists ids changed on 2026-11-29 (former -> current); current() maps a former id read back
-from the archives to today's, and former_files() writes the published files under the former names too.
+data/renamed.json lists ids changed on 2026-11-29 (former -> current; NCSV and its own former id USSB became
+NSWV on 2026-12-09); current() maps a former id read back from the archives to today's, and former_files()
+writes the published files under every former name too.
 """
 import csv
 import json
@@ -43,7 +44,9 @@ RETIRED = {f"NN{i:02d}" for i in range(1, 11)} | {f"VB{i:02d}" for i in range(1,
 
 with open(os.path.join(DATA, "renamed.json")) as _fh:
     RENAMED = json.load(_fh)["ids"]          # former id -> current id (2026-11-29)
-FORMER = {v: k for k, v in RENAMED.items()}  # current id -> former id
+FORMER = {}                                  # current id -> its former ids (NSWV: USSB, NCSV)
+for _old, _new in RENAMED.items():
+    FORMER.setdefault(_new, []).append(_old)
 
 
 def current(st):
@@ -75,14 +78,14 @@ def former_files(folder):
             new, sep, rest = f.partition("_")
             if not sep or new not in FORMER:
                 continue
-            old = f"{FORMER[new]}_{rest}"
-            dst = os.path.join(root, old)
-            if f.endswith(".html"):
-                with open(dst, "w") as fh:
-                    fh.write(FORWARD.format(new=new, old=FORMER[new], target=f))
-            else:
-                shutil.copyfile(os.path.join(root, f), dst)
-            n += 1
+            for was in FORMER[new]:
+                dst = os.path.join(root, f"{was}_{rest}")
+                if f.endswith(".html"):
+                    with open(dst, "w") as fh:
+                        fh.write(FORWARD.format(new=new, old=was, target=f))
+                else:
+                    shutil.copyfile(os.path.join(root, f), dst)
+                n += 1
     return n
 
 

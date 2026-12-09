@@ -1,8 +1,6 @@
 {
  "_about": "Station order and groups of the StormSense Latest and Ensemble index pages, copied from the Tidewatch Latest index (https://derekloftis.github.io/tidewatch_latest/) by tools/tidewatch_order.py (Derek, 2026-12-03: match the Tidewatch pages exactly). Ids are Tidewatch's current ones; `source` is put in parentheses before the name on the StormSense pages. A listed station StormSense does not publish keeps an empty row in its place; a StormSense station not listed here goes at the end under 'Other Tide Gauges'. `notes` (by hand) replace Tidewatch's name on an empty row.",
- "notes": {
-  "NSWV": "Nassawadox Creek near Bayford (NWS gauge NSWV2, published under NCSV)"
- },
+ "notes": {},
  "groups": [
   {
    "title": "NOAA Tide Gauges",
@@ -129,10 +127,6 @@
      "tidewatch_name": "Bells Mill Creek"
     },
     {
-     "id": "NCSV",
-     "tidewatch_name": "Nassawadox Creek"
-    },
-    {
      "id": "GTND",
      "tidewatch_name": "Georgetown"
     },
@@ -175,10 +169,6 @@
     {
      "id": "NSWV",
      "tidewatch_name": "Nassawadox Creek near Bayford"
-    },
-    {
-     "id": "RAPV",
-     "tidewatch_name": "Rappahannock River at Tappahannock"
     },
     {
      "id": "LABV",
@@ -301,6 +291,11 @@
      "id": "DPCV",
      "tidewatch_name": "(USACE) Deep Creek at Deep Creek Lock Park",
      "source": "USACE"
+    },
+    {
+     "id": "RAPV",
+     "tidewatch_name": "(VDEM) Rappahannock River at Tappahannock",
+     "source": "VDEM"
     },
     {
      "id": "BBIV",

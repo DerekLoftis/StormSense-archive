@@ -1,5 +1,5 @@
 {
- "_about": "Station ids renamed on 2026-11-29 (Derek): the USGS gauges take the 4-character ids proposed in his station workbook (the StormSense Ensemble tab's Proposed column) instead of Tidewatch's, and the GreenStream gauges GS01 and GS02 become CRAM and PRLL. stations.csv, the datum sheets, the harmonic fits and the flood levels use the new ids. Everything read back from before the change (archived runs, scores, the fore72 history, the daily observation archives, prepared inundation tables) is read under the new id (stations.current), and each published site keeps a file under the former name next to the new one (a page that forwards to it, a copy of each CSV and JSON) so that outside links keep working. Tidewatch's own ids (tidewatch_id) are not changed.",
+ "_about": "Station ids renamed on 2026-11-29 (Derek): the USGS gauges take the 4-character ids proposed in his station workbook (the StormSense Ensemble tab's Proposed column) instead of Tidewatch's, and the GreenStream gauges GS01 and GS02 become CRAM and PRLL. stations.csv, the datum sheets, the harmonic fits and the flood levels use the new ids. Everything read back from before the change (archived runs, scores, the fore72 history, the daily observation archives, prepared inundation tables) is read under the new id (stations.current), and each published site keeps a file under the former name next to the new one (a page that forwards to it, a copy of each CSV and JSON) so that outside links keep working. Tidewatch's own ids (tidewatch_id) are not changed. On 2026-12-09 (Derek) NCSV (formerly USSB) became NSWV: USGS 01484812 is NWS's gauge NSWV2, the station Tidewatch lists as NSWV, so StormSense publishes it under that id and keeps files under both former names (USSB and NCSV).",
  "since": "2026-11-29",
  "ids": {
   "USFM": "FTMV",
@@ -16,11 +16,12 @@
   "USNC": "NMCV",
   "USTC": "THAV",
   "USWN": "WNMV",
-  "USSB": "NCSV",
+  "USSB": "NSWV",
   "USMB": "BCMV",
   "USBM": "BMCV",
   "USPA": "EREV",
   "GS01": "CRAM",
-  "GS02": "PRLL"
+  "GS02": "PRLL",
+  "NCSV": "NSWV"
  }
 }

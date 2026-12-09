@@ -126,13 +126,17 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   `tether.stations` leaves out every station with `follows`), except one marked `sets_inundation` (HPKV).
 - Station ids renamed 2026-11-29 (Derek: the USGS gauges take the 4-character ids proposed in his workbook's StormSense
   Ensemble tab, GS01 and GS02 become CRAM and PRLL; he moves the VIMS StormSense pages to them within a week):
-  USFM FTMV, USJT JSFV, USLI LHNV, USPT ELZV, USSF NMDV, USBK BKNV, USBC BLYV, USHR HMNV, USLB LONV, USLR LRBV, USLN LTCV, USNC NMCV, USTC THAV, USWN WNMV, USSB NCSV, USMB BCMV, USBM BMCV, USPA EREV, GS01 CRAM, GS02 PRLL.
+  USFM FTMV, USJT JSFV, USLI LHNV, USPT ELZV, USSF NMDV, USBK BKNV, USBC BLYV, USHR HMNV, USLB LONV, USLR LRBV, USLN LTCV, USNC NMCV, USTC THAV, USWN WNMV, USSB NCSV (NSWV since 2026-12-09), USMB BCMV, USBM BMCV, USPA EREV, GS01 CRAM, GS02 PRLL.
   `data/renamed.json` is the list. `stations.current` reads every older archive under today's id (run tarballs, scores,
   fore72 history, obs days, CREST's cached runs, prepared inundation tables and static.json, verified state), and
   `stations.former_files` writes each published file under its former name too (a page that forwards, a copy of each
   CSV/JSON; CREST pages `crest_<former>.html` forward) so that outside links keep working. Tidewatch's own ids
   (`tidewatch_id`, the aliasing notes below, tools/hindcast_ensemble.py) stay as Tidewatch has them. Not renamed (not
   highlighted): USAR, USBB, USCB, USSC, USNR, USLN-X.
+- NCSV became NSWV on 2026-12-09 (Derek): USGS 01484812 is NWS's NSWV2 (Nassawadox Creek near Bayford), the station
+  Tidewatch lists as NSWV; Tidewatch Latest and TIDE dropped NCSV/USSB (web4's USSB series is Hampton River's moved
+  0.347 ft). renamed.json maps both USSB and NCSV to NSWV, so `stations.FORMER` holds a list of former ids per station
+  and files are written under both former names.
 - A sensor's false level (`data/false_levels.json`, `obs.qc_flags` flag 5; Derek 2026-11-29): Ragged Island Creek's
   radar falls back to 2.72 to 2.82 ft NAVD88 (328 readings in four months). A reading in a station's band is kept only
   where the water is passing through it (within 0.15 ft of the line between the readings outside the band on either
@@ -191,7 +195,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   them "Est. Action 3.70", the inundation maps "Est." in popups, plots and tables; flood scoring (`skill.run`) keeps NWS's
   own only. Method in the file's `_about` (mean of an MHHW transfer from the 3 nearest NWS tide gauges and impact levels
   from the inundation tables within 3 km; left-one-out MAE 0.44/0.50/0.55/0.78 ft). `same_site`: USCB, USSC, USAR are the
-  USGS sites of CHIV2, SAXV2, CRSM2 and USLN-X is LTCV, so they take those NWS categories. 61 stations have NWS categories (USBB = BGCV2 and NCSV = NSWV2 since
+  USGS sites of CHIV2, SAXV2, CRSM2 and USLN-X is LTCV, so they take those NWS categories. 61 stations have NWS categories (USBB = BGCV2 and NSWV = NSWV2 since
   29 Nov: NWS covered them all along, stations.csv lacked their `nws_lid`); remove a row from the file when NWS sets the gauge's own. A row with `replaces_nws` replaces NWS's own levels where they are wrong (NWS's kept under `nws_own`; then
   that gauge is no longer flood-scored): JLMV (Derek, 2026-12-08: NWS's 7/9/10/11 ft NAVD88 sat 5.8 ft above its MHHW and
   the Thanksgiving 2026 nor'easter, 6.23 ft, never reached Action) takes SLRV2's 3.0/3.5/4.0/5.0, and so does NPHP. ARPV's Moderate/Major (river gauge) are not estimated.
@@ -230,12 +234,12 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   (under each ens72 chart, `skill/tables/<ST>_skill_*.csv|json`) and over all stations (`skill/`),
   ordered by SS-Skill over each forecast's period. Pick: best recent skill (10 d, e-fold 3 d), must lead by
   0.01 for 2 updates; P-ETSS until 7 days verified and >=12 scores. Never picked: tidewatch, baseline,
-  tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR NCSV CRAM USBB stay on P-ETSS.
+  tide, stormsense_raw, primary; suspect stations USSC USAR USCB USNR NSWV CRAM USBB stay on P-ETSS.
 - Index pages (Derek, 2026-12-03): the Latest and Ensemble index tables list the stations in the order and groups of the
   Tidewatch Latest index (NOAA, USGS, VDEM, StormSense and Other, Legacy Feeds), from `data/index_order.json`
   (`tools/tidewatch_order.py` rewrites it from Tidewatch's index.html; `notes` are by hand). StormSense-group names take
   Tidewatch's source in parentheses ("(HRPDC) ..."), former ids show in gray, and a station without a chart this update
-  (or not in StormSense: NSWV; GNTD, a typo for GTND, dropped 2026-12-05) keeps a gray empty row. As on Tidewatch, `#`
+  (or not in StormSense: GNTD, a typo for GTND, dropped 2026-12-05) keeps a gray empty row. As on Tidewatch, `#`
   counts every row and `No.` the rows of each group (Derek, 2026-12-04); the NWS gauge column says just "Est." (its
   categories in a hover title) to keep the column narrow.
 - Testing locally: `PYTHONPATH=. STORMSENSE_OBS_DIR=<dir> python -m stormsense.build --now

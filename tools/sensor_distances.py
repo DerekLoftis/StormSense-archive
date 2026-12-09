@@ -39,7 +39,7 @@ NONTIDAL = os.path.join(HERE, "data", "nontidal_va.csv")
 SAME_PLACE_M = 150          # sensors closer than this are one point on the map
 RETIRED = re.compile(r"^(NN\d\d|VB\d\d|USNW|USPF|USSV)$")   # Derek, 2026-10-15: never on any StormSense product
 # the three USGS stations stations.csv has no coordinates for (workbook v13, StormSense Ensemble tab)
-FILL = {"BCMV": (36.8158, -76.0609), "BMCV": (36.7117, -76.2682), "NCSV": (37.4763, -75.9352)}
+FILL = {"BCMV": (36.8158, -76.0609), "BMCV": (36.7117, -76.2682), "NSWV": (37.4763, -75.9352)}
 
 A, F = 6378137.0, 1 / 298.257223563     # WGS84
 
