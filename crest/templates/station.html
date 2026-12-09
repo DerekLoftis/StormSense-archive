@@ -21,6 +21,7 @@
     <span><span class="lbl">Period</span><select id="period" aria-label="Period"></select></span>
     <span><span class="lbl">Datum</span><span class="seg" id="datum" role="group" aria-label="Datum"></span></span>
     <span><span class="lbl">Units</span><span class="seg" id="units" role="group" aria-label="Units"></span></span>
+    <button type="button" class="chip linkbtn" id="shareLink" title="Copy a link that opens this page with the period, datum, units, tab and forecast chosen now">Copy link to this view</button>
     <span class="note" id="built"></span>
   </div>
 
@@ -120,7 +121,12 @@ var MANIFEST = __MANIFEST__;
 var DOC = __DOC__;
 var CACHE = {}; CACHE[DOC.period.id] = DOC;
 var ST = DOC.station;
-var state = {regime: "all", run: null, shown: {primary:1, stormsense:1, petss:1, nws:1, tidewatch:1}};
+var state = {regime: ({high: "high", calm: "calm"})[String(Q.get("conditions") || "").toLowerCase()] || "all", run: null, shown: {primary:1, stormsense:1, petss:1, nws:1, tidewatch:1}};
+/* tab names a link can use (?tab= or #tab=, or ?view= for any tab but "forecast", which is the one-chart view below) */
+var TAB_ALIAS = {"individual-forecasts": "forecasts", "forecasts": "forecasts", "runs": "forecasts", "leaderboard": "leaderboard", "lead-time": "lead-time", "lead": "lead-time",
+  "skill-by-lead-time": "lead-time", "over-time": "over-time", "skill-over-time": "over-time", "daily": "over-time", "ensemble": "ensemble", "ensemble-checks": "ensemble",
+  "cone": "ensemble", "floods": "floods", "flood": "floods", "high-waters": "floods", "gauge": "gauge", "gauge-health": "gauge", "downloads": "downloads", "download": "downloads"};
+function tabName(v){ return v ? TAB_ALIAS[String(v).toLowerCase().replace(/[\s_]+/g, "-")] || v : v; }
 /* ?view=forecast: only one forecast's chart and statistics (what the ArcGIS dashboard embeds); run= and show= pick the
    forecast and the guidance to draw, in the query or in the hash */
 var FV = Q.get("view") === "forecast";
@@ -128,8 +134,10 @@ if (FV) document.body.classList.add("fview");
 function pickRun(){
   var run = arg("run"), show = arg("show");
   state.asked = null;
-  if (run){ if (DOC.runs.some(function(r){ return r.cycle === run; })) state.run = run; else { state.run = null; state.asked = run; } }
-  if (show){ state.lead = show; if (FV){ state.shown = {primary: 1}; } state.shown[show] = 1; }
+  if (run && /^(latest|newest|last)$/i.test(run)) run = null;      // run=latest: the newest forecast scored, as with no run
+  if (run){ run = run.toUpperCase().replace(" ", "T").replace(/T(\d\d):?00(:00)?Z?$/, "T$1Z").replace(/T(\d\d)$/, "T$1Z");
+    if (DOC.runs.some(function(r){ return r.cycle === run; })) state.run = run; else { state.run = null; state.asked = run; } }
+  if (show){ var list = show.split(",").filter(Boolean); state.lead = list[0]; if (FV || list.length > 1){ state.shown = {primary: 1}; } list.forEach(function(m){ state.shown[m] = 1; }); }
 }
 pickRun();
 hcTheme();
@@ -141,7 +149,8 @@ function render(){
   $("subtitle").textContent = d.station + " · " + d.source.split(";")[0] + " · " + d.period.label + " · every archived forecast scored against the gauge";
   $("built").textContent = "Built " + MANIFEST.built + (d.added ? " · in StormSense since " + d.added : "");
   $("builtFoot").textContent = MANIFEST.built;
-  $("fullLink").href = location.pathname.split("/").pop() + "#forecasts";
+  var lo = linkOpts(DOC.period.id === MANIFEST.default ? null : DOC.period.id);
+  $("fullLink").href = location.pathname.split("/").pop() + (lo.length ? "?" + lo.join("&") : "") + "#tab=forecasts" + (state.run ? "&run=" + state.run : "");
   drawCard(); drawLB(); route();
 }
 function drawCard(){
@@ -370,19 +379,29 @@ function drawDownloads(){
 var IDS = ["leaderboard","lead-time","over-time","forecasts","ensemble","floods","gauge","downloads"];
 function draw(h){ if (h === "lead-time") drawDecay(); else if (h === "over-time") drawDaily(); else if (h === "forecasts") drawRuns(); else if (h === "ensemble") drawEnsemble();
   else if (h === "floods") drawFloods(); else if (h === "gauge") drawGauge(); else if (h === "downloads") drawDownloads(); else drawLB(); }
-function route(){ var tab = hashArgs().get("tab") || (location.hash.indexOf("=") < 0 && location.hash.slice(1));
-  var h = FV ? "forecasts" : (tab || (arg("run") ? "forecasts" : Q.get("tab")) || "leaderboard");   /* a tab in the hash wins; a forecast asked for opens its tab */
+function route(){ var tab = tabName(hashArgs().get("tab") || (location.hash.indexOf("=") < 0 && location.hash.slice(1)));
+  var qv = Q.get("view") && Q.get("view") !== "forecast" ? Q.get("view") : null;
+  var h = FV ? "forecasts" : (tab || (arg("run") ? "forecasts" : tabName(Q.get("tab") || qv)) || "leaderboard");
+  state.tab = h;   /* a tab in the hash wins; a forecast asked for opens its tab */
   if (IDS.indexOf(h) < 0) h = "leaderboard";
   IDS.forEach(function(i){ $(i).hidden = i !== h; }); document.querySelectorAll("#tabs a").forEach(function(a){ a.setAttribute("aria-current", a.getAttribute("href") === "#" + h ? "page" : "false"); }); draw(h); }
 window.addEventListener("hashchange", function(){ pickRun(); route(); });
+/* the link that opens this page as it is now: the options that differ from the defaults, then the tab and forecast */
+function linkNow(){ var p = linkOpts(DOC.period.id === MANIFEST.default ? null : DOC.period.id), h = [];
+  if (state.regime !== "all") p.push("conditions=" + state.regime);
+  ["embed", "name"].forEach(function(k){ if (Q.get(k) === "1") p.push(k + "=1"); }); if (FV) p.push("view=forecast");
+  if (state.tab && state.tab !== "leaderboard") h.push("tab=" + state.tab);
+  if (state.tab === "forecasts" && state.run) h.push("run=" + state.run);
+  return location.origin + location.pathname + (p.length ? "?" + p.join("&") : "") + (h.length ? "#" + h.join("&") : ""); }
+$("shareLink").onclick = function(){ copyLink(this, linkNow()); };
 seg("datum", [["MLLW", "MLLW"], ["NAVD", "NAVD88"]], U.datum, function(v){ U.datum = v; route(); });
 seg("units", [["ft", "Feet"], ["m", "Meters"]], U.units, function(v){ U.units = v; drawLB(); route(); });
 (function(){ var sel = $("period"); var ps = MANIFEST.periods.filter(function(p){ return p.stations.indexOf(ST) >= 0; });
   sel.innerHTML = ps.map(function(p){ return '<option value="' + p.id + '"' + (p.id === DOC.period.id ? " selected" : "") + ">" + esc(p.label) + "</option>"; }).join("");
-  sel.onchange = function(){ var id = sel.value; if (CACHE[id]){ DOC = CACHE[id]; state.run = null; render(); return; }
+  sel.onchange = function(){ var id = sel.value; if (CACHE[id]){ DOC = CACHE[id]; state.run = null; pickRun(); render(); return; }
     getJSON("data/" + ST + "_" + id + ".json", function(d, err){ if (!d){ $("built").textContent = "That period loads when the page is served from the CREST site."; sel.value = DOC.period.id; return; }
-      CACHE[id] = d; DOC = d; state.run = null; render(); }); };
-  var want = Q.get("period"); if (want && want !== DOC.period.id && ps.some(function(p){ return p.id === want; })){ sel.value = want; sel.onchange(); return; }
+      CACHE[id] = d; DOC = d; state.run = null; pickRun(); render(); }); };
+  var want = periodArg(ps.map(function(p){ return p.id; })); if (want && want !== DOC.period.id && ps.some(function(p){ return p.id === want; })){ sel.value = want; sel.onchange(); return; }
 })();
 render();
 </script>
