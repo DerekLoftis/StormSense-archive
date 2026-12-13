@@ -7,6 +7,14 @@
    "source": "auto",
    "reason": "neighbor agreement S 0.11 (best: BBIV, 9 km by water); pinned",
    "by": "stormsense.reliability"
+  },
+  {
+   "station": "FEDV",
+   "since": "2026-12-13T00:21Z",
+   "until": null,
+   "source": "auto",
+   "reason": "neighbor agreement S 0.34 (best: RAPV, 91 km by water); below",
+   "by": "stormsense.reliability"
   }
  ],
  "state": {
@@ -17,7 +25,7 @@
    "first_good": null
   },
   "FEDV": {
-   "bad": 1,
+   "bad": 2,
    "good": 0,
    "first_bad": "2026-12-13T00:21Z",
    "first_good": null
