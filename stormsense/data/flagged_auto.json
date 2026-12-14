@@ -15,6 +15,14 @@
    "source": "auto",
    "reason": "neighbor agreement S 0.34 (best: RAPV, 91 km by water); below",
    "by": "stormsense.reliability"
+  },
+  {
+   "station": "ARPV",
+   "since": "2026-12-14T12:21Z",
+   "until": null,
+   "source": "auto",
+   "reason": "neighbor agreement S 0.42 (best: RICV, 52 km by water); below",
+   "by": "stormsense.reliability"
   }
  ],
  "state": {
@@ -31,7 +39,7 @@
    "first_good": null
   },
   "ARPV": {
-   "bad": 1,
+   "bad": 2,
    "good": 0,
    "first_bad": "2026-12-14T12:21Z",
    "first_good": null
