@@ -1,0 +1,30 @@
+# Tidewatch Charts operator overview maps on ArcGIS Online (tools/tidewatch_overview_maps.py; Derek,
+# 2026-12-14): one web map per section of the VIMS Tidewatch Stations pages, created once and then updated
+# in place. Runs by hand and on a pull request that changes the script or the pins. Sharing is Derek's.
+name: Tidewatch overview maps
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/tidewatch_overview_maps.py
+      - tools/data/tidewatch_pins/**
+      - .github/workflows/tidewatch-overview-maps.yml
+permissions:
+  contents: read
+jobs:
+  maps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Publish the four overview maps
+        env:
+          ARCGIS_URL: ${{ secrets.ARCGIS_URL }}
+          ARCGIS_API_KEY: ${{ secrets.ARCGIS_API_KEY }}
+          ARCGIS_USERNAME: ${{ secrets.ARCGIS_USERNAME }}
+          ARCGIS_PASSWORD: ${{ secrets.ARCGIS_PASSWORD }}
+        run: python tools/tidewatch_overview_maps.py
