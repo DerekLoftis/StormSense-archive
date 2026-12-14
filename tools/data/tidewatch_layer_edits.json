@@ -1,0 +1,7 @@
+{
+  "_about": "Point moves for the hosted Tidewatch station layer TidewatchSensors2026v5, applied by tools/tidewatch_layer_edits.py. Each row names the feature by FID and Proposed id (both must match) and gives the new position in degrees, with its source.",
+  "edits": [
+    {"FID": 15, "Proposed": "JSFV", "lat": 37.220139, "lon": -76.791453,
+     "source": "NWPS JSFV2 (USGS 02042770, James River at Jamestown/Scotland Ferry); the layer had 37.207, -76.763, 2.9 km away (Derek, 2026-12-14)"}
+  ]
+}
