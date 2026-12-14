@@ -1,0 +1,29 @@
+# Point moves in the hosted Tidewatch station layer (tools/tidewatch_layer_edits.py, edits in
+# tools/data/tidewatch_layer_edits.json). By hand, and on a pull request that changes the edits.
+name: Tidewatch layer edits
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/data/tidewatch_layer_edits.json
+      - tools/tidewatch_layer_edits.py
+      - .github/workflows/tidewatch-layer-edits.yml
+permissions:
+  contents: read
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Apply the edits
+        env:
+          ARCGIS_URL: ${{ secrets.ARCGIS_URL }}
+          ARCGIS_API_KEY: ${{ secrets.ARCGIS_API_KEY }}
+          ARCGIS_USERNAME: ${{ secrets.ARCGIS_USERNAME }}
+          ARCGIS_PASSWORD: ${{ secrets.ARCGIS_PASSWORD }}
+        run: python tools/tidewatch_layer_edits.py
