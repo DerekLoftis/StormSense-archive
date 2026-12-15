@@ -3,8 +3,10 @@
 Four web maps, one per section of the VIMS Tidewatch Stations pages (NOAA, USGS, VDEM, StormSense and
 Other), for the top of each section's list page. Each is a copy of "Tidewatch Charts Map For Main Page"
 (dd34e6da62bd48a4b65e32896b4531d3: its basemap, popup and labels) showing only that section's stations of
-the shared hosted layer TidewatchSensors2026v5, drawn with that operator's pin (tools/data/tidewatch_pins/,
-the VIMS pin's shape and gold ring around the NOAA, USGS, VDEM or StormSense logo). A station's section
+the shared hosted layer TidewatchSensors2026v5 in front, drawn with that operator's pin (tools/data/tidewatch_pins/,
+the VIMS pin's shape around the NOAA, USGS, VDEM or StormSense logo; no gold ring, which belongs to the VIMS logo)
+at 1.4 times the VIMS pin's size, labeled in white with a 1 px black halo. Every other Tidewatch station is drawn
+behind them for reference with the Main Page's own VIMS pin at its own size, unlabeled (Derek, 2026-12-14). A station's section
 is the folder of its VIMS page (Tidew_URL); HPKV is in StormSense and Other (Derek, 2026-12-13: Fairfax
 County's gauge, its page moves there).
 
@@ -45,6 +47,21 @@ def stations(where):
     return [(f["attributes"], f["geometry"]) for f in r.json()["features"]]
 
 
+FRONT = 1.4  # featured pins, times the VIMS pin's size
+
+
+def reference(layer, key, where):
+    lyr = copy.deepcopy(layer)
+    lyr["id"] = f"tidewatch-{key}-others"
+    lyr["title"] = "Other Tidewatch Charts Stations"
+    lyr["visibility"] = True
+    lyr["showLabels"] = False
+    ld = lyr.setdefault("layerDefinition", {})
+    ld["definitionExpression"] = f"NOT ({where})"
+    ld["drawingInfo"].pop("labelingInfo", None)
+    return lyr
+
+
 def webmap(main, layer, key, label, where, pts):
     w = copy.deepcopy(main)
     lyr = copy.deepcopy(layer)
@@ -57,7 +74,16 @@ def webmap(main, layer, key, label, where, pts):
     with open(os.path.join(PINS, f"{key}.png"), "rb") as fh:
         sym["imageData"] = base64.b64encode(fh.read()).decode()
     sym["contentType"] = "image/png"
-    w["operationalLayers"] = [lyr]
+    sym["width"] = round(sym.get("width", 18.75) * FRONT, 2)
+    sym["height"] = round(sym.get("height", 23.68) * FRONT, 2)
+    lyr["showLabels"] = True
+    for lab in ld["drawingInfo"].get("labelingInfo", []):
+        t = lab["symbol"]
+        t["color"] = [255, 255, 255, 255]
+        t["haloColor"] = [0, 0, 0, 255]
+        t["haloSize"] = 1
+        t["yoffset"] = round(t.get("yoffset", 10) * FRONT, 1)
+    w["operationalLayers"] = [reference(layer, key, where), lyr]  # first drawn first: featured on top
     xs, ys = zip(*(merc(g["x"], g["y"]) for _, g in pts))
     pad_x, pad_y = max(3000, (max(xs) - min(xs)) * 0.08), max(3000, (max(ys) - min(ys)) * 0.08)
     w["initialState"] = {"viewpoint": {"targetGeometry": {
