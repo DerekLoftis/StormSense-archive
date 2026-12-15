@@ -2,12 +2,13 @@
 
 The StormSense variation of tools/tidewatch_overview_maps.py. There is one web map per list page under
 vims.edu/people/loftis_jd/StormSense/forecasts/: NOAA, USGS, VDEM, and StormSense and Other. Each map
-copies the basemap and the VIMS pin of "Tidewatch Charts Map For Main Page" (dd34e6da...). It carries its
+copies the basemap and the pin size of "Tidewatch Charts Map For Main Page" (dd34e6da...). It carries its
 stations in the map itself as feature collections, read from tools/data/stormsense_vims_pages.json, so the
 35 stations missing from the Tidewatch layer are on it too.
 - The group's stations are drawn on top, with that operator's pin (tools/data/tidewatch_pins/) at 1.4 times
   the VIMS pin's size, labeled with their ids in white with a 1 px black halo.
-- Every other StormSense station sits behind them with the VIMS pin, unlabeled.
+- Every other StormSense station sits behind them with the StormSense circle pin at the normal size, unlabeled
+  (Derek, 2026-12-15: the VIMS pin is Tidewatch's).
 - A popup gives the station's name and a link to its StormSense page.
 
 The maps are created once in the folder "StormSense Sensor Network" and updated in place after that (same
@@ -66,14 +67,20 @@ def collection(lid, title, rows, symbol, labels):
                 "featureSet": {"geometryType": "esriGeometryPoint", "features": features(rows)}}]}}
 
 
+def pin_of(pin, key, scale=1.0):
+    """The Main Page pin's symbol with tools/data/tidewatch_pins/<key>.png in it, scaled."""
+    sym = copy.deepcopy(pin)
+    with open(os.path.join(PINS, f"{key}.png"), "rb") as fh:
+        sym["imageData"] = base64.b64encode(fh.read()).decode()
+    sym["contentType"] = "image/png"
+    sym["width"] = round(pin.get("width", 18.75) * scale, 2)
+    sym["height"] = round(pin.get("height", 23.68) * scale, 2)
+    return sym
+
+
 def webmap(main, pin, labels, key, label, rows, others):
     w = {k: copy.deepcopy(v) for k, v in main.items() if k not in ("operationalLayers", "bookmarks", "tables")}
-    front = copy.deepcopy(pin)
-    with open(os.path.join(PINS, f"{key}.png"), "rb") as fh:
-        front["imageData"] = base64.b64encode(fh.read()).decode()
-    front["contentType"] = "image/png"
-    front["width"] = round(pin.get("width", 18.75) * FRONT, 2)
-    front["height"] = round(pin.get("height", 23.68) * FRONT, 2)
+    front = pin_of(pin, key, FRONT)
     labs = copy.deepcopy(labels)
     for lab in labs:
         lab["labelExpression"] = "[ID]"
@@ -82,7 +89,7 @@ def webmap(main, pin, labels, key, label, rows, others):
         t["color"], t["haloColor"], t["haloSize"] = [255, 255, 255, 255], [0, 0, 0, 255], 1
         t["yoffset"] = round(t.get("yoffset", 10) * FRONT, 1)
     w["operationalLayers"] = [  # first drawn first: featured on top
-        collection(f"stormsense-{key}-others", "Other StormSense Stations", others, copy.deepcopy(pin), None),
+        collection(f"stormsense-{key}-others", "Other StormSense Stations", others, pin_of(pin, "stormsense"), None),
         collection(f"stormsense-{key}", f"StormSense {label} Stations", rows, front, labs)]
     xs, ys = zip(*(merc(s["lon"], s["lat"]) for s in rows))
     px, py = max(3000, (max(xs) - min(xs)) * 0.08), max(3000, (max(ys) - min(ys)) * 0.08)
