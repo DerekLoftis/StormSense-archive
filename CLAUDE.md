@@ -132,7 +132,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   `stations.former_files` writes each published file under its former name too (a page that forwards, a copy of each
   CSV/JSON; CREST pages `crest_<former>.html` forward) so that outside links keep working. Tidewatch's own ids
   (`tidewatch_id`, the aliasing notes below, tools/hindcast_ensemble.py) stay as Tidewatch has them. Not renamed (not
-  highlighted): USAR, USBB, USCB, USSC, USNR, USLN-X.
+  highlighted): USAR, USBB, USCB, USSC, USNR. USLN-X became LTCV-X on 2026-12-15 (Derek; Tidewatch's own name
+  for the webcam beside LTCV; the VIMS page folder is ltcv-x).
 - NCSV became NSWV on 2026-12-09 (Derek): USGS 01484812 is NWS's NSWV2 (Nassawadox Creek near Bayford), the station
   Tidewatch lists as NSWV; Tidewatch Latest and TIDE dropped NCSV/USSB (web4's USSB series is Hampton River's moved
   0.347 ft). renamed.json maps both USSB and NCSV to NSWV, so `stations.FORMER` holds a list of former ids per station
@@ -195,7 +196,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   them "Est. Action 3.70", the inundation maps "Est." in popups, plots and tables; flood scoring (`skill.run`) keeps NWS's
   own only. Method in the file's `_about` (mean of an MHHW transfer from the 3 nearest NWS tide gauges and impact levels
   from the inundation tables within 3 km; left-one-out MAE 0.44/0.50/0.55/0.78 ft). `same_site`: USCB, USSC, USAR are the
-  USGS sites of CHIV2, SAXV2, CRSM2 and USLN-X is LTCV, so they take those NWS categories. 61 stations have NWS categories (USBB = BGCV2 and NSWV = NSWV2 since
+  USGS sites of CHIV2, SAXV2, CRSM2 and LTCV-X is LTCV, so they take those NWS categories. 61 stations have NWS categories (USBB = BGCV2 and NSWV = NSWV2 since
   29 Nov: NWS covered them all along, stations.csv lacked their `nws_lid`); remove a row from the file when NWS sets the gauge's own. A row with `replaces_nws` replaces NWS's own levels where they are wrong (NWS's kept under `nws_own`; then
   that gauge is no longer flood-scored): JLMV (Derek, 2026-12-08: NWS's 7/9/10/11 ft NAVD88 sat 5.8 ft above its MHHW and
   the Thanksgiving 2026 nor'easter, 6.23 ft, never reached Action) takes SLRV2's 3.0/3.5/4.0/5.0, and so does NPHP. ARPV's Moderate/Major (river gauge) are not estimated.
@@ -519,14 +520,14 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   `noaa_override.py` (Tidewatch project).
 - BRDH (Back River, VIMS radar gauge): THREDDS https://tds.vims.edu/thredds/dodsC/daveAll/drf/Tidewatch/BRDH.nc
   (1-min since 2017; MLLW = 9.71 - value; QC'd), NAVD88 1.63 ft above MLLW.
-- USLN-X: FloodVISION-AI webcam water level at Little Neck Creek, scraped by tidewatch_latest
+- LTCV-X (USLN-X until 2026-12-15): FloodVISION-AI webcam water level at Little Neck Creek, scraped by tidewatch_latest
   `floodvision.py` into `floodvision/USLN-X_YYYY-MM.csv` (NAVD88; model v2 since 2026-10-09), read here
   from raw.githubusercontent.
 - CNRC (Accokeek Creek at Crow's Nest): GreenStream/VDEM sensor archived by tidewatch_latest
   `greenstream.py` to `greenstream/CNRC_YYYY-MM.csv` (level NAVD = 5.89 - stage), NAVD88 0.691 above MLLW.
   Since 2026-12-04 (Derek) read first from VDEM's map feed (`vdem:6b097ffa-6db1-4a73-a87d-44acd7c422a8`, whose
   `sensorElev` is the same 5.89 ft), with that archive behind it (Tidewatch's capture stopped 3 Dec 12:00Z).
-- Station ids may contain '-'. **USLN-X and CNRC history lives in tidewatch_latest**; moving those
+- Station ids may contain '-'. **LTCV-X (files still named USLN-X) and CNRC history lives in tidewatch_latest**; moving those
   scrapers here is a decision for Derek.
 
 ## Datums and station facts
@@ -627,5 +628,5 @@ R2 or VIMS S3 bucket with its key as repo secrets (Derek creates).
   DerekLoftis/tidewatch_archive, releases `archive-YYYY-MM` (one tarball per run; index CSVs in the repo
   under `data/index/`), plus `nws-backfill` (IEM NWS HML for Sept 2026, Oct 2025, Oct 2016) and
   `reference-data` (NOAA datums, VDatum grids).
-- USLN-X and CNRC observation archives: DerekLoftis/tidewatch_latest `floodvision/`, `greenstream/`.
+- LTCV-X (USLN-X files) and CNRC observation archives: DerekLoftis/tidewatch_latest `floodvision/`, `greenstream/`.
 - The old project's ASA outputs (decks, animations, papers) stay in that project's shared folder.

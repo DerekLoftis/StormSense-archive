@@ -18,7 +18,7 @@ piece (the graph holds the minimum spanning tree), lines never cross, and the lo
 edge of the set drop out. The all-pairs table still has every distance.
 
 Sensors at one place under two ids (an alias, or a USGS site that is also another station: CHIV/USCB, CRSM/USAR,
-LTCV/USLN-X, NMDV/USNR, SAXV/USSC) are one point labeled "CRSM / USAR". A sensor without a station id gets a
+LTCV/LTCV-X, NMDV/USNR, SAXV/USSC) are one point labeled "CRSM / USAR". A sensor without a station id gets a
 4-character one made from its name (first letters of the water body and the place, then V), marked `id_estimated`;
 gauges on NWPS take their NWPS id without the state digit (LACV2 -> LACV), as the tidal stations do, or the whole id
 where that would be a StormSense sensor's (BMCV2, Big Moccasin Creek, beside StormSense's BMCV).

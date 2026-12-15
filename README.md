@@ -55,7 +55,7 @@ cycle, and the hourly check catches whichever builds land.
 
 `.github/workflows/archive-obs.yml` runs daily at 04:10 UTC. `archiver/obs_archive.py` reads every gauge
 StormSense observes for itself straight from its source (NOAA CO-OPS 6-minute, USGS NWIS 62620, the VIMS
-THREDDS gauge BRDH, the FloodVISION USLN-X and GreenStream CNRC archives; no web4), with the fetch and QC
+THREDDS gauge BRDH, the FloodVISION LTCV-X (formerly USLN-X) and GreenStream CNRC archives; no web4), with the fetch and QC
 code of DerekLoftis/StormSense_forecastmodel (`ssmodel/obs.py`), and uploads one `obs_YYYY-MM-DD.tar.xz`
 per UTC day to the release `obs-YYYY-MM`:
 

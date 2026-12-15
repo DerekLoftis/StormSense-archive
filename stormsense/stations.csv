@@ -88,7 +88,7 @@ TPLD,East River at Town Point Landing,37.414733,-76.337505,vdem:9c7de60d-6708-49
 USAR,"Little Annemessex at Crisfield, MD",37.9784722,-75.86375,nwis:01485755,1.166,,,,,,8571091,USAR,,yes,,
 USBB,"Dawley Corners, Beggars Bridge Creek, Virginia Beach",36.67980556,-75.984,nwis:0204300267,1.645,,,,,BGCV2,est2301,USBB,,yes,,
 USCB,"Chincoteague Bay Inlet at Chincoteague, VA",37.902389,-75.407889,nwis:01484746,1.54,,,,,,8630440,USCB,CHIV,yes,,same site as CHIV: USGS ended its own record at 01484746 on 2026-04-01 and the gauge reports through NWPS (CHIV2)
-USLN-X,Little Neck Creek at Pinewood Rd webcam (FloodVISION-AI ML water level),36.859269,-75.984473,archive:floodvision/USLN-X,1.372,,,,,,est2340,,,,,"FloodVISION-AI v2, ml_ft_navd88"
+LTCV-X,Little Neck Creek at Pinewood Rd webcam (FloodVISION-AI ML water level),36.859269,-75.984473,archive:floodvision/USLN-X,1.372,,,,,,est2340,,,,,"FloodVISION-AI v2, ml_ft_navd88"
 USNR,"Nansemond River at Rte 460 at Suffolk, VA",36.739111,-76.58275,nwis:02042822,1.798,,,,,,est2346,USNR,NMDV,yes,,same USGS site as NMDV
 USSC,"Starling Creek at Port of Saxis at Saxis, VA",37.918828,-75.727539,nwis:01484938,1.53,,,,,,8633777,USSC,SAXV,yes,,same site as SAXV: USGS ended its own record at 01484938 on 2026-04-01 and the gauge reports through NWPS (SAXV2)
 VACB,London Bridge Creek at Cox's Bridge,36.8229078,-76.0775053,vdem:f227ea72-d86a-425c-a7d7-6108127c58cb,1.44,,,,,,est2339,,,,2026-11-29,"Virginia Beach GreenStream sensor on VDEM's map (vdem.greenstream.io), ft NAVD88 (Derek 2026-11-29: the city sensors are all NAVD88); datums estimated from its Nov 2026 record against Sewells Point (about +/-0.15 ft)"
