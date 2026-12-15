@@ -226,10 +226,30 @@ STYLER = r"""
     applyToggles();
     Highcharts.addEvent(chart, 'redraw', applyToggles);
 
-    // disclaimer and guidance under the "Latest Observation" axis title
-    var xa = chart.xAxis[0];
-    xa.setTitle({text: xa.options.title.text + '<br/><span style="font-size:10px;color:#6f6f6f">' + cfg.disclaimer +
-                 '</span>' + (cfg.guidance ? '<br/><span style="font-size:10px;color:#14285a">' + cfg.guidance + '</span>' : '')});
+    // the disclaimer under the "Latest Observation" axis title; the guidance line stays folded away behind an
+    // information mark after the title, as on the Tidewatch charts built here, so that the chart keeps its height in
+    // an iframe on a phone (Derek, 2026-12-15): a click on the title shows or hides it
+    var xa = chart.xAxis[0], xBase = xa.options.title.text, gShown = false;
+    var xTitle = function () {
+        xa.setTitle({text: xBase + '<br/><span style="font-size:10px;color:#6f6f6f">' + cfg.disclaimer + '</span>' +
+                     (cfg.guidance && gShown ? '<br/><span style="font-size:10px;color:#14285a">' + cfg.guidance + '</span>' : '')});
+    };
+    xTitle();
+    if (cfg.guidance) {
+        chart.setTitle({text: chart.options.title.text + " <span style='font-size:13px;color:#7a7a7a'>\u24d8</span>",
+                        style: {cursor: 'pointer'}});
+        // listen on the container: a responsive rule redraws the title element
+        chart.container.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('.highcharts-title')) { gShown = !gShown; xTitle(); }
+        });
+        var tip = function () {
+            var el = chart.title && chart.title.element;
+            if (el && !el.querySelector('title'))
+                el.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'title')).textContent =
+                    'Click for the forecast guidance and data sources';
+        };
+        tip(); Highcharts.addEvent(chart, 'redraw', tip);
+    }
     if (cfg.note) chart.setTitle(null, {text: cfg.note, style: {color: '#a05a00', fontSize: '11px'}});
     // a flagged sensor (stormsense/data/flagged.json): the warning in black under the title
     if (cfg.flag) chart.setTitle(null, {text: '<span style="background:#000000;color:#ffffff;padding:3px 10px;border-radius:3px">&#9873; ' +
@@ -281,6 +301,11 @@ def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, gui
         "tooltip": {"valueDecimals": 2, "shared": False},
         "xAxis": {"type": "datetime", "title": {"text": f"Latest Observation {label}"}},
         "yAxis": {"title": {"text": "Water Level (feet above %s)" % ("MLLW" if datum == "MLLW" else "NAVD88")}},
+        # a narrow frame (a phone): a smaller title and the legend in two columns (Derek, 2026-12-15)
+        "responsive": {"rules": [{"condition": {"maxWidth": 520},
+                                  "chartOptions": {"title": {"style": {"fontSize": "14px"}},
+                                                   "legend": {"itemWidth": 150, "itemStyle": {"fontSize": "10.5px", "textOverflow": None},
+                                                              "itemMarginTop": 1}}}]},
     }
     cfg = {"lines": lines, "hat": hat, "hatName": hat_name, "hatSteps": HAT_STEPS, "latSteps": LAT_STEPS, "style": STYLE, "disclaimer": DISCLAIMER,
            "residual": RESIDUAL, "guidance": guidance, "note": note, "flag": flag,

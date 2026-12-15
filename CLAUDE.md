@@ -420,7 +420,7 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   details on hover; phones upright stack map over plot); the subtitle follows the view (Scenario Viewer / Historical
   Flood Viewer); a water depth switch with a transparency slider; link options (`view`, `storm`, `level`, `datum`,
   `units`, `forecast`, `gauge`, `scope`, `basemap`, `water`, `transparency`, `rivers`, `boundaries`, `drains`, `play`; on the map of
-  all localities also `zoom`, `center`, `bbox` and `embed=fit`, Derek 2026-12-15, for the iframe on the VIMS station pages;
+  all localities also `zoom`, `center`, `bbox`, `embed=fit` and `embed=map` (controls, counts and map only), Derek 2026-12-15, for the iframe on the VIMS station pages;
   README "Link options": Derek shares these links with localities, so keep them stable) and "Copy link to this view".
   Later that day: "Peak at Sewells Point", the storm "2026 Thanksgiving Nor'Easter", NAVD (not NAVD88) on labels, the
   time line above the map, the plot's key and the italic disclaimer (StormSense™) each shrink to stay on one line
@@ -574,7 +574,9 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   LAT-5 ft the same way below. NAVD charts: MLLW and Action always visible (Derek): the MLLW line to the Action line
   (HAT where no Action), stretched only for the water. Never stretch to a line the water stays well under (Minor and up
   are not drawn until the range reaches them). Residuals stay in view but add no lines. `charts.STYLER`, `crest/templates/station.html` `runAxis`.
-  Line labels click to hide/show. Pages are self-contained (libraries inlined in `styler/jslib`)
+  Line labels click to hide/show. The guidance line under the disclaimer is folded behind an ⓘ after the chart title
+  (a click on the title shows it), and below 520 px the title shrinks and the legend takes two columns (Derek,
+  2026-12-15, reading the VIMS pages on his phone). Pages are self-contained (libraries inlined in `styler/jslib`)
   because Derek's browser hung on CDN scripts. Tidewatch charts keep VIMS teal #16687E m30 and their own
   disclaimer; don't mix the brands.
 - Disclosures (PDF + html source): `handoff/disclosures/` (one "[Derek: confirm]" on GOES telemetry).

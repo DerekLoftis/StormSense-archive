@@ -417,7 +417,7 @@ not case sensitive.
 | `boundaries` | `on`, `off` | gauge boundaries (on by default on a locality page, off on the map of all localities) |
 | `drains` | `on`, `off` | Show Stormwater Drainage (on by default on a locality page, off on the map of all localities) |
 | `play` | `1` | plays the 72 hours (or the storm, or the levels) once the water layer on screen has loaded |
-| `embed` | `1` | no masthead, and the page flows instead of fitting the window (for an iframe); `fit` (map of all localities): no masthead, and the map and plot fit the frame, as on the VIMS station pages (Derek, 2026-12-15) |
+| `embed` | `1` | no masthead, and the page flows instead of fitting the window (for an iframe); `fit` (map of all localities): no masthead, and the map and plot fit the frame, (Derek, 2026-12-15); `map` (map of all localities): no masthead and no plot, just the controls, counts and map filling the frame, for the narrow column of the VIMS station pages |
 | `zoom` | 6 to 18 | map of all localities: with `gauge` (and no `center`), opens on that gauge at this zoom; 15 is where roads and buildings are drawn |
 | `center` | `lat,lon` | map of all localities: opens centered here (at `zoom`, or 15) |
 | `bbox` | `west,south,east,north` | map of all localities: opens on this box (degrees); wins over `center` and `zoom` |
