@@ -419,7 +419,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
 - Derek's asks of 2026-12-08 (both pages): the map and the plot fit one window (`body.fit`; tables and notes in popups,
   details on hover; phones upright stack map over plot); the subtitle follows the view (Scenario Viewer / Historical
   Flood Viewer); a water depth switch with a transparency slider; link options (`view`, `storm`, `level`, `datum`,
-  `units`, `forecast`, `gauge`, `scope`, `basemap`, `water`, `transparency`, `rivers`, `boundaries`, `drains`, `play`;
+  `units`, `forecast`, `gauge`, `scope`, `basemap`, `water`, `transparency`, `rivers`, `boundaries`, `drains`, `play`; on the map of
+  all localities also `zoom`, `center`, `bbox` and `embed=fit`, Derek 2026-12-15, for the iframe on the VIMS station pages;
   README "Link options": Derek shares these links with localities, so keep them stable) and "Copy link to this view".
   Later that day: "Peak at Sewells Point", the storm "2026 Thanksgiving Nor'Easter", NAVD (not NAVD88) on labels, the
   time line above the map, the plot's key and the italic disclaimer (StormSense™) each shrink to stay on one line

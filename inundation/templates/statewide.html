@@ -321,7 +321,7 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
 <script>
 (function(){
 "use strict";
-if (/[?&]plot=1/.test(location.search)) document.body.classList.add("plot", "embed"); else if (/[?&]embed=1/.test(location.search)) document.body.classList.add("embed"); else document.body.classList.add("fit");      // fit: the one-screen layout
+if (/[?&]plot=1/.test(location.search)) document.body.classList.add("plot", "embed"); else if (/[?&]embed=fit/i.test(location.search)) document.body.classList.add("embed", "fit"); else if (/[?&]embed=1/.test(location.search)) document.body.classList.add("embed"); else document.body.classList.add("fit");      // fit: the one-screen layout
 var $ = function(id){ return document.getElementById(id); };
 var G, LV, A = null, R = {src:{}, tick:0, tl:{}}, T = {i:0, mode:"f", obs:false, view:"fc", playing:null}, C = {};
 var map, depthLayer, zoneLayer, drainLayer, pulse, selLayer = null, SEL = null, zoneLines = [], marks = {}, rings = {}, shapes = [], PG = null;      // PG: the gauge whose forecast the plot shows
@@ -510,6 +510,7 @@ function linkNow(){ var p = [], add = function(k, v){ p.push(k + "=" + encodeURI
   var bb = document.querySelector('.base [aria-pressed="true"]'); if (bb && bb.getAttribute("data-b") !== "sat") add("basemap", "streets");
   if (R.water === false) add("water", "off"); if (R.trans) add("transparency", R.trans);
   if (R.v3 && !R.bathy) add("rivers", "off"); if ($("lZones").checked) add("boundaries", "on"); if ($("lDrain").checked) add("drains", "on");
+  if (R.moved || R.ext){ var mc = map.getCenter(); add("center", mc.lat.toFixed(5) + "," + mc.lng.toFixed(5)); add("zoom", +map.getZoom().toFixed(2)); }
   return location.origin + location.pathname + "?" + p.join("&"); }
 function share(){ var u = linkNow(), b = $("shareLink"), done = function(t){ b.textContent = t; setTimeout(function(){ b.textContent = "Copy link to this view"; }, 2500); };
   try { history.replaceState(null, "", u); } catch (e) {}
@@ -791,7 +792,14 @@ function inRing(ring, x, y){ var inside = false; for (var i = 0, j = ring.length
 function areaPopup(a){ var c = counts(a, level); return "<b>" + a.title + "</b>" +
   '<span class="f">Roads flooded: ' + fmtMi(mi(c.f)) + " " + roadU() + " of " + Math.round(mi(a.roads_total_mi)).toLocaleString() + '</span><span class="f">Roads ponded: ' + fmtMi(mi(c.p)) + " " + roadU() + '</span><span class="f">Buildings flooded: ' + Math.round(c.b).toLocaleString() + " of " + a.buildings_total.toLocaleString() + "</span>" +
   (a.values ? '<span class="f">Est. damage to homes: ' + fmtBig(c.d) + "</span>" : "") + '<a class="go" href="' + a.name + '/">Open the ' + a.title + " map</a>"; }
-function home(){ R.homing = true; map.fitBounds(R.home, {padding:[18, 18], animate:false}); R.homing = false; }
+function home(){ R.homing = true; var e = R.ext || (R.ext = extentArg());
+  if (e && e.b) map.fitBounds(e.b, {animate:false}); else if (e) map.setView(e.c, e.z, {animate:false}); else map.fitBounds(R.home, {padding:[18, 18], animate:false}); R.homing = false; }
+/* ?bbox=west,south,east,north or ?center=lat,lon&zoom=z (Derek, 2026-12-15: an iframe on a StormSense station page that opens on
+   the same area every time). zoom alone centers on ?gauge=; center alone opens at zoom 15, where roads and buildings are drawn. */
+function extentArg(){ var n = function(v){ return String(v || "").split(",").map(parseFloat); }, b = n(Q.bbox || Q.extent), c = n(Q.center), z = parseFloat(Q.zoom);
+  if (b.length === 4 && b.every(isFinite)) return {b: L.latLngBounds([b[1], b[0]], [b[3], b[2]])};
+  if (!(c.length === 2 && c.every(isFinite))){ var g = G.stations[String(Q.gauge || "").toUpperCase()]; if (!isFinite(z) || !g) return null; c = [g.lat, g.lon]; }
+  return {c: c, z: isFinite(z) ? Math.max(6, Math.min(18, z)) : DETAIL_Z}; }
 function initMap(){
   var all = []; for (var sid in G.stations) all.push([G.stations[sid].lat, G.stations[sid].lon]);
   G.areas.forEach(function(a){ all.push([a.bbox[1], a.bbox[0]], [a.bbox[3], a.bbox[2]]); });
