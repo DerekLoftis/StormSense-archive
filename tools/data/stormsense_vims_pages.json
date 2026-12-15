@@ -1,0 +1,968 @@
+{
+"_about": "Stations on the VIMS StormSense pages (vims.edu/people/loftis_jd/StormSense/forecasts/<group>/<folder>/), the group list pages they sit on, and where they are. Written from the page audit of 2026-12-15 (gen.py stations.json); read by tools/stormsense_overview_maps.py.",
+"stations": [
+{
+"id": "SWPT",
+"group": "noaa",
+"folder": "swpt",
+"name": "James River at Sewells Point",
+"loc": "James River at Sewells Point in Norfolk, VA",
+"lat": 36.9467,
+"lon": -76.33
+},
+{
+"id": "YRCG",
+"group": "noaa",
+"folder": "yrcg",
+"name": "Chesapeake Bay near Yorktown",
+"loc": "York River at Yorktown, VA",
+"lat": 37.2267,
+"lon": -76.4783
+},
+{
+"id": "WMPT",
+"group": "noaa",
+"folder": "wmpt",
+"name": "Chesapeake Bay at Windmill Point",
+"loc": "Windmill Point near Rappahannock River Mouth, VA",
+"lat": 37.615,
+"lon": -76.29
+},
+{
+"id": "LEWI",
+"group": "noaa",
+"folder": "lewi",
+"name": "Potomac River at Lewisetta",
+"loc": "Lewisetta near Potomac River Mouth, VA",
+"lat": 37.995,
+"lon": -76.465
+},
+{
+"id": "BISH",
+"group": "noaa",
+"folder": "bish",
+"name": "Chesapeake Bay at Bishops Head",
+"loc": "Chesapeake Bay at Bishops Head, MD",
+"lat": 38.22,
+"lon": -76.0383
+},
+{
+"id": "DAHL",
+"group": "noaa",
+"folder": "dahl",
+"name": "Upper Machodoc Creek near Dahlgren",
+"loc": "Potomac River at Dahlgren, VA",
+"lat": 38.3197,
+"lon": -77.0367
+},
+{
+"id": "WADC",
+"group": "noaa",
+"folder": "wadc",
+"name": "Washington Channel at SW Waterfront",
+"loc": "Potomac River at Washington, DC",
+"lat": 38.8733,
+"lon": -77.0211
+},
+{
+"id": "KIPT",
+"group": "noaa",
+"folder": "kipt",
+"name": "Chesapeake Bay near Kiptopeke",
+"loc": "Chesapeake Bay near Kiptopeke, VA",
+"lat": 37.165,
+"lon": -75.9883
+},
+{
+"id": "WACH",
+"group": "noaa",
+"folder": "wach",
+"name": "Atlantic Coast at Wachapreague",
+"loc": "Atlantic Coast at Wachapreague, VA",
+"lat": 37.6083,
+"lon": -75.685
+},
+{
+"id": "CBBT",
+"group": "noaa",
+"folder": "cbbt",
+"name": "CBBT Chesapeake Channel",
+"loc": "Chesapeake Bay Bridge Tunnel, VA",
+"lat": 37.0329,
+"lon": -76.0833
+},
+{
+"id": "MNPT",
+"group": "noaa",
+"folder": "mnpt",
+"name": "Elizabeth River near Money Point",
+"loc": "Money Point, Chesapeake, VA",
+"lat": 36.7783,
+"lon": -76.3017
+},
+{
+"id": "SLIM",
+"group": "noaa",
+"folder": "slim",
+"name": "Patuxent River at Solomons Island",
+"loc": "Patuxent River, Solomons Island, MD",
+"lat": 38.32,
+"lon": -76.452
+},
+{
+"id": "LTCV",
+"group": "usgs",
+"folder": "usln",
+"name": "Little Neck Creek at Pinewood Rd in Virginia Beach",
+"loc": "Little Neck Creek, Virginia Beach, VA",
+"lat": 36.8593,
+"lon": -75.9845
+},
+{
+"id": "USLN-X",
+"group": "usgs",
+"folder": "usln-x",
+"name": "Little Neck Creek (FloodVISION-AI webcam)",
+"loc": "Little Neck Creek, Virginia Beach, VA",
+"lat": 36.8593,
+"lon": -75.9845
+},
+{
+"id": "JSFV",
+"group": "usgs",
+"folder": "usjt",
+"name": "James River at Jamestown/Scotland Ferry",
+"loc": "Jamestown Ferry Pier at Jamestown, VA",
+"lat": 37.22014,
+"lon": -76.79145
+},
+{
+"id": "BKNV",
+"group": "usgs",
+"folder": "usbk",
+"name": "Brick Kiln Creek near Poquoson",
+"loc": "Brick Kiln Creek in Back River Northern Branch in Hampton, VA",
+"lat": 37.105,
+"lon": -76.3853
+},
+{
+"id": "NMCV",
+"group": "usgs",
+"folder": "usnc",
+"name": "New Market Creek near Hampton",
+"loc": "Newmarket Creek at Hampton, VA",
+"lat": 37.045,
+"lon": -76.3678
+},
+{
+"id": "HMNV",
+"group": "usgs",
+"folder": "ushr",
+"name": "Hampton River near Hampton",
+"loc": "Hampton River, Hampton, VA",
+"lat": 37.0332,
+"lon": -76.3367
+},
+{
+"id": "FTMV",
+"group": "usgs",
+"folder": "usfm",
+"name": "James River at Fort Monroe",
+"loc": "Fort Monroe, Hampton, VA",
+"lat": 37.0019,
+"lon": -76.315
+},
+{
+"id": "NMDV",
+"group": "usgs",
+"folder": "ussf",
+"name": "Nansemond River at Suffolk",
+"loc": "Nansemond River, Suffolk, VA",
+"lat": 36.7392,
+"lon": -76.5828
+},
+{
+"id": "ELZV",
+"group": "usgs",
+"folder": "uspt",
+"name": "Elizabeth River near Pinehurst in Portsmouth",
+"loc": "Elizabeth River Western Branch near Pinehurst, Portsmouth, VA",
+"lat": 36.8436,
+"lon": -76.3647
+},
+{
+"id": "THAV",
+"group": "usgs",
+"folder": "ustc",
+"name": "Thalia Creek at Route 58 in Thalia",
+"loc": "Thalia Creek, Virginia Beach, VA",
+"lat": 36.8432,
+"lon": -76.1244
+},
+{
+"id": "LONV",
+"group": "usgs",
+"folder": "uslb",
+"name": "London Bridge Creek at Route 58 in VA Beach",
+"loc": "London Bridge Creek, Virginia Beach, VA",
+"lat": 36.841,
+"lon": -76.057
+},
+{
+"id": "LRBV",
+"group": "usgs",
+"folder": "uslr",
+"name": "Lake Rudee near Bells Rd in Virginia Beach",
+"loc": "Lake Rudee, Virginia Beach, VA",
+"lat": 36.8247,
+"lon": -75.9853
+},
+{
+"id": "EREV",
+"group": "usgs",
+"folder": "uspa",
+"name": "EB Elizabeth River at RT 165 at Virginia Beach",
+"loc": "Princess Anne Bridge, Virginia Beach, VA",
+"lat": 36.8274,
+"lon": -76.1652
+},
+{
+"id": "BCMV",
+"group": "usgs",
+"folder": "usmb",
+"name": "Bypass Canal at Intl Parkway Near Mapleton",
+"loc": "Bypass Canal at International Parkway near Mapleton, Virginia Beach, VA",
+"lat": 36.8158,
+"lon": -76.0609
+},
+{
+"id": "WNMV",
+"group": "usgs",
+"folder": "uswn",
+"name": "West Neck Creek near Mapleton",
+"loc": "West Neck Creek, Mapleton, VA",
+"lat": 36.7884,
+"lon": -76.0708
+},
+{
+"id": "BLYV",
+"group": "usgs",
+"folder": "usbc",
+"name": "Elizabeth River at Bailey Creek near Chesapeake",
+"loc": "Bailey Creek, Chesapeake, VA",
+"lat": 36.8057,
+"lon": -76.4087
+},
+{
+"id": "BMCV",
+"group": "usgs",
+"folder": "usbm",
+"name": "Bells Mill Crk at Bells Mill RD",
+"loc": "Bells Mill Creek, Chesapeake, VA",
+"lat": 36.7117,
+"lon": -76.2682
+},
+{
+"id": "GTND",
+"group": "usgs",
+"folder": "gtnd",
+"name": "Potomac River at Georgetown",
+"loc": "Potomac River at Georgetown, Washington, DC",
+"lat": 38.9034,
+"lon": -77.0677
+},
+{
+"id": "AXTV",
+"group": "usgs",
+"folder": "axtv",
+"name": "Potomac River at Alexandria",
+"loc": "Potomac River, Alexandria, VA",
+"lat": 38.8053,
+"lon": -77.0383
+},
+{
+"id": "CRSM",
+"group": "usgs",
+"folder": "crsm",
+"name": "Chesapeake Bay above Little Annemessex River at Crisfield",
+"loc": "Little Annemessex River, Crisfield, MD",
+"lat": 37.9783,
+"lon": -75.8636
+},
+{
+"id": "EZMV",
+"group": "usgs",
+"folder": "ezmv",
+"name": "Elizabeth River at the Midtown Tunnel",
+"loc": "Elizabeth River Eastern Branch, Norfolk, VA",
+"lat": 36.862,
+"lon": -76.3095
+},
+{
+"id": "BPAD",
+"group": "usgs",
+"folder": "bpad",
+"name": "Anacostia River at Buzzard Point in Washington DC",
+"loc": "Buzzard Point, Anacostia River, DC",
+"lat": 38.8653,
+"lon": -77.0103
+},
+{
+"id": "IHDM",
+"group": "usgs",
+"folder": "ihdm",
+"name": "Potomac River at Indian Head",
+"loc": "Potomac River, Indian Head, MD",
+"lat": 38.601,
+"lon": -77.1819
+},
+{
+"id": "LENM",
+"group": "usgs",
+"folder": "lenm",
+"name": "McIntosh Run near Leonardtown",
+"loc": "McIntosh Run, Leonardtown, MD",
+"lat": 38.3039,
+"lon": -76.6564
+},
+{
+"id": "RICV",
+"group": "usgs",
+"folder": "ricv",
+"name": "James River at Richmond Locks",
+"loc": "Richmond Locks, Richmond, VA",
+"lat": 37.525,
+"lon": -77.4211
+},
+{
+"id": "ALEV",
+"group": "usgs",
+"folder": "alev",
+"name": "Four Mile Run above Highway 1 at Alexandria",
+"loc": "Four Mile Run above Highway 1, Alexandria, VA",
+"lat": 38.8403,
+"lon": -77.0533
+},
+{
+"id": "LHNV",
+"group": "usgs",
+"folder": "lhnv",
+"name": "Lynnhaven River near Lynnhaven Inlet",
+"loc": "Lynnhaven River near Lynnhaven Inlet, Virginia Beach, VA",
+"lat": 36.9066,
+"lon": -76.0956
+},
+{
+"id": "NSWV",
+"group": "usgs",
+"folder": "ussb",
+"name": "Nassawadox Creek near Bayford",
+"loc": "Nassawadox Creek, Silver Beach, VA",
+"lat": 37.4764,
+"lon": -75.9353
+},
+{
+"id": "LABV",
+"group": "usgs",
+"folder": "labv",
+"name": "SW Branch Back River at Langley Marina",
+"loc": "SW Branch Back River at Langley Marina, Hampton, VA",
+"lat": 37.07834,
+"lon": -76.34215
+},
+{
+"id": "HPKV",
+"group": "usgs",
+"folder": "hpkv",
+"name": "Cameron Run at Huntington",
+"loc": "Cameron Run at Huntington, Fairfax County, VA",
+"lat": 38.79831,
+"lon": -77.07337
+},
+{
+"id": "CHVM",
+"group": "usgs",
+"folder": "chvm",
+"name": "Beaverdam Creek near Cheverly",
+"loc": "Beaverdam Creek near Cheverly, MD",
+"lat": 38.91639,
+"lon": -76.93444
+},
+{
+"id": "SAXV",
+"group": "vdem",
+"folder": "saxv",
+"name": "Chesapeake Bay near Starling Creek at Saxis",
+"loc": "Starling Creek, Saxis, VA",
+"lat": 37.9188,
+"lon": -75.7275
+},
+{
+"id": "CHIV",
+"group": "vdem",
+"folder": "chiv",
+"name": "Chincoteague Channel near Chincoteague Bay Inlet",
+"loc": "Chincoteague Channel, Chincoteague, VA",
+"lat": 37.9023,
+"lon": -75.4078
+},
+{
+"id": "PRTV",
+"group": "vdem",
+"folder": "prtv",
+"name": "Chesapeake Bay at Port Isobel/Tangier Island",
+"loc": "Tangier Island, Chesapeake Bay, VA",
+"lat": 37.8346,
+"lon": -75.9794
+},
+{
+"id": "WCKV",
+"group": "vdem",
+"folder": "wckv",
+"name": "Piankatank River above Wharf Creek near Hudgins",
+"loc": "Wharf Creek, Gwynn's Island, VA",
+"lat": 37.4892,
+"lon": -76.3102
+},
+{
+"id": "WRVV",
+"group": "vdem",
+"folder": "wrvv",
+"name": "Ware River near Schley",
+"loc": "Ware River, Schley, VA",
+"lat": 37.3793,
+"lon": -76.4254
+},
+{
+"id": "WSPV",
+"group": "vdem",
+"folder": "wspv",
+"name": "York River near West Point",
+"loc": "York River near West Point, VA",
+"lat": 37.537,
+"lon": -76.7862
+},
+{
+"id": "JPHV",
+"group": "vdem",
+"folder": "jphv",
+"name": "James River near Jordan Point below Hopewell",
+"loc": "Jordan Point, Hopewell, VA",
+"lat": 37.3156,
+"lon": -77.2233
+},
+{
+"id": "SMSV",
+"group": "vdem",
+"folder": "smsv",
+"name": "Pagan River at Smithfield Station",
+"loc": "Pagan River, Smithfield, VA",
+"lat": 36.9823,
+"lon": -76.6211
+},
+{
+"id": "JLMV",
+"group": "vdem",
+"folder": "jlmv",
+"name": "James River at Leeward Marina",
+"loc": "Leeward Marina, Newport News, VA",
+"lat": 37.0118,
+"lon": -76.4551
+},
+{
+"id": "NRSV",
+"group": "vdem",
+"folder": "nrsv",
+"name": "Nansemond River at Sleepy Hole Park",
+"loc": "Sleepy Hole Park, Suffolk, VA",
+"lat": 36.8424,
+"lon": -76.5224
+},
+{
+"id": "LCEV",
+"group": "vdem",
+"folder": "lcev",
+"name": "Little Creek at East Beach Marina",
+"loc": "Little Creek, Norfolk, VA",
+"lat": 36.923,
+"lon": -76.1835
+},
+{
+"id": "ELGV",
+"group": "vdem",
+"folder": "elgv",
+"name": "Eastern Branch Elizabeth River at Grandy Village",
+"loc": "Grandy Village, Norfolk, VA",
+"lat": 36.8398,
+"lon": -76.2502
+},
+{
+"id": "ARPV",
+"group": "vdem",
+"folder": "arpv",
+"name": "Appomattox River at Pocahontas",
+"loc": "Appomattox River, Petersburg, VA",
+"lat": 37.2361,
+"lon": -77.404
+},
+{
+"id": "KMNV",
+"group": "vdem",
+"folder": "kmnv",
+"name": "Knitting Mill Creek at North Colley",
+"loc": "Knitting Mill Creek, Norfolk, VA",
+"lat": 36.8862,
+"lon": -76.294
+},
+{
+"id": "ONAV",
+"group": "vdem",
+"folder": "onav",
+"name": "South Branch Onancock Creek at Onancock",
+"loc": "Onancock Creek, Onancock, VA",
+"lat": 37.7111,
+"lon": -75.7545
+},
+{
+"id": "PCCV",
+"group": "vdem",
+"folder": "pccv",
+"name": "Elizabeth River at Scuffeltown Creek",
+"loc": "Scuffeltown Creek, Chesapeake, VA",
+"lat": 36.8086,
+"lon": -76.2871
+},
+{
+"id": "SLRV",
+"group": "vdem",
+"folder": "slrv",
+"name": "Salters Creek at 25th Street",
+"loc": "Salters Creek, Newport News, VA",
+"lat": 36.99018,
+"lon": -76.3985
+},
+{
+"id": "WRDV",
+"group": "vdem",
+"folder": "wrdv",
+"name": "Warwick River at Denbigh Blvd",
+"loc": "Warwick River, Newport News VA",
+"lat": 37.1235,
+"lon": -76.568
+},
+{
+"id": "WRSV",
+"group": "vdem",
+"folder": "wrsv",
+"name": "Warwick River at Shellabarger Dr",
+"loc": "Warwick River, Newport News, VA",
+"lat": 37.1582,
+"lon": -76.5644
+},
+{
+"id": "FEDV",
+"group": "vdem",
+"folder": "fedv",
+"name": "Rappahannock River at Fredericksburg",
+"loc": "Rappahannock River, Fredericksburg, VA",
+"lat": 38.3049,
+"lon": -77.4562
+},
+{
+"id": "SGSM",
+"group": "stormsense",
+"folder": "sgsm",
+"name": "St. George Creek at Straits Point",
+"loc": "St. George Creek, Piney Point, MD",
+"lat": 38.1383,
+"lon": -76.5
+},
+{
+"id": "CCHV",
+"group": "stormsense",
+"folder": "cchv",
+"name": "Atlantic Coast near Anheuser Busch Coastal Research Center",
+"loc": "Anheuser Busch Coastal Research Center, Oyster, VA",
+"lat": 37.289,
+"lon": -75.9235
+},
+{
+"id": "LSPV",
+"group": "stormsense",
+"folder": "lspv",
+"name": "Potomac River at Leesylvania State Park",
+"loc": "Potomac River, Woodbridge, VA",
+"lat": 38.5912,
+"lon": -77.2466
+},
+{
+"id": "DPCV",
+"group": "stormsense",
+"folder": "dpcv",
+"name": "Deep Creek at Deep Creek Lock Park",
+"loc": "Deep Creek, Chesapeake, VA",
+"lat": 36.7464,
+"lon": -76.3406
+},
+{
+"id": "RAPV",
+"group": "vdem",
+"folder": "rapv",
+"name": "Rappahannock River at Tappahannock",
+"loc": "Rappahannock River, Tappahannock, VA",
+"lat": 37.9504,
+"lon": -76.8867
+},
+{
+"id": "BBIV",
+"group": "stormsense",
+"folder": "bbiv",
+"name": "Long Creek Canal at Canal Road",
+"loc": "Long Creek Canal, Virginia Beach, VA",
+"lat": 36.9025,
+"lon": -76.0613
+},
+{
+"id": "HPPV",
+"group": "stormsense",
+"folder": "hppv",
+"name": "Elizabeth River at Hunts Pointe Park",
+"loc": "Hunts Pointe Park, Virginia Beach, VA",
+"lat": 36.8294,
+"lon": -76.2041
+},
+{
+"id": "RDIV",
+"group": "stormsense",
+"folder": "rdiv",
+"name": "Atlantic Coast near Rudee Inlet",
+"loc": "Rudee Inlet, Virginia Beach, VA",
+"lat": 36.8293,
+"lon": -75.9703
+},
+{
+"id": "CRAM",
+"group": "stormsense",
+"folder": "gs01",
+"name": "Chickahominy River at Mamanahunt",
+"loc": "Chickahominy River at Mamanahunt, VA",
+"lat": 37.3885,
+"lon": -76.9316
+},
+{
+"id": "PRLL",
+"group": "stormsense",
+"folder": "gs02",
+"name": "Pamunkey River at Lay Landing Rd",
+"loc": "Pamunkey River at Lay Landing Rd, VA",
+"lat": 37.5761,
+"lon": -76.9924
+},
+{
+"id": "CNRC",
+"group": "stormsense",
+"folder": "cnrc",
+"name": "Crows Nest Research Center",
+"loc": "Crow's Nest Research Center, Stafford, VA",
+"lat": 38.36258,
+"lon": -77.3002
+},
+{
+"id": "BRDH",
+"group": "stormsense",
+"folder": "brdh",
+"name": "Back River Dandy Haven",
+"loc": "Dandy Haven Marina, Hampton, VA",
+"lat": 37.09293,
+"lon": -76.29707
+},
+{
+"id": "VIMS",
+"group": "stormsense",
+"folder": "vims",
+"name": "Virginia Institute of Marine Science at Gloucester Point",
+"loc": "York River at VIMS, Gloucester Point, VA",
+"lat": 37.24819,
+"lon": -76.50463
+},
+{
+"id": "TPLD",
+"group": "stormsense",
+"folder": "tpld",
+"name": "Town Point Landing",
+"loc": "East River at Town Point Landing, Mathews County, VA",
+"lat": 37.41531,
+"lon": -76.33758
+},
+{
+"id": "WHLH",
+"group": "stormsense",
+"folder": "whlh",
+"name": "Winter Harbor Landing",
+"loc": "Winter Harbor Landing at Potato Neck, Mathews County, VA",
+"lat": 37.37688,
+"lon": -76.26299
+},
+{
+"id": "RPLP",
+"group": "stormsense",
+"folder": "rplp",
+"name": "Roane Point Landing",
+"loc": "Piankatank River at Roane Point Landing, Mathews County, VA",
+"lat": 37.52391,
+"lon": -76.37491
+},
+{
+"id": "HHMH",
+"group": "stormsense",
+"folder": "hhmh",
+"name": "Horn Harbor Marina",
+"loc": "Horn Harbor Marina, Mathews County, VA",
+"lat": 37.36892,
+"lon": -76.30224
+},
+{
+"id": "HRBT",
+"group": "stormsense",
+"folder": "hrbt",
+"name": "Bay Tree Creek at Bay Tree Road",
+"loc": "Bay Tree Creek at Bay Tree Road, York County, VA",
+"lat": 37.19628,
+"lon": -76.4005
+},
+{
+"id": "HRCS",
+"group": "stormsense",
+"folder": "hrcs",
+"name": "Chisman Creek at Seaford Road",
+"loc": "Chisman Creek at Seaford Road, York County, VA",
+"lat": 37.18398,
+"lon": -76.45552
+},
+{
+"id": "HRDP",
+"group": "stormsense",
+"folder": "hrdp",
+"name": "Drum Point Creek at Taylor Road",
+"loc": "Drum Point Creek at Taylor Road, Chesapeake, VA",
+"lat": 36.83978,
+"lon": -76.42403
+},
+{
+"id": "HRBB",
+"group": "stormsense",
+"folder": "hrbb",
+"name": "Elizabeth River at Bainbridge Boulevard",
+"loc": "Elizabeth River at Bainbridge Boulevard, Chesapeake, VA",
+"lat": 36.78376,
+"lon": -76.28266
+},
+{
+"id": "HRBF",
+"group": "stormsense",
+"folder": "hrbf",
+"name": "Elizabeth River at Battlefield Boulevard",
+"loc": "Elizabeth River at Battlefield Boulevard, Chesapeake, VA",
+"lat": 36.72341,
+"lon": -76.24099
+},
+{
+"id": "HRLY",
+"group": "stormsense",
+"folder": "hrly",
+"name": "Lyons Creek at Hunts Neck Road",
+"loc": "Lyons Creek at Hunts Neck Road, Poquoson, VA",
+"lat": 37.14261,
+"lon": -76.39192
+},
+{
+"id": "HRNW",
+"group": "stormsense",
+"folder": "hrnw",
+"name": "Northwest Branch Back River at Little Florida Road",
+"loc": "Northwest Branch Back River at Little Florida Road, Poquoson, VA",
+"lat": 37.12511,
+"lon": -76.37619
+},
+{
+"id": "HREC",
+"group": "stormsense",
+"folder": "hrec",
+"name": "Easton Cove at Poquoson Avenue",
+"loc": "Easton Cove at Poquoson Avenue, Poquoson, VA",
+"lat": 37.129,
+"lon": -76.3497
+},
+{
+"id": "HRSP",
+"group": "stormsense",
+"folder": "hrsp",
+"name": "Salt Ponds at Old Buckroe Road",
+"loc": "Salt Ponds at Old Buckroe Road, Hampton, VA",
+"lat": 37.04583,
+"lon": -76.30154
+},
+{
+"id": "HRWC",
+"group": "stormsense",
+"folder": "hrwc",
+"name": "Wallace Creek at Beach Road",
+"loc": "Wallace Creek at Beach Road, Hampton, VA",
+"lat": 37.08294,
+"lon": -76.28934
+},
+{
+"id": "HRSW",
+"group": "stormsense",
+"folder": "hrsw",
+"name": "Southwest Branch Back River at Charlton Drive",
+"loc": "Southwest Branch Back River at Charlton Drive, Hampton, VA",
+"lat": 37.05023,
+"lon": -76.37034
+},
+{
+"id": "NPHP",
+"group": "stormsense",
+"folder": "nphp",
+"name": "James River at Hilton Fishing Pier",
+"loc": "James River at Hilton Fishing Pier, Newport News, VA",
+"lat": 37.02772,
+"lon": -76.46595
+},
+{
+"id": "NPLC",
+"group": "stormsense",
+"folder": "nplc",
+"name": "Lucas Creek at Lucas Creek Rd",
+"loc": "Lucas Creek at Lucas Creek Rd, Newport News, VA",
+"lat": 37.11873,
+"lon": -76.5482
+},
+{
+"id": "NPSC",
+"group": "stormsense",
+"folder": "npsc",
+"name": "Salters Creek at 16th St",
+"loc": "Salters Creek at 16th St, Newport News, VA",
+"lat": 36.98271,
+"lon": -76.39719
+},
+{
+"id": "NPSK",
+"group": "stormsense",
+"folder": "npsk",
+"name": "Skiffe's Creek Dam",
+"loc": "Skiffe's Creek Dam, Newport News, VA",
+"lat": 37.19867,
+"lon": -76.58379
+},
+{
+"id": "NPSR",
+"group": "stormsense",
+"folder": "npsr",
+"name": "Stoney Run at Beechmont Dr",
+"loc": "Stoney Run at Beechmont Dr, Newport News, VA",
+"lat": 37.13595,
+"lon": -76.55762
+},
+{
+"id": "VALI",
+"group": "stormsense",
+"folder": "vali",
+"name": "Atlantic Ocean at Little Island Pier",
+"loc": "Atlantic Ocean at Little Island Pier, Virginia Beach, VA",
+"lat": 36.69429,
+"lon": -75.92237
+},
+{
+"id": "VACL",
+"group": "stormsense",
+"folder": "vacl",
+"name": "Crystal Lake",
+"loc": "Crystal Lake, Virginia Beach, VA",
+"lat": 36.87591,
+"lon": -75.98827
+},
+{
+"id": "VALR",
+"group": "stormsense",
+"folder": "valr",
+"name": "Laskin Rd",
+"loc": "Laskin Rd, Virginia Beach, VA",
+"lat": 36.85258,
+"lon": -76.00412
+},
+{
+"id": "VACB",
+"group": "stormsense",
+"folder": "vacb",
+"name": "London Bridge Creek at Cox's Bridge",
+"loc": "London Bridge Creek at Cox's Bridge, Virginia Beach, VA",
+"lat": 36.82291,
+"lon": -76.07751
+},
+{
+"id": "VALM",
+"group": "stormsense",
+"folder": "valm",
+"name": "Long Creek at Lynnhaven Marine",
+"loc": "Long Creek at Lynnhaven Marine, Virginia Beach, VA",
+"lat": 36.90562,
+"lon": -76.06817
+},
+{
+"id": "VAPH",
+"group": "stormsense",
+"folder": "vaph",
+"name": "Pleasure House Creek at Shore Drive",
+"loc": "Pleasure House Creek at Shore Drive, Virginia Beach, VA",
+"lat": 36.9071,
+"lon": -76.10953
+},
+{
+"id": "VASP",
+"group": "stormsense",
+"folder": "vasp",
+"name": "Western Branch Lynnhaven River at Saw Pen Point",
+"loc": "Western Branch Lynnhaven River at Saw Pen Point, Virginia Beach, VA",
+"lat": 36.86781,
+"lon": -76.12013
+},
+{
+"id": "VAWC",
+"group": "stormsense",
+"folder": "vawc",
+"name": "Wolfsnare Creek",
+"loc": "Wolfsnare Creek, Virginia Beach, VA",
+"lat": 36.85141,
+"lon": -76.04813
+},
+{
+"id": "RESV",
+"group": "stormsense",
+"folder": "resv",
+"name": "Jones Creek at Rescue Road",
+"loc": "Jones Creek at Rescue Road, Isle of Wight County, VA",
+"lat": 36.9944,
+"lon": -76.56272
+},
+{
+"id": "RGIV",
+"group": "stormsense",
+"folder": "rgiv",
+"name": "Ragged Island Creek at US 17",
+"loc": "Ragged Island Creek at US 17, Isle of Wight County, VA",
+"lat": 36.95997,
+"lon": -76.52191
+},
+{
+"id": "BLDM",
+"group": "stormsense",
+"folder": "bldm",
+"name": "Anacostia River at Bladensburg",
+"loc": "Anacostia River at Bladensburg, MD",
+"lat": 38.93806,
+"lon": -76.94028
+}
+]
+}
