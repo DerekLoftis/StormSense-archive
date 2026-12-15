@@ -4,7 +4,7 @@ Four web maps, one per section of the VIMS Tidewatch Stations pages (NOAA, USGS,
 Other), for the top of each section's list page. Each is a copy of "Tidewatch Charts Map For Main Page"
 (dd34e6da62bd48a4b65e32896b4531d3: its basemap, popup and labels) showing only that section's stations of
 the shared hosted layer TidewatchSensors2026v5 in front, drawn with that operator's pin (tools/data/tidewatch_pins/,
-the VIMS pin's shape around the NOAA, USGS, VDEM or StormSense logo; no gold ring, which belongs to the VIMS logo)
+the VIMS pin's shape around the NOAA, USGS or VDEM logo or the StormSense circle logo (Derek, 2026-12-14); no gold ring, which belongs to the VIMS logo)
 at 1.4 times the VIMS pin's size, labeled in white with a 1 px black halo. Every other Tidewatch station is drawn
 behind them for reference with the Main Page's own VIMS pin at its own size, unlabeled (Derek, 2026-12-14). A station's section
 is the folder of its VIMS page (Tidew_URL); HPKV is in StormSense and Other (Derek, 2026-12-13: Fairfax
