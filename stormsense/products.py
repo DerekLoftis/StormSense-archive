@@ -219,6 +219,8 @@ def ens72(site, st, info, d, grid, t0, cols, notes, levels_mllw, tables, updated
     guide = (f"StormSense Ensemble: {len(members_here)} forecasts; model guidance lined up with the gauge's last "
              f"24 hours; dashed red: the published StormSense Latest forecast")
     below = (f'<a id="skill"></a><p>{SK.TABLES_NOTE}</p>' + SK.tables_html(tables))
+    # the tables on their own page too, which embeds show: in a frame the chart page leaves its tables out
+    SK.station_page(os.path.join(site, "ens72", f"{st}_skill.html"), st, tables, updated)
     for datum in datums_for(info, d):
         sh = shift_of(datum, info["navd88"])
         rows = [[iso(t)] + [fmt(cols[k][i] + sh) if k in cols else "" for k in ENS_LEVELS]

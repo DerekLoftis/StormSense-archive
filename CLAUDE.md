@@ -576,7 +576,10 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   are not drawn until the range reaches them). Residuals stay in view but add no lines. `charts.STYLER`, `crest/templates/station.html` `runAxis`.
   Line labels click to hide/show. The guidance line under the disclaimer is folded behind an ⓘ after the chart title
   (a click on the title shows it), and below 520 px the title shrinks and the legend takes two columns (Derek,
-  2026-12-15, reading the VIMS pages on his phone). Pages are self-contained (libraries inlined in `styler/jslib`)
+  2026-12-15, reading the VIMS pages on his phone). In a frame (an embed) a chart fills the frame's height (no scrolling inside a
+  410 or 560 px iframe) and the ens72 pages leave their skill tables out; each station's tables are also on
+  `ens72/<ST>_skill.html` (collapsible, sideways-scrolling, first column fixed), which the VIMS pages embed in a
+  collapsible section (Derek, 2026-12-15: phones are how people read the forecasts in storms and outages). Pages are self-contained (libraries inlined in `styler/jslib`)
   because Derek's browser hung on CDN scripts. Tidewatch charts keep VIMS teal #16687E m30 and their own
   disclaimer; don't mix the brands.
 - Disclosures (PDF + html source): `handoff/disclosures/` (one "[Derek: confirm]" on GOES telemetry).

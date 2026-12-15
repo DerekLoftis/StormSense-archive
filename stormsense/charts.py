@@ -287,13 +287,15 @@ STYLER = r"""
 
 
 def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, guidance=None, note=None,
-         jsdir="../jslib", after_html="", page_title=None, flag=None):
+         jsdir="../jslib", after_html="", page_title=None, flag=None, framed_html=""):
     """Write one chart page. t_last: time of the latest observation (x-axis title); datum: 'MLLW' or
     'NAVD'; series: Highcharts series dicts; lines: datum_lines() output; after_html: HTML placed
-    below the chart (e.g. skill tables); flag: the warning of a flagged sensor (flags.MESSAGE), shown under the title."""
+    below the chart (e.g. skill tables), left out when the page sits in a frame (an embed on another site, where it was
+    only found by scrolling inside the frame; Derek, 2026-12-15); framed_html: shown in a frame instead; flag: the warning of a flagged sensor (flags.MESSAGE), shown under the title."""
     label, tz = local_label(t_last)
     option = {
-        "chart": {"renderTo": "container", "zoomType": "x", "height": 560},
+        # 560 px on its own page; in a frame it fills the frame, so a 410 or 560 px embed never scrolls inside
+        "chart": {"renderTo": "container", "zoomType": "x"},
         "credits": {"enabled": False},
         "plotOptions": {"series": {"turboThreshold": 0, "marker": {"enabled": False}, "lineWidth": 1.5,
                                    "states": {"hover": {"lineWidth": 2}}}},
@@ -318,6 +320,7 @@ def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, gui
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{page_title or title}</title>
+<script>if (window.self !== window.top) document.documentElement.className += ' inframe';</script>
 {scripts}
 <style>
 body{{margin:0;padding:0;font-family:Arial,'Liberation Sans',sans-serif;color:#1b2533;background:#fff}}
@@ -330,6 +333,9 @@ body{{margin:0;padding:0;font-family:Arial,'Liberation Sans',sans-serif;color:#1
 .below thead th{{background:#eef6fa;text-align:center}}
 .below td.l,.below th.l{{text-align:left}}
 .below tr.ss td{{background:#e0fbfc}}
+#container{{height:560px}} html.inframe #container{{height:100vh;min-height:340px}}
+.framed{{display:none;padding:2px 16px 8px;font-size:.85rem}} .framed a{{color:#0d6e8a}}
+html.inframe .framed{{display:block}} html.inframe .below{{display:none}}
 </style>
 </head>
 <body>
@@ -345,6 +351,7 @@ $(function () {{
 }});
 </script>
 {('<div class="below">' + after_html + '</div>') if after_html else ''}
+{('<div class="framed">' + framed_html + '</div>') if framed_html else ''}
 </body>
 </html>
 """
