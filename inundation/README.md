@@ -417,7 +417,10 @@ not case sensitive.
 | `boundaries` | `on`, `off` | gauge boundaries (on by default on a locality page, off on the map of all localities) |
 | `drains` | `on`, `off` | Show Stormwater Drainage (on by default on a locality page, off on the map of all localities) |
 | `play` | `1` | plays the 72 hours (or the storm, or the levels) once the water layer on screen has loaded |
-| `embed` | `1` | no masthead, and the page flows instead of fitting the window (for an iframe) |
+| `embed` | `1` | no masthead, and the page flows instead of fitting the window (for an iframe); `fit` (map of all localities): no masthead, and the map and plot fit the frame, as on the VIMS station pages (Derek, 2026-12-15) |
+| `zoom` | 6 to 18 | map of all localities: with `gauge` (and no `center`), opens on that gauge at this zoom; 15 is where roads and buildings are drawn |
+| `center` | `lat,lon` | map of all localities: opens centered here (at `zoom`, or 15) |
+| `bbox` | `west,south,east,north` | map of all localities: opens on this box (degrees); wins over `center` and `zoom` |
 | `plot` | `1` | map of all localities only: the plot and counts without the map (the ArcGIS Online app's embed) |
 
 ## The site and the map of all localities
