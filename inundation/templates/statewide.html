@@ -69,6 +69,21 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid 
 .side{display:flex;flex-direction:column;gap:12px;min-width:0}
 @media (max-width:980px) and (orientation:portrait), (max-width:639px){.cols{grid-template-columns:minmax(0,1fr)}.mapbox{flex:none;height:min(74vh,780px);min-height:340px}}
 @media (max-width:520px){.seg button{padding:6px 9px;white-space:nowrap}}
+/* ?embed=map (Derek, 2026-12-15): the controls, the counts and the map alone, filling the frame, for the iframe in the
+   narrow content column of the VIMS StormSense station pages, which already carry the gauge's forecast plot */
+body.compact .side{display:none}
+body.compact .cols{grid-template-columns:minmax(0,1fr);flex:1 1 0;min-height:0}
+body.compact .wrap{height:100vh;height:100dvh;box-sizing:border-box;padding-block:8px;gap:8px}
+body.compact #mapCard{padding:6px}
+body.compact .mapbox{flex:1 1 auto;height:auto;max-height:none;min-height:0}
+body.compact .strip{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+body.compact .tile{padding:5px 10px;flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px}
+body.compact .tile .d{display:none}
+body.compact .tile .k{font-size:10.5px}
+body.compact .tile .v{font-size:17px;white-space:nowrap}
+body.compact .controls{gap:6px 10px}
+@media (max-width:440px){body.compact .tile{flex-direction:column;align-items:flex-start;gap:0}}
+body.compact .controls button,body.compact .controls select{padding:4px 9px;font-size:13px}
 .mapbox{position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--map-land);flex:1 1 auto;min-height:440px}
 /* the map takes the whole height of its card, which the grid stretches to the height of the plot and notes beside it (Derek, 2026-12-05) */
 #map{position:absolute;inset:0;width:100%;height:100%;background:var(--map-land)}
@@ -321,7 +336,7 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
 <script>
 (function(){
 "use strict";
-if (/[?&]plot=1/.test(location.search)) document.body.classList.add("plot", "embed"); else if (/[?&]embed=fit/i.test(location.search)) document.body.classList.add("embed", "fit"); else if (/[?&]embed=1/.test(location.search)) document.body.classList.add("embed"); else document.body.classList.add("fit");      // fit: the one-screen layout
+if (/[?&]plot=1/.test(location.search)) document.body.classList.add("plot", "embed"); else if (/[?&]embed=map/i.test(location.search)) document.body.classList.add("embed", "compact"); else if (/[?&]embed=fit/i.test(location.search)) document.body.classList.add("embed", "fit"); else if (/[?&]embed=1/.test(location.search)) document.body.classList.add("embed"); else document.body.classList.add("fit");      // fit: the one-screen layout
 var $ = function(id){ return document.getElementById(id); };
 var G, LV, A = null, R = {src:{}, tick:0, tl:{}}, T = {i:0, mode:"f", obs:false, view:"fc", playing:null}, C = {};
 var map, depthLayer, zoneLayer, drainLayer, pulse, selLayer = null, SEL = null, zoneLines = [], marks = {}, rings = {}, shapes = [], PG = null;      // PG: the gauge whose forecast the plot shows

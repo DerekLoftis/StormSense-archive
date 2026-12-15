@@ -41,6 +41,7 @@ Tables (per station and over all stations, ordered by SS-Skill over the forecast
 import html as H
 import io
 import json
+import re
 import os
 import tarfile
 from datetime import datetime, timezone
@@ -448,8 +449,9 @@ def _cell(v, fmt="%.3f"):
     return f"<td>{fmt % v if isinstance(v, float) else v}</td>"
 
 
-def tables_html(t, heading_level=2):
-    """The three tables as HTML (the ens72 pages and the skill page)."""
+def tables_html(t, heading_level=2, details=False):
+    """The three tables as HTML (the ens72 pages and the skill page). details: each table in a <details> section
+    that opens on a click, the first one open (the station skill page that the VIMS pages embed)."""
     if t is None:
         return "<p>No verified forecasts yet: the tables fill in once 72 hours of observations follow a run.</p>"
     t1, t2, t3 = t
@@ -495,6 +497,12 @@ def tables_html(t, heading_level=2):
             f'<th rowspan="2">Peak-height error (ft)</th><th rowspan="2">Peak-height |error| (ft)</th>'
             f'<th rowspan="2">Peak-timing error (min)</th><th rowspan="2">Peak-timing |error| (min)</th>{cat_head}</tr>'
             f'<tr>{sub}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>']
+    if details:
+        secs = []
+        for i in range(0, len(out), 2):
+            head = re.sub(r"</?h\d>", "", out[i])
+            secs.append(f'<details{" open" if i == 0 else ""}><summary>{head}</summary>{out[i + 1]}</details>')
+        return "\n".join(secs)
     return "\n".join(out)
 
 
@@ -519,6 +527,37 @@ def write_tables(folder, name, t):
         df.drop(columns=["member"]).to_csv(os.path.join(folder, f"{name}_skill_{key}.csv"), index=False)
         doc[key] = json.loads(df.to_json(orient="records"))
     json.dump(doc, open(os.path.join(folder, f"{name}_skill.json"), "w"), separators=(",", ":"))
+
+
+def station_page(path, st, t, updated):
+    """<st>_skill.html beside the ens72 charts: the station's three tables on their own, each in a section that
+    opens on a click and scrolls sideways, small enough to embed (Derek, 2026-12-15: the tables under the ensemble
+    chart were only found by scrolling inside its frame)."""
+    page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{st} StormSense Forecast Skill</title>
+<style>
+body{{font-family:Arial,'Liberation Sans',sans-serif;margin:0;padding:8px 10px;color:#1b2533;background:#fff;font-size:14px}}
+h1{{font-size:1.05rem;margin:2px 0 4px;color:#14285a}} p{{margin:4px 0;line-height:1.4}} .disc{{color:#555;font-size:.8rem}}
+details{{border:1px solid #d5dbe3;border-radius:4px;margin:8px 0}}
+summary{{cursor:pointer;padding:7px 10px;background:#eef6fa;color:#14285a;font-weight:bold;font-size:.92rem}}
+.wrap{{overflow-x:auto;-webkit-overflow-scrolling:touch}} table{{border-collapse:collapse;font-size:.8rem}}
+th,td{{border:1px solid #d5dbe3;padding:3px 6px;text-align:right;white-space:nowrap}}
+th.l,td.l{{text-align:left}} thead th{{background:#eef6fa;text-align:center}} tr.ss td{{background:#e0fbfc}}
+td.l:first-child,th.l:first-child{{position:sticky;left:0;background:#fff;z-index:1}} tr.ss td.l:first-child{{background:#e0fbfc}}
+thead th.l:first-child{{background:#eef6fa}} a{{color:#0d6e8a}}
+</style></head>
+<body>
+<h1>{st}: how each forecast has done</h1>
+<p class="disc">Updated {H.escape(updated)}. Tap a heading to open its table; wide tables scroll sideways. Highlighted rows are
+StormSense. <a href="../skill/tables/{st}_skill.json" target="_blank">JSON</a> | <a href="../skill/" target="_blank">all stations</a></p>
+{tables_html(t, details=True)}
+<details><summary>How these are scored</summary><p class="disc" style="padding:4px 10px">{TABLES_NOTE}</p></details>
+</body></html>
+"""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(page)
 
 
 def write_plain_scores(path, pub, limit=None):

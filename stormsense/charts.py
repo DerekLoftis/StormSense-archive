@@ -226,10 +226,30 @@ STYLER = r"""
     applyToggles();
     Highcharts.addEvent(chart, 'redraw', applyToggles);
 
-    // disclaimer and guidance under the "Latest Observation" axis title
-    var xa = chart.xAxis[0];
-    xa.setTitle({text: xa.options.title.text + '<br/><span style="font-size:10px;color:#6f6f6f">' + cfg.disclaimer +
-                 '</span>' + (cfg.guidance ? '<br/><span style="font-size:10px;color:#14285a">' + cfg.guidance + '</span>' : '')});
+    // the disclaimer under the "Latest Observation" axis title; the guidance line stays folded away behind an
+    // information mark after the title, as on the Tidewatch charts built here, so that the chart keeps its height in
+    // an iframe on a phone (Derek, 2026-12-15): a click on the title shows or hides it
+    var xa = chart.xAxis[0], xBase = xa.options.title.text, gShown = false;
+    var xTitle = function () {
+        xa.setTitle({text: xBase + '<br/><span style="font-size:10px;color:#6f6f6f">' + cfg.disclaimer + '</span>' +
+                     (cfg.guidance && gShown ? '<br/><span style="font-size:10px;color:#14285a">' + cfg.guidance + '</span>' : '')});
+    };
+    xTitle();
+    if (cfg.guidance) {
+        chart.setTitle({text: chart.options.title.text + " <span style='font-size:13px;color:#7a7a7a'>\u24d8</span>",
+                        style: {cursor: 'pointer'}});
+        // listen on the container: a responsive rule redraws the title element
+        chart.container.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('.highcharts-title')) { gShown = !gShown; xTitle(); }
+        });
+        var tip = function () {
+            var el = chart.title && chart.title.element;
+            if (el && !el.querySelector('title'))
+                el.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'title')).textContent =
+                    'Click for the forecast guidance and data sources';
+        };
+        tip(); Highcharts.addEvent(chart, 'redraw', tip);
+    }
     if (cfg.note) chart.setTitle(null, {text: cfg.note, style: {color: '#a05a00', fontSize: '11px'}});
     // a flagged sensor (stormsense/data/flagged.json): the warning in black under the title
     if (cfg.flag) chart.setTitle(null, {text: '<span style="background:#000000;color:#ffffff;padding:3px 10px;border-radius:3px">&#9873; ' +
@@ -267,13 +287,15 @@ STYLER = r"""
 
 
 def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, guidance=None, note=None,
-         jsdir="../jslib", after_html="", page_title=None, flag=None):
+         jsdir="../jslib", after_html="", page_title=None, flag=None, framed_html=""):
     """Write one chart page. t_last: time of the latest observation (x-axis title); datum: 'MLLW' or
     'NAVD'; series: Highcharts series dicts; lines: datum_lines() output; after_html: HTML placed
-    below the chart (e.g. skill tables); flag: the warning of a flagged sensor (flags.MESSAGE), shown under the title."""
+    below the chart (e.g. skill tables), left out when the page sits in a frame (an embed on another site, where it was
+    only found by scrolling inside the frame; Derek, 2026-12-15); framed_html: shown in a frame instead; flag: the warning of a flagged sensor (flags.MESSAGE), shown under the title."""
     label, tz = local_label(t_last)
     option = {
-        "chart": {"renderTo": "container", "zoomType": "x", "height": 560},
+        # 560 px on its own page; in a frame it fills the frame, so a 410 or 560 px embed never scrolls inside
+        "chart": {"renderTo": "container", "zoomType": "x"},
         "credits": {"enabled": False},
         "plotOptions": {"series": {"turboThreshold": 0, "marker": {"enabled": False}, "lineWidth": 1.5,
                                    "states": {"hover": {"lineWidth": 2}}}},
@@ -281,6 +303,11 @@ def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, gui
         "tooltip": {"valueDecimals": 2, "shared": False},
         "xAxis": {"type": "datetime", "title": {"text": f"Latest Observation {label}"}},
         "yAxis": {"title": {"text": "Water Level (feet above %s)" % ("MLLW" if datum == "MLLW" else "NAVD88")}},
+        # a narrow frame (a phone): a smaller title and the legend in two columns (Derek, 2026-12-15)
+        "responsive": {"rules": [{"condition": {"maxWidth": 520},
+                                  "chartOptions": {"title": {"style": {"fontSize": "14px"}},
+                                                   "legend": {"itemWidth": 150, "itemStyle": {"fontSize": "10.5px", "textOverflow": None},
+                                                              "itemMarginTop": 1}}}]},
     }
     cfg = {"lines": lines, "hat": hat, "hatName": hat_name, "hatSteps": HAT_STEPS, "latSteps": LAT_STEPS, "style": STYLE, "disclaimer": DISCLAIMER,
            "residual": RESIDUAL, "guidance": guidance, "note": note, "flag": flag,
@@ -293,6 +320,7 @@ def page(path, title, t_last, datum, series, lines, hat=None, hat_name=None, gui
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{page_title or title}</title>
+<script>if (window.self !== window.top) document.documentElement.className += ' inframe';</script>
 {scripts}
 <style>
 body{{margin:0;padding:0;font-family:Arial,'Liberation Sans',sans-serif;color:#1b2533;background:#fff}}
@@ -305,6 +333,9 @@ body{{margin:0;padding:0;font-family:Arial,'Liberation Sans',sans-serif;color:#1
 .below thead th{{background:#eef6fa;text-align:center}}
 .below td.l,.below th.l{{text-align:left}}
 .below tr.ss td{{background:#e0fbfc}}
+#container{{height:560px}} html.inframe #container{{height:100vh;min-height:340px}}
+.framed{{display:none;padding:2px 16px 8px;font-size:.85rem}} .framed a{{color:#0d6e8a}}
+html.inframe .framed{{display:block}} html.inframe .below{{display:none}}
 </style>
 </head>
 <body>
@@ -320,6 +351,7 @@ $(function () {{
 }});
 </script>
 {('<div class="below">' + after_html + '</div>') if after_html else ''}
+{('<div class="framed">' + framed_html + '</div>') if framed_html else ''}
 </body>
 </html>
 """
