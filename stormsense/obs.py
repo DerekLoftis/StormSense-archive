@@ -4,7 +4,7 @@ in feet above the station's MLLW, quality-controlled.
     NOAA CO-OPS      6-minute water level (MLLW)            api.tidesandcurrents.noaa.gov
     USGS NWIS        instantaneous 62620, ft NAVD88         waterservices.usgs.gov (new OGC API as fallback)
     VIMS THREDDS     BRDH radar gauge, 1-minute             tds.vims.edu (MLLW = 9.71 - value)
-    archives         USLN-X (FloodVISION-AI), CNRC (GreenStream), ft NAVD88, kept in tidewatch_latest
+    archives         LTCV-X (FloodVISION-AI; files named USLN-X), CNRC (GreenStream), ft NAVD88, kept in tidewatch_latest
     NWS NWPS         observed stage of gauges with no other public feed (VDEM, city and county
                      gauges), about 30 days, in the gauge's datum (stations.csv converts it)
     VDEM VFMS map    the sensors GreenStream runs for VDEM, HRPDC, Virginia Beach, Newport News and
@@ -188,7 +188,7 @@ def thredds(url, gauge_mllw, a, b):
 
 
 def archive(source_id, a, b):
-    """USLN-X / CNRC monthly archive CSVs published by Tidewatch, ft NAVD88 between a and b."""
+    """LTCV-X (files named USLN-X) / CNRC monthly archive CSVs published by Tidewatch, ft NAVD88 between a and b."""
     folder, st = source_id.split("/")
     col, model = ARCHIVE_COLUMN[folder]
     rows = {}

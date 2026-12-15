@@ -4,9 +4,9 @@
   "USCB": "CHIV",
   "USSC": "SAXV",
   "USAR": "CRSM",
-  "USLN-X": "LTCV"
+  "LTCV-X": "LTCV"
  },
- "_same_site": "Stations reading the same place as a gauge NWS covers (USCB, USSC and USAR are the same USGS sites as CHIV2, SAXV2 and CRSM2; USLN-X is the webcam at LTCV): they take that gauge's NWS categories, carried over in NAVD88.",
+ "_same_site": "Stations reading the same place as a gauge NWS covers (USCB, USSC and USAR are the same USGS sites as CHIV2, SAXV2 and CRSM2; LTCV-X (formerly USLN-X) is the webcam at LTCV): they take that gauge's NWS categories, carried over in NAVD88.",
  "stations": {
   "BLDM": {
    "categories": {

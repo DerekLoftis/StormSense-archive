@@ -104,7 +104,7 @@ def test_tide_fit_json_round_trip():
 
 def test_station_table():
     table = obs.stations()
-    assert {"SWPT", "BRDH", "USLN-X", "CNRC"} <= set(table)
+    assert {"SWPT", "BRDH", "LTCV-X", "CNRC"} <= set(table)
     assert not any(st.startswith(("NN", "VB")) or st in ("USNW", "USPF", "USSV") for st in table)
     assert all(r["navd88"] is not None for r in table.values())
     assert table["USNR"]["alias_of"] == "NMDV"
@@ -423,7 +423,7 @@ def test_renamed_stations_keep_their_files_and_their_history(tmp_path):
     assert not set(S.RENAMED) & set(table) and set(S.RENAMED.values()) <= set(table)
     assert all(S.datums(n) for n in S.RENAMED.values())
     assert table["USNR"]["alias_of"] == "NMDV" and table["JSFV"]["tidewatch_id"] == "USJT"   # Tidewatch keeps its own ids
-    assert S.current("USJT") == "JSFV" and S.current("SWPT") == "SWPT" and S.current("USLN-X") == "USLN-X"
+    assert S.current("USJT") == "JSFV" and S.current("SWPT") == "SWPT" and S.current("USLN-X") == "LTCV-X"
     # a published site keeps a file under the former name: a forwarding page, copies of the data
     d = tmp_path / "fore72"
     d.mkdir()

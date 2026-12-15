@@ -112,16 +112,16 @@
 {
 "id": "LTCV",
 "group": "usgs",
-"folder": "usln",
+"folder": "ltcv",
 "name": "Little Neck Creek at Pinewood Rd in Virginia Beach",
 "loc": "Little Neck Creek, Virginia Beach, VA",
 "lat": 36.8593,
 "lon": -75.9845
 },
 {
-"id": "USLN-X",
+"id": "LTCV-X",
 "group": "usgs",
-"folder": "usln-x",
+"folder": "ltcv-x",
 "name": "Little Neck Creek (FloodVISION-AI webcam)",
 "loc": "Little Neck Creek, Virginia Beach, VA",
 "lat": 36.8593,
@@ -130,7 +130,7 @@
 {
 "id": "JSFV",
 "group": "usgs",
-"folder": "usjt",
+"folder": "jsfv",
 "name": "James River at Jamestown/Scotland Ferry",
 "loc": "Jamestown Ferry Pier at Jamestown, VA",
 "lat": 37.22014,
@@ -139,7 +139,7 @@
 {
 "id": "BKNV",
 "group": "usgs",
-"folder": "usbk",
+"folder": "bknv",
 "name": "Brick Kiln Creek near Poquoson",
 "loc": "Brick Kiln Creek in Back River Northern Branch in Hampton, VA",
 "lat": 37.105,
@@ -148,7 +148,7 @@
 {
 "id": "NMCV",
 "group": "usgs",
-"folder": "usnc",
+"folder": "nmcv",
 "name": "New Market Creek near Hampton",
 "loc": "Newmarket Creek at Hampton, VA",
 "lat": 37.045,
@@ -157,7 +157,7 @@
 {
 "id": "HMNV",
 "group": "usgs",
-"folder": "ushr",
+"folder": "hmnv",
 "name": "Hampton River near Hampton",
 "loc": "Hampton River, Hampton, VA",
 "lat": 37.0332,
@@ -166,7 +166,7 @@
 {
 "id": "FTMV",
 "group": "usgs",
-"folder": "usfm",
+"folder": "ftmv",
 "name": "James River at Fort Monroe",
 "loc": "Fort Monroe, Hampton, VA",
 "lat": 37.0019,
@@ -175,7 +175,7 @@
 {
 "id": "NMDV",
 "group": "usgs",
-"folder": "ussf",
+"folder": "nmdv",
 "name": "Nansemond River at Suffolk",
 "loc": "Nansemond River, Suffolk, VA",
 "lat": 36.7392,
@@ -184,7 +184,7 @@
 {
 "id": "ELZV",
 "group": "usgs",
-"folder": "uspt",
+"folder": "elzv",
 "name": "Elizabeth River near Pinehurst in Portsmouth",
 "loc": "Elizabeth River Western Branch near Pinehurst, Portsmouth, VA",
 "lat": 36.8436,
@@ -193,7 +193,7 @@
 {
 "id": "THAV",
 "group": "usgs",
-"folder": "ustc",
+"folder": "thav",
 "name": "Thalia Creek at Route 58 in Thalia",
 "loc": "Thalia Creek, Virginia Beach, VA",
 "lat": 36.8432,
@@ -202,7 +202,7 @@
 {
 "id": "LONV",
 "group": "usgs",
-"folder": "uslb",
+"folder": "lonv",
 "name": "London Bridge Creek at Route 58 in VA Beach",
 "loc": "London Bridge Creek, Virginia Beach, VA",
 "lat": 36.841,
@@ -211,7 +211,7 @@
 {
 "id": "LRBV",
 "group": "usgs",
-"folder": "uslr",
+"folder": "lrbv",
 "name": "Lake Rudee near Bells Rd in Virginia Beach",
 "loc": "Lake Rudee, Virginia Beach, VA",
 "lat": 36.8247,
@@ -220,7 +220,7 @@
 {
 "id": "EREV",
 "group": "usgs",
-"folder": "uspa",
+"folder": "erev",
 "name": "EB Elizabeth River at RT 165 at Virginia Beach",
 "loc": "Princess Anne Bridge, Virginia Beach, VA",
 "lat": 36.8274,
@@ -229,7 +229,7 @@
 {
 "id": "BCMV",
 "group": "usgs",
-"folder": "usmb",
+"folder": "bcmv",
 "name": "Bypass Canal at Intl Parkway Near Mapleton",
 "loc": "Bypass Canal at International Parkway near Mapleton, Virginia Beach, VA",
 "lat": 36.8158,
@@ -238,7 +238,7 @@
 {
 "id": "WNMV",
 "group": "usgs",
-"folder": "uswn",
+"folder": "wnmv",
 "name": "West Neck Creek near Mapleton",
 "loc": "West Neck Creek, Mapleton, VA",
 "lat": 36.7884,
@@ -247,7 +247,7 @@
 {
 "id": "BLYV",
 "group": "usgs",
-"folder": "usbc",
+"folder": "blyv",
 "name": "Elizabeth River at Bailey Creek near Chesapeake",
 "loc": "Bailey Creek, Chesapeake, VA",
 "lat": 36.8057,
@@ -256,7 +256,7 @@
 {
 "id": "BMCV",
 "group": "usgs",
-"folder": "usbm",
+"folder": "bmcv",
 "name": "Bells Mill Crk at Bells Mill RD",
 "loc": "Bells Mill Creek, Chesapeake, VA",
 "lat": 36.7117,
@@ -355,7 +355,7 @@
 {
 "id": "NSWV",
 "group": "usgs",
-"folder": "ussb",
+"folder": "nswv",
 "name": "Nassawadox Creek near Bayford",
 "loc": "Nassawadox Creek, Silver Beach, VA",
 "lat": 37.4764,
@@ -643,7 +643,7 @@
 {
 "id": "CRAM",
 "group": "stormsense",
-"folder": "gs01",
+"folder": "cram",
 "name": "Chickahominy River at Mamanahunt",
 "loc": "Chickahominy River at Mamanahunt, VA",
 "lat": 37.3885,
@@ -652,7 +652,7 @@
 {
 "id": "PRLL",
 "group": "stormsense",
-"folder": "gs02",
+"folder": "prll",
 "name": "Pamunkey River at Lay Landing Rd",
 "loc": "Pamunkey River at Lay Landing Rd, VA",
 "lat": 37.5761,
