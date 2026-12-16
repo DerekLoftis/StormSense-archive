@@ -27,7 +27,7 @@
  ],
  "state": {
   "VALR": {
-   "bad": 1,
+   "bad": 2,
    "good": 0,
    "first_bad": "2026-12-15T18:21Z",
    "first_good": null
