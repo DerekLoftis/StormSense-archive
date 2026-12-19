@@ -35,9 +35,9 @@
  ],
  "state": {
   "VALR": {
-   "bad": 2,
+   "bad": 0,
    "good": 0,
-   "first_bad": "2026-12-15T18:21Z",
+   "first_bad": null,
    "first_good": null
   },
   "FEDV": {
