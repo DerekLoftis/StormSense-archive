@@ -23,6 +23,14 @@
    "source": "auto",
    "reason": "neighbor agreement S 0.42 (best: RICV, 52 km by water); below",
    "by": "stormsense.reliability"
+  },
+  {
+   "station": "HPKV",
+   "since": "2026-12-18T18:21Z",
+   "until": null,
+   "source": "auto",
+   "reason": "neighbor agreement S 0.18 (best: BPAD, 13 km by water); pinned",
+   "by": "stormsense.reliability"
   }
  ],
  "state": {
@@ -45,7 +53,7 @@
    "first_good": null
   },
   "HPKV": {
-   "bad": 1,
+   "bad": 2,
    "good": 0,
    "first_bad": "2026-12-18T18:21Z",
    "first_good": null
