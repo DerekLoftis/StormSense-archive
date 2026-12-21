@@ -53,9 +53,9 @@
    "first_good": null
   },
   "HPKV": {
-   "bad": 2,
+   "bad": 0,
    "good": 0,
-   "first_bad": "2026-12-18T18:21Z",
+   "first_bad": null,
    "first_good": null
   }
  },
