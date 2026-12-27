@@ -12,6 +12,16 @@ for fixed moments: "peak" (each gauge's forecast peak, what the pages open on), 
 `raster.water_index`): drawing the rivers and the bay too would fill tens of thousands of tiles every run, and in
 ArcGIS the basemap already shows the water. Each locality is cut to its own outline, as on the map of all localities.
 Tiles with nothing to draw are not written (a tile layer leaves them empty).
+
+    python -m inundation.agol.tiles --site site/inundation --static
+
+draws the pictures that change only when the localities do (`xyz/s/<set>/`, zoom 8 to 13; ArcGIS enlarges zoom 13
+when the map is closer): the water at every Scenario level from 2 to 10 ft NAVD88 in half-foot steps, the same level at
+every gauge as on the pages, and at the highest water of each past flood. The set is drawn again only when the hash
+in `xyz/s/meta.json` differs from the localities' own (`static_hash`). Zoom 13 keeps them to a few MB each, so the
+Pages site stays far under its 1 GB limit. A picture for "Selected time" cannot be had: Experience Builder's time
+slider sets the time of time-aware layers only, never the map's, so a tile layer cannot follow it (tried with
+`visibilityTimeExtent`, Dec 2026).
 """
 import argparse
 import json
@@ -162,7 +172,8 @@ MIN_ZOOM = 8
 
 
 def write_pyramid(root, tiles, max_zoom):
-    """The deepest zoom's class grids, then each zoom above from the one below (the deepest class of each 2x2 block)."""
+    """The deepest zoom's class grids, then each zoom above from the one below (the deepest class of each 2x2 block).
+    Tiles are palette PNGs (a third the size of RGBA ones)."""
     from PIL import Image
     n = 0
     level = tiles
@@ -172,7 +183,9 @@ def write_pyramid(root, tiles, max_zoom):
                 continue
             d = os.path.join(root, str(z), str(x))
             os.makedirs(d, exist_ok=True)
-            Image.fromarray(PALETTE[t], "RGBA").save(os.path.join(d, f"{y}.png"), optimize=True)
+            im = Image.fromarray(t, "P")
+            im.putpalette(PALETTE[:, :3].ravel().tolist())
+            im.save(os.path.join(d, f"{y}.png"), optimize=True, transparency=bytes(PALETTE[:, 3].tolist()))
             n += 1
         if z == MIN_ZOOM:
             break
@@ -189,6 +202,164 @@ def write_pyramid(root, tiles, max_zoom):
     return n
 
 
+SCEN_LEVELS = [k / 2 for k in range(4, 21)]        # Scenario pictures, ft NAVD88
+STATIC_ZOOM = 13
+
+
+def scen_key(level):
+    return f"scen_{round(level * 10):03d}"
+
+
+def static_hash(site, A):
+    """What the static pictures depend on: each locality's static.json and events.json, the levels and this code's zoom."""
+    import hashlib
+    h = hashlib.sha256(json.dumps([SCEN_LEVELS, STATIC_ZOOM, MIN_ZOOM, schema.DEPTH, 2]).encode())
+    for a in A["areas"]:
+        for fn in ("static.json", "events.json"):
+            p = os.path.join(site, a["name"], fn)
+            if os.path.exists(p):
+                with open(p, "rb") as fh:
+                    h.update((a["name"] + fn).encode() + hashlib.sha256(fh.read()).digest())
+    return h.hexdigest()[:16]
+
+
+def static_sets(site, A):
+    """[(key, title, {area: [level per gauge of the area, hundredths of a ft NAVD88 or None]})]"""
+    from .feeds import ev_field
+    out = [(scen_key(v), f"{v:.1f} ft NAVD88", {a["name"]: [round(v * 100)] * len(a["stations"]) for a in A["areas"]})
+           for v in SCEN_LEVELS]
+    ev = {}
+    for a in A["areas"]:
+        p = os.path.join(site, a["name"], "events.json")
+        if not os.path.exists(p):
+            continue
+        for e in load(p).get("events", []):
+            k = ev_field(e["id"])
+            if k not in ev:
+                ev[k] = (e["name"], {})
+            st = e.get("stations") or {}
+            lv = []
+            for sid in a["stations"]:
+                f = [v for v in ((st.get(sid) or {}).get("f") or []) if v is not None]
+                lv.append(round(max(f) * 100) if f else None)
+            ev[k][1][a["name"]] = lv
+    for k in sorted(ev, reverse=True):
+        out.append((k, ev[k][0], ev[k][1]))
+    return out
+
+
+def area_land(site, a, kmax):
+    """Every land cell of the area that water reaches at or below level index kmax: (lon, lat, level index, zone,
+    ground in hundredths of a ft), cut to the locality's outline; None if there is none."""
+    from PIL import Image
+    import shapely
+    from pyproj import Transformer
+    st = load(os.path.join(site, a["name"], "static.json"))
+    ra = st["raster"]
+    wi = ra["water_index"] if ra.get("v", 0) >= 3 else -1
+    g0, gs, cell, T = ra["ground0_ft"] * 100, ra["ground_step_ft"] * 100, ra["cell_m"], ra["tile"]
+    E, N, K, Z, G = [], [], [], [], []
+    for r in range(ra["rows"]):
+        for c in range(ra["cols"]):
+            p = os.path.join(site, a["name"], ra["dir"], f"t_{r}_{c}.png")
+            if not os.path.exists(p):
+                continue
+            im = np.asarray(Image.open(p).convert("RGB"))
+            lev, zone, gnd = im[..., 0], im[..., 1], im[..., 2]
+            ok = (lev > wi) & (lev != 255) & (lev <= kmax) & (zone != ra["no_zone"]) & (gnd > 0)
+            if not ok.any():
+                continue
+            yy, xx = np.nonzero(ok)
+            E.append(st["x0"] + ((c * T + xx) + 0.5) * cell)
+            N.append(st["ytop"] - ((r * T + yy) + 0.5) * cell)
+            K.append(lev[yy, xx].astype(np.int16))
+            Z.append(zone[yy, xx])
+            G.append((g0 + (gnd[yy, xx].astype(np.int32) - 1) * gs).astype(np.int32))
+    if not E:
+        return None
+    lon, lat = Transformer.from_crs(st["epsg"], 4326, always_xy=True).transform(np.concatenate(E), np.concatenate(N))
+    poly = shapely.MultiPolygon([shapely.Polygon(r) for r in a["outline"] if len(r) >= 4]).buffer(0)
+    inside = shapely.contains_xy(poly, lon, lat)
+    lvl = st["levels"]
+    return (lon[inside], lat[inside], np.concatenate(K)[inside], np.concatenate(Z)[inside], np.concatenate(G)[inside],
+            lvl["start"], lvl["step"])
+
+
+def draw_static(site, out, A, zoom=STATIC_ZOOM, log=print):
+    """Every static set in one pass over the localities' tiles (each locality is read once)."""
+    sets = static_sets(site, A)
+    grids = {k: {} for k, _, _ in sets}
+    for a in A["areas"]:
+        lv_all = [v for _, _, m in sets for v in m.get(a["name"], []) if v is not None]
+        if not lv_all:
+            continue
+        st = load(os.path.join(site, a["name"], "static.json"))
+        l0, ls = st["levels"]["start"], st["levels"]["step"]
+        kmax = math.floor((max(lv_all) / 100.0 - l0) / ls + 1e-9)
+        res = area_land(site, a, min(kmax, 254))
+        if res is None:
+            continue
+        lon, lat, K, Zn, G, l0, ls = res
+        x, y = merc(lon, lat, zoom)
+        px, py = np.floor(x * 256).astype(np.int64), np.floor(y * 256).astype(np.int64)
+        x0, y0 = px.min(), py.min()
+        w, h = int(px.max() - x0 + 1), int(py.max() - y0 + 1)
+        flat = (py - y0) * w + (px - x0)
+        for key, _, m in sets:
+            lv = m.get(a["name"])
+            if not lv:
+                continue
+            Kz = np.array([-1 if v is None else math.floor((v / 100.0 - l0) / ls + 1e-9) for v in lv] + [-1] * 256, np.int64)
+            Lz = np.array([-10 ** 6 if v is None else v for v in lv] + [-10 ** 6] * 256, np.int64)
+            zi = Zn.astype(np.int64)
+            d = Lz[zi] - G
+            wet = (Kz[zi] >= 0) & (K <= Kz[zi]) & (d > 0)
+            if not wet.any():
+                continue
+            canvas = np.zeros(w * h, np.uint8)
+            np.maximum.at(canvas, flat[wet], depth_class(d[wet]) + 1)
+            canvas = canvas.reshape(h, w)
+            tl = grids[key]
+            for ty in range(y0 // 256, (y0 + h - 1) // 256 + 1):
+                for tx in range(x0 // 256, (x0 + w - 1) // 256 + 1):
+                    ya, xa = max(ty * 256, y0), max(tx * 256, x0)
+                    yb, xb = min(ty * 256 + 256, y0 + h), min(tx * 256 + 256, x0 + w)
+                    blk = canvas[ya - y0:yb - y0, xa - x0:xb - x0]
+                    if not blk.any():
+                        continue
+                    t = tl.setdefault((tx, ty), np.full((256, 256), 11, np.uint8))
+                    cur = t[ya - ty * 256:yb - ty * 256, xa - tx * 256:xb - tx * 256]
+                    new = blk.astype(np.int16) - 1
+                    cur[...] = np.where(new < 0, cur, np.where(cur == 11, new, np.maximum(cur, new))).astype(np.uint8)
+        log(f"xyz static: {a['name']} done")
+    index = []
+    for key, title, _ in sets:
+        root = os.path.join(out, key)
+        shutil.rmtree(root, ignore_errors=True)
+        n = write_pyramid(root, grids.pop(key), zoom)
+        os.makedirs(root, exist_ok=True)
+        index.append({"key": key, "title": title, "tiles": n})
+        log(f"xyz static {key} ({title}): {n} tiles")
+    return index
+
+
+def ensure_static(site, A, out=None, force=False, log=print):
+    """Draw the static sets into <site>/xyz/s unless its meta.json already has the localities' hash."""
+    out = out or os.path.join(site, "xyz", "s")
+    h = static_hash(site, A)
+    mp = os.path.join(out, "meta.json")
+    if not force and os.path.exists(mp) and load(mp).get("hash") == h:
+        log(f"xyz static: up to date ({h})")
+        return load(mp)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out, exist_ok=True)
+    index = draw_static(site, out, A, log=log)
+    meta = {"hash": h, "max_zoom": STATIC_ZOOM, "min_zoom": MIN_ZOOM, "sets": index, "scenario_ft": SCEN_LEVELS}
+    with open(mp, "w") as fh:
+        json.dump(meta, fh, indent=1)
+    return meta
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--site", required=True)
@@ -196,12 +367,17 @@ def main():
     ap.add_argument("--views", default="peak,now,obs")
     ap.add_argument("--max-zoom", type=int, default=15)
     ap.add_argument("--only", default="")
+    ap.add_argument("--static", action="store_true", help="draw the Scenario and past flood pictures (xyz/s) if they are out of date")
+    ap.add_argument("--force", action="store_true", help="with --static: draw them even if they are up to date")
     a = ap.parse_args()
     out = a.out or os.path.join(a.site, "xyz")
     L = Levels(a.site)
     A = load(os.path.join(a.site, "areas.json"))
     if a.only:
         A["areas"] = [r for r in A["areas"] if r["name"] in set(a.only.split(","))]
+    if a.static:
+        ensure_static(a.site, A, os.path.join(out, "s"), a.force)
+        return
     for v in a.views.split(","):
         draw(a.site, out, v, L, A, a.max_zoom)
 

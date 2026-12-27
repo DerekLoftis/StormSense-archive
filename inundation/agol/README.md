@@ -10,6 +10,7 @@ writes the layers, the depth pictures, the web map and the app; the Pages site s
 |---|---|---|
 | Layers | `python -m inundation.agol.feeds --site site/inundation --out agol` | `inundation.yml` publish job, after `inundation.site` |
 | Depth pictures | `python -m inundation.agol.tiles --site site/inundation` | same job; written to `site/inundation/xyz/`, so they go out with the pages |
+| Scenario and past flood pictures | `python -m inundation.agol.tiles --site site/inundation --static` | same job; `xyz/s/`, kept in the Actions cache and drawn again only when a locality is prepared again or a past flood changes (about 8 minutes, 110 MB) |
 | Load | `python -m inundation.agol.push agol` | `inundation.yml` arcgis job, main only, with the ArcGIS secrets |
 
 `feeds` writes two file geodatabases (`forecast.gdb.zip`, `reference.gdb.zip`) that `push` publishes as two hosted
@@ -30,6 +31,10 @@ Scenario level in the pages' 0.25 ft steps flags exactly the roads the pages fla
 8 ft gives the `areas.json` curves to the foot; the forecast peak gives the pages' 0.04 mi flooded, 0.04 mi ponded
 and 8 buildings).
 
+The pages, the plot and the pictures are read from `https://derekloftis.github.io/StormSense-archive/inundation/`
+(`app.BASE`). If they move, set the repository variable `INUNDATION_PAGES_BASE` to the new address and run `inundation.yml` with
+`arcgis_app` = `rebuild`.
+
 `push` creates the web map "StormSense Inundation Map" and the Web Experience "StormSense Inundation Map | Virginia
 Coastal Zone" once, then leaves them alone, so edits made in ArcGIS are kept. The workflow input `arcgis_app` =
 `rebuild` writes both again from `app.py` (edits are lost). **Sharing is Derek's**: nothing here shares or unshares
@@ -46,9 +51,12 @@ forecast. Without a selected gauge the Embed widget has no address and shows its
 |---|---|
 | View menu (Forecast peak, Now, Last observed, Historical Floods, Scenario) | the "View" group in the map's layer list, one view at a time: Forecast peak (opens here), At the time of this run, Last reading, Selected time, Historical floods (one storm at a time), Scenario |
 | Time slider and Play 72 hours | the Timeline under the map (24 h back to 72 h ahead, 30-minute steps) drives "Selected time": roads and buildings under water and the gauges' categories at that time. The plot keeps its own slider |
-| Scenario level, 0 to 10 ft | the "Scenario level" filter over the map: one level for every gauge, ft NAVD88 (on by default) or ft MLLW, m NAVD88, m MLLW as separate entries |
+| Scenario level, 0 to 10 ft | the "Scenario level" filter over the map: one level for every gauge, ft NAVD88 (on by default) or ft MLLW, m NAVD88, m MLLW as separate entries; the water depth picture for each half foot from 2 to 10 ft NAVD88 is its own layer in the Scenario group (5.5 ft shown first, pick one) |
 | Datum and Units buttons | inside the embedded plot (its own buttons); popups give each level in ft and m, NAVD88 and MLLW |
-| Water depth layer (eleven blues) | pictures drawn per run for the forecast peak, the time of the run and the last reading (`xyz/<view>/{z}/{x}/{y}.png`, zoom 8 to 15) |
+| Water depth layer (eleven blues) | pictures drawn per run for the forecast peak, the time of the run and the last reading (`xyz/<view>/{z}/{x}/{y}.png`, zoom 8 to 15); for each Scenario half foot and each past flood's highest water (`xyz/s/<set>/`, zoom 8 to 13, enlarged closer in) |
+| Rivers and bay | the pages' bay layer (`bay/`, an ordinary high tide), under the views |
+| Water depth on/off | the layer list's eye on each picture (the built-in layer list has no transparency slider) |
+| Copy link to this view | the Share button under the map's tools; with "Include URL parameters" the link keeps the selected gauge |
 | Flagged roads (orange, yellow) and Flood Affected Structures (red) | feature layers with popups: depth, ground, gauge, chance, hours flooded, year built, values, est. damage |
 | Show Stormwater Drainage | the group of that name (off; pipes from 1:72,000 in, inlets and outfalls from 1:18,000) |
 | Gauge boundaries | "Gauge boundaries" (off) |
@@ -61,16 +69,22 @@ forecast. Without a selected gauge the Embed widget has no address and shows its
 What ArcGIS cannot do the way the pages do, and the closest equivalent used:
 
 - **The water picture at any time or level.** The pages recolor their depth tiles in the browser for any time, any
-  forecast (low, forecast, high) and any Scenario level. ArcGIS Online has no such layer type, so the depth picture
-  is drawn ahead of time for the three fixed moments; "Selected time", "Historical floods" and "Scenario" show the
-  flagged roads and buildings without the blue.
+  forecast (low, forecast, high) and any Scenario level. ArcGIS Online has no such layer type, so the pictures are
+  drawn ahead of time: the three fixed moments every run, each Scenario half foot from 2 to 10 ft NAVD88 and each
+  past flood's highest water when the localities change. "Selected time" shows the flagged roads, buildings and
+  gauges without the blue: Experience Builder's time slider sets the time of time-aware layers only, never the map's,
+  so a picture cannot follow it (tried with the layers' `visibilityTimeExtent`, Dec 2026), and a picture per half hour
+  would be several GB a run. Drawing the water as polygons instead was tried too: 600,000 polygons for Norfolk and
+  Poquoson alone.
 - **Water over open water.** Only water over land is drawn (the rivers and the bay at an ordinary tide are left to
   the basemap), which keeps the pictures to a few thousand tiles a run.
 - **Datum and units on the map itself.** Experience Builder has no switch that relabels every popup and filter, so
   popups carry both datums and both units, and the Scenario filter has one entry per datum and unit.
-- **The plot after a click on empty map.** A click away from every gauge clears the selection, and the Embed then
-  shows its placeholder until another gauge is clicked (the pages keep the last gauge). Reloading the app's address
-  brings Sewells Point back.
+- **The plot after a click on open water.** A click that meets no feature clears the selected gauge, and the Embed
+  then shows its address in place of the plot until another gauge is clicked (the pages keep the last gauge). A click
+  on land meets the localities layer and keeps the gauge. Tried and dropped: a clear polygon over the whole coast
+  (Experience Builder ignores a layer without a popup) and the gauges' default data view (it always gives the first
+  gauge). Reloading the app's address brings Sewells Point back.
 - **Low and high forecast.** Popups give the high (90%) forecast peak's depth and the chance of flooding; the plot
   keeps the Low/Forecast/High buttons.
 

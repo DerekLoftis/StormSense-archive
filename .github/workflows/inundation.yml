@@ -21,7 +21,8 @@
 #          (inundation/agol/): the forecast service every run, the reference service when the prepared
 #          localities or the past floods change, and once the web map and the Experience Builder app
 #          "StormSense Inundation Map | Virginia Coastal Zone" in the folder "StormSense Inundation". The depth
-#          pictures the app draws are the Pages site's xyz/ tiles. Input "arcgis_app" = rebuild writes the web map
+#          pictures the app draws are the Pages site's xyz/ tiles (xyz/s: Scenario levels and past floods, drawn
+#          only when the localities change, kept in the Actions cache). Input "arcgis_app" = rebuild writes the web map
 #          and the app again (edits made in ArcGIS are lost). Sharing stays the owner's: nothing here changes it.
 #
 # A pull request prepares Poquoson (the smallest locality) and builds its pages as an artifact; nothing is
@@ -59,6 +60,8 @@ concurrency:
 env:
   GH_TOKEN: ${{ github.token }}
   PR: ${{ github.event_name == 'pull_request' }}
+  # where the ArcGIS app reads the pages, plot and depth pictures; empty = derekloftis.github.io/StormSense-archive/inundation/
+  INUNDATION_PAGES_BASE: ${{ vars.INUNDATION_PAGES_BASE }}
 
 jobs:
   plan:
@@ -257,6 +260,29 @@ jobs:
           python -m inundation.agol.feeds --site site/inundation --out agol 2>&1 | tail -n 25
           python -m inundation.agol.tiles --site site/inundation 2>&1 | tail -n 8
           du -sh agol/*.zip site/inundation/xyz
+
+      - name: Restore the Scenario and past flood pictures
+        # drawn again only when a locality is prepared again or a past flood changes (tiles.static_hash)
+        if: steps.build.outputs.built == 'true'
+        id: static
+        uses: actions/cache/restore@v4
+        with:
+          path: site/inundation/xyz/s
+          key: inundation-xyz-static-${{ hashFiles('site/inundation/*/static.json', 'site/inundation/*/events.json', 'inundation/agol/tiles.py') }}
+
+      - name: Scenario and past flood pictures
+        if: steps.build.outputs.built == 'true'
+        run: |
+          set -o pipefail
+          python -m inundation.agol.tiles --site site/inundation --static 2>&1 | grep -v ' done$' | tail -n 30
+          du -sh site/inundation/xyz/s site/inundation
+
+      - name: Keep the Scenario and past flood pictures
+        if: steps.build.outputs.built == 'true' && steps.static.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: site/inundation/xyz/s
+          key: ${{ steps.static.outputs.cache-primary-key }}
 
       - name: Keep the ArcGIS layers for the arcgis job
         if: steps.build.outputs.built == 'true'
