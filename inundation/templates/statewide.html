@@ -211,6 +211,7 @@ select{font:inherit;font-size:13.5px;color:var(--ink);background:var(--panel);bo
 .leaflet-popup-content b{font-family:var(--display);font-size:14px}
 .leaflet-popup-content .f{display:block;margin-top:2px}
 .leaflet-popup-content a.go{display:inline-block;margin-top:6px;font-weight:600}
+.ssfHost .ssf{position:static}
 .base{position:absolute;right:10px;top:10px;z-index:800;box-shadow:0 1px 5px rgba(0,0,0,.3)}
 .leaflet-control-attribution{font-size:10.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .base button{padding:4px 10px;font-size:12.5px}
@@ -333,6 +334,7 @@ td a{color:inherit;font-weight:600;text-decoration-color:var(--accent)}
 </dialog>
 
 <script>__LEAFLET__</script>
+__FIND__
 <script>
 (function(){
 "use strict";
@@ -863,7 +865,21 @@ function initMap(){
   $("lDrainBox").hidden = !G.areas.some(function(a){ return a.drains; });
   map.on("zoomend", function(){ if (PG) labels(); });
   map.on("moveend zoomend", function(){ detailNote(); drainNote(); }); detailNote();
+  // "Zoom to my location" and the search, under the zoom buttons (Derek, 2026-12-27; templates/find.html)
+  var Find = L.Control.extend({options:{position:"topleft"}, onAdd:function(){ var d = L.DomUtil.create("div", "leaflet-control ssfHost"); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; }});
+  map.createPane("me").style.zIndex = 460; map.getPane("me").style.pointerEvents = "none";
+  SSFind({into:new Find().addTo(map).getContainer(), areas:G.areas, here:null, root:"", embedded:/[?&](embed|plot)=/i.test(location.search),
+    zoomTo:function(lat, lon, z){ map.setView([lat, lon], z); }, fitTo:function(s, w, n, e){ map.fitBounds([[s, w], [n, e]], {maxZoom:16}); },
+    mark:markMe, link:linkNow, gauges:function(){ return Object.keys(G.stations).map(function(id){ var g = G.stations[id]; return {id:id, name:g.name, lat:g.lat, lon:g.lon}; }); },
+    pickGauge:function(id){ selectGauge(id); }, popup:function(lat, lon, html){ L.popup({maxWidth:280}).setLatLng([lat, lon]).setContent(html).openOn(map); }});
+  if (on(Q.pin) && R.ext && R.ext.c) markMe(R.ext.c[0], R.ext.c[1], null);      // ?pin=1: the place a locate or a search opened this map on
 }
+// the place found: a blue dot, with the circle the browser is sure of around a located one
+var meLayer = null;
+function markMe(lat, lon, acc){ if (meLayer) map.removeLayer(meLayer); var ls = [];
+  if (acc > 15) ls.push(L.circle([lat, lon], {pane:"me", radius:acc, color:"#1a73e8", weight:1, opacity:0.6, fillColor:"#1a73e8", fillOpacity:0.13, interactive:false}));
+  ls.push(L.circleMarker([lat, lon], {pane:"me", radius:7, color:"#ffffff", weight:2.5, fillColor:"#1a73e8", fillOpacity:1, interactive:false}));
+  meLayer = L.layerGroup(ls).addTo(map); }
 
 /* ---------- controls ---------- */
 function stop(){ if (T.playing){ clearInterval(T.playing); T.playing = null; $("bPlay").setAttribute("aria-pressed", "false"); } }

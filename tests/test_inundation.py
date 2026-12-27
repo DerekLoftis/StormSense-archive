@@ -823,6 +823,11 @@ def test_the_pages_carry_what_derek_asked_of_the_maps():
         assert all(k in html for k in ('id="datum"', 'data-v="MLLW"', 'id="units"', 'data-v="m"', 'pref("datum"', 'pref("units"',
                                        '"stormsense-" + key', 'id="lBathy" checked', "function scenSet", "(m ? 3 : 10)"))
         assert html.index('id="datum"') < html.index('id="units"') < html.index('id="modeBox"')     # before the forecast buttons
+    from inundation import page as pg
+    find = pg.find_control()                                          # Derek, 2026-12-27: locate and search on both maps
+    for html in (page, state):
+        assert "__FIND__" in html and "SSFind({" in html
+    assert "function SSFind" in find and "geolocation" in find and "nominatim.openstreetmap.org" in find and "pin=1" in find
     assert 'id="lZones" checked' in page and 'id="lZones">' in state  # boundaries: on for a locality, off on the overview
     assert 'id="scope"' in state and "function setScope" in state and "setScope(id)" in state      # counts follow the gauge
     from inundation import tether

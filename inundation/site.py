@@ -212,6 +212,7 @@ def build(prepared, latest, out, log=print):
     for key, f in (("__LEAFLET__", "leaflet.js"), ("__LEAFLET_CSS__", "leaflet.css")):
         with open(os.path.join(HERE, "..", "crest", "jslib", f)) as fh:
             html = html.replace(key, fh.read())
+    html = html.replace("__FIND__", page.find_control())
     with open(os.path.join(out, "index.html"), "w") as fh:
         fh.write('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
                  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'

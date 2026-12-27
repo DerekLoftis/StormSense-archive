@@ -70,7 +70,7 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid 
 #map.drag{cursor:grabbing}
 .zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px}
 .zoom button{width:32px;height:32px;padding:0;font-size:17px;line-height:1}
-.base{position:absolute;left:10px;top:10px;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.base{position:absolute;left:54px;top:10px;box-shadow:0 1px 5px rgba(0,0,0,.3)}
 .base button{padding:4px 10px;font-size:12.5px}
 .attr{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.78);color:#333;font-size:10px;padding:1px 6px;border-top-left-radius:4px;pointer-events:none}
 .chips .dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
@@ -319,6 +319,7 @@ select{font:inherit;font-size:13.5px;color:var(--ink);background:var(--panel);bo
   </ul>
 </dialog>
 
+__FIND__
 <script>
 (function(){
 "use strict";
@@ -453,7 +454,7 @@ function setup(){
   $("view").querySelector("[value=hist]").disabled = !EV.events.length;
   texts();
   var ov = S.raster.overview; R.over = tile("z0", ov.file, ov.width, ov.height);
-  linkOpts(); bind(); resize(true); use("fc"); setBase(R.base, ""); drains(); loadBay(); afterOpts();
+  linkOpts(); bind(); resize(true); use("fc"); setBase(R.base, ""); drains(); loadBay(); afterOpts(); findSetup();
   window.__inundation = function(){ var fb = -1; for (var q = 0; q < S.buildings.n && fb < 0; q++) if (R.bstate[q]) fb = q;      // for browser checks
     return {view:T.view, event:A && A.ev, s:V.s, ox:V.ox, oy:V.oy, datum:U.datum, units:U.units,
             flooded:fb < 0 ? null : [(R.bbox[4*fb] + R.bbox[4*fb+2]) / 2 * V.s + V.ox, (R.bbox[4*fb+1] + R.bbox[4*fb+3]) / 2 * V.s + V.oy]}; };
@@ -488,6 +489,27 @@ function afterOpts(){ var o = Q, m = {low:"p10", p10:"p10", forecast:"f", median
   else if (v === "now" && R.nowOk) selView("now");
   else if (/^(obs|last)/.test(v)) selView("obs");
   if (on(o.play || o.autoplay)) whenLoaded(function(){ if (!T.playing) $("bPlay").click(); }); }
+/* "Zoom to my location" and the search (Derek, 2026-12-27; templates/find.html), and the options a locate or a search opens a
+   locality's map with: ?center=lat,lon&zoom=z (web map zoom: 15 roads and buildings, 16 after a locate, 17 an address) and
+   &pin=1 (a dot at the center) */
+function llXY(lat, lon){ var en = utm(lon, lat); return [(en[0] - S.x0) / S.unit_m, (S.ytop - en[1]) / S.unit_m]; }
+function minScale(){ return Math.min(R.w / (S.width_m / S.unit_m), R.h / (S.height_m / S.unit_m)) * 0.8; }
+function zoomLL(lat, lon, z){ var u = llXY(lat, lon), mpp = 156543.034 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
+  V.s = Math.max(minScale(), Math.min(12 * S.unit_m, S.unit_m / mpp)); V.ox = R.w / 2 - u[0] * V.s; V.oy = R.h / 2 - u[1] * V.s; R.moved = true; hidePop(); draw(); }
+function fitLL(so, we, no, ea){ var c = [llXY(so, we), llXY(so, ea), llXY(no, we), llXY(no, ea)], xs = c.map(function(p){ return p[0]; }), ys = c.map(function(p){ return p[1]; }),
+    x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), mpp16 = 156543.034 * Math.cos(so * Math.PI / 180) / 65536;
+  V.s = Math.max(minScale(), Math.min(S.unit_m / mpp16, Math.min(R.w / Math.max(x1 - x0, 1), R.h / Math.max(y1 - y0, 1)) * 0.9));
+  V.ox = R.w / 2 - (x0 + x1) / 2 * V.s; V.oy = R.h / 2 - (y0 + y1) / 2 * V.s; R.moved = true; hidePop(); draw(); }
+function inFrame(lat, lon){ var u = llXY(lat, lon); return u[0] >= 0 && u[1] >= 0 && u[0] <= S.width_m / S.unit_m && u[1] <= S.height_m / S.unit_m; }
+function viewLL(){ var E = S.x0 + (R.w / 2 - V.ox) / V.s * S.unit_m, N = S.ytop - (R.h / 2 - V.oy) / V.s * S.unit_m, ll = lonlat(E, N);
+  return {lat:ll[1], lon:ll[0], z:Math.log(156543.034 * Math.cos(ll[1] * Math.PI / 180) * V.s / S.unit_m) / Math.LN2}; }
+function findSetup(){
+  var c = String(Q.center || "").split(",").map(parseFloat), z = parseFloat(Q.zoom);
+  if (c.length === 2 && c.every(isFinite) && inFrame(c[0], c[1])){ zoomLL(c[0], c[1], isFinite(z) ? Math.max(6, Math.min(19, z)) : 15); if (on(Q.pin)) R.me = {lat:c[0], lon:c[1], acc:0}; draw(); }
+  SSFind({box:$("mapbox"), areas:getJSON("../areas.json"), here:S.name, root:"../", embedded:/[?&]embed=1/.test(location.search), inFrame:inFrame, zoomTo:zoomLL, fitTo:fitLL,
+    mark:function(lat, lon, acc){ R.me = {lat:lat, lon:lon, acc:acc || 0}; draw(); }, link:linkNow,
+    gauges:function(){ return S.stations.map(function(g){ var ll = lonlat(S.x0 + g.x * S.unit_m, S.ytop - g.y * S.unit_m); return {id:g.id, name:g.name, lat:ll[1], lon:ll[0]}; }); },
+    pickGauge:function(id){ S.stations.forEach(function(g, q){ if (g.id === id) selectGauge(q); }); }}); }
 // "play" waits until the flood picture on screen has loaded, so the first frames are not blank
 function whenLoaded(fn){ var t0 = Date.now(), tick = function(){ var busy = !R.over || R.over.state === 0 || Object.keys(R.tiles).some(function(k){ return R.tiles[k].state === 0; });
     if (!busy || Date.now() - t0 > 30000) fn(); else setTimeout(tick, 250); }; setTimeout(tick, 600); }
@@ -501,6 +523,7 @@ function linkNow(){ var p = [], add = function(k, v){ p.push(k + "=" + encodeURI
   if (R.base !== "sat") add("basemap", R.base === "streets" ? "streets" : "plain");
   if (R.water === false) add("water", "off"); if (R.trans) add("transparency", R.trans);
   if (R.v3 && !R.bathy) add("rivers", "off"); if (R.zones && !$("lZones").checked) add("boundaries", "off"); if (R.dr && !$("lDrain").checked) add("drains", "off");
+  if (R.moved){ var vl = viewLL(); add("center", vl.lat.toFixed(5) + "," + vl.lon.toFixed(5)); add("zoom", +vl.z.toFixed(2)); }
   if (/[?&]embed=1/.test(location.search)) add("embed", 1);
   return location.origin + location.pathname + "?" + p.join("&"); }
 function share(){ var u = linkNow(), b = $("shareLink"), done = function(t){ b.textContent = t; setTimeout(function(){ b.textContent = "Copy link to this view"; }, 2500); };
@@ -972,6 +995,9 @@ function draw(){
   if (pp && PG.si == null){ var px = pp[0] * s + ox, py = pp[1] * s + oy, pl = R.plot && !T.obs && T.view !== "scen" ? R.plot[T.mode][T.i] : R.plot && T.obs ? R.plot.obs_ft : null;
     ctx.beginPath(); ctx.arc(px, py, 6, 0, 6.2832); ctx.fillStyle = CAT[cat(PG, pl)]; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = "#ffffff"; ctx.stroke();
     var pt = PG.id + (pl != null ? " " + fLen(toU(pl, po()) / uf(), U.units === "m" ? 2 : 1) : ""); ctx.lineWidth = 3.5; ctx.strokeStyle = C.halo; ctx.strokeText(pt, px + 9, py); ctx.fillStyle = C.label; ctx.fillText(pt, px + 9, py); }
+  if (R.me){ var me = llXY(R.me.lat, R.me.lon), mx = me[0] * s + ox, my = me[1] * s + oy, ar = (R.me.acc || 0) / S.unit_m * s;      // the place found (templates/find.html)
+    if (ar > 9){ ctx.beginPath(); ctx.arc(mx, my, ar, 0, 6.2832); ctx.fillStyle = "rgba(26,115,232,.13)"; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(26,115,232,.6)"; ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(mx, my, 7, 0, 6.2832); ctx.fillStyle = "#1a73e8"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#ffffff"; ctx.stroke(); }
   if (pp){ var qx = pp[0] * s + ox, qy = pp[1] * s + oy; pu.hidden = qx < -20 || qx > w + 20 || qy < -20 || qy > h + 20; pu.style.transform = "translate(" + qx + "px," + qy + "px)"; } else pu.hidden = true;
   // a past flood's surveyed marks: diamonds (high water marks) and triangles (storm-tide sensor peaks)
   if (T.view === "hist" && A.ev.marks){ markSetup(A.ev); var put = [], lab = mpx > 0.05; ctx.font = "600 11px " + tok("--body"); ctx.textBaseline = "middle"; ctx.lineJoin = "miter";

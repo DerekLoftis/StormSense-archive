@@ -418,10 +418,24 @@ not case sensitive.
 | `drains` | `on`, `off` | Show Stormwater Drainage (on by default on a locality page, off on the map of all localities) |
 | `play` | `1` | plays the 72 hours (or the storm, or the levels) once the water layer on screen has loaded |
 | `embed` | `1` | no masthead, and the page flows instead of fitting the window (for an iframe); `fit` (map of all localities): no masthead, and the map and plot fit the frame, (Derek, 2026-12-15); `map` (map of all localities): no masthead and no plot, just the controls, counts and map filling the frame, for the narrow column of the VIMS station pages |
-| `zoom` | 6 to 18 | map of all localities: with `gauge` (and no `center`), opens on that gauge at this zoom; 15 is where roads and buildings are drawn |
-| `center` | `lat,lon` | map of all localities: opens centered here (at `zoom`, or 15) |
+| `zoom` | 6 to 18 | with `gauge` (and no `center`, map of all localities), opens on that gauge at this zoom; 15 is where roads and buildings are drawn |
+| `center` | `lat,lon` | opens centered here (at `zoom`, or 15); a locality's page only when the point is on its map |
+| `pin` | `1` | a blue dot at `center` (what "Zoom to my location" and the search open a page with) |
 | `bbox` | `west,south,east,north` | map of all localities: opens on this box (degrees); wins over `center` and `zoom` |
 | `plot` | `1` | map of all localities only: the plot and counts without the map (the ArcGIS Online app's embed) |
+
+### Zoom to my location and the search (Derek, 2026-12-27)
+
+Both pages have two buttons at the top left of the map (`templates/find.html`, written into both by
+`page.find_control`). The target sign zooms to the reader's location (the browser asks first): on the map of all localities, a
+location inside a locality's outline (`areas.json`) opens that locality's page there (`center`, `zoom=16`, `pin=1`, with
+the datum, units, view and layers carried over); outside them the map zooms there and says so. On a locality's page a
+location on its own map stays there, one in another locality opens that locality's page, and one outside every locality
+opens the map of all localities. The magnifier opens a search bar: localities and gauges are matched as one types, and Enter
+asks OpenStreetMap's Nominatim for addresses and places (no key; one request per Enter, as its usage policy asks, and its
+attribution under the results). An address opens at zoom 17, a place with an extent fits it, a gauge opens at zoom 15 and
+goes into the plot. On the map of all localities a search result stays there with a link to the locality's map. An
+iframe (`embed`) never leaves its page, and needs `allow="geolocation"` for the locate button.
 
 ## The site and the map of all localities
 
