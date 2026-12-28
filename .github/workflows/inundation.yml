@@ -357,7 +357,7 @@ jobs:
           INUNDATION_APP: ${{ github.event.inputs.arcgis_app }}
         run: |
           if [ -z "$ARCGIS_URL" ]; then echo "ArcGIS secrets not set; skipped"; exit 0; fi
-          pip install -q requests
+          pip install -q requests numpy   # numpy: app.webmap reads the Scenario levels from tiles.py
           python -m inundation.agol.push agol
 
   deploy:
