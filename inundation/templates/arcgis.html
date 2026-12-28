@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StormSense Inundation Map | Virginia Coastal Zone | ArcGIS</title>
+<!-- The ArcGIS Online version of the map of all localities, served from Pages (Derek, 2026-12-28: "ArcGIS app on Pages +
+     custom widget"). The map is the ArcGIS web map __WEBMAP__ and its hosted layers; the water depth is drawn here from
+     the localities' depth tiles at every 6-minute step of the plot beside it (the map of all localities' own plot,
+     ../index.html?plot=1&sync=1, which sends each change of time, level, datum and units). Experience Builder cannot do
+     that: its time slider never sets the map's time. -->
+<link rel="stylesheet" href="https://js.arcgis.com/__JSAPI__/esri/themes/light/main.css">
+<script type="module" src="https://js.arcgis.com/__JSAPI__/"></script>
+<style>
+:root{--navy:#0b3954;--ink:#1d2a33;--muted:#5d6770;--line:#d5dbe0;--panel:#ffffff;--bg:#f2f5f7;--accent:#00a9b5;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--display:var(--body)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 var(--body)}
+body{display:flex;flex-direction:column}
+.mast{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.mast img{height:40px}
+.mast .mid{flex:1;text-align:center;min-width:0}
+.mast h1{margin:0;font:700 19px var(--display);color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mast p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,40%);min-height:0}
+#map{position:relative;min-height:0;height:100%}
+#panel{border:0;width:100%;height:100%;background:var(--panel);border-left:1px solid var(--line)}
+#msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;background:#fff8e1;border:1px solid #e0c36a;border-radius:6px;padding:8px 12px;max-width:80%;font-size:13px}
+.card{background:var(--panel);border-radius:6px;padding:8px 10px;font-size:12.5px;max-width:270px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.card label{display:flex;align-items:center;gap:6px;margin:2px 0;cursor:pointer}
+.card .row{display:flex;align-items:center;gap:6px;margin:4px 0}
+.card input[type=range]{flex:1;min-width:80px}
+.card select{font:inherit;max-width:100%}
+.card .when{font-weight:600;color:var(--navy);margin-bottom:4px}
+.ramp{display:flex;flex-wrap:wrap;gap:0;margin-top:6px}
+.ramp b{width:100%;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.ramp span{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--muted);width:22px}
+.ramp i{display:block;width:22px;height:9px}
+.btn{font:inherit;font-size:12.5px;color:#fff;background:var(--navy);border:0;border-radius:5px;padding:5px 10px;cursor:pointer;margin-top:6px}
+.note{color:var(--muted);font-size:11.5px;margin:4px 0 0}
+@media (max-width:820px),(orientation:portrait) and (max-width:1000px){
+  .main{grid-template-columns:1fr;grid-template-rows:minmax(320px,55vh) auto}
+  #panel{height:900px;border-left:0;border-top:1px solid var(--line)}
+  .mast img.ccrm{display:none}
+  .mast h1{font-size:16px;white-space:normal}
+  .mast p{display:none}
+}
+body.embed .mast{display:none}
+</style>
+</head>
+<body>
+<header class="mast">
+  <a href="../"><img src="../stormsense_logo.png" alt="StormSense"></a>
+  <div class="mid"><h1>StormSense Inundation Map | Virginia Coastal Zone</h1><p id="sub">Projected Storm Tide Impacts to Roadways and Buildings in the Next 72 Hours</p></div>
+  <a href="https://www.vims.edu/ccrm/"><img class="ccrm" src="../ccrm_logo.png" alt="VIMS Center for Coastal Resources Management"></a>
+</header>
+<div class="main">
+  <div id="map" aria-label="ArcGIS map of water depth over the ground at the time or level selected in the plot, with the gauges, flooded roads and buildings"><div id="msg" hidden></div></div>
+  <iframe id="panel" title="StormSense Prediction Plot: the forecast at the selected gauge, the counts of flooded roads and buildings, and the time, view, datum and units controls"></iframe>
+</div>
+
+<div id="waterCard" class="card" aria-label="Water depth">
+  <div class="when" id="cardWhen">Loading…</div>
+  <label title="The blues: depth of water over the ground at the time or level selected in the plot"><input type="checkbox" id="wOn" checked>Water depth</label>
+  <div class="row" title="Transparency of the water depth: 0% opaque, 100% invisible"><span>Transparency</span><input type="range" id="wAlpha" min="0" max="100" step="5" value="0"><span id="wAlphaV">0%</span></div>
+  <label title="Water depth in the rivers, creeks and bay at every tide, not only over flooded land"><input type="checkbox" id="wBay" checked>Rivers and bay</label>
+  <div class="row" id="histRow" hidden><span>Past flood</span><select id="hist"><option value="">None (follow the plot)</option></select></div>
+  <div class="ramp" id="ramp"></div>
+  <button class="btn" id="share" type="button">Copy link to this view</button>
+</div>
+
+<script>
+// ---------- settings written by inundation/site.py ----------
+var WEBMAP = "__WEBMAP__", PORTAL = "__PORTAL__";
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var Q = (function(){ var q = {}; location.search.replace(/^\?/, "").split("&").forEach(function(p){ if (!p) return; var k = p.split("="); try { q[decodeURIComponent(k[0]).toLowerCase()] = decodeURIComponent((k[1] || "").replace(/\+/g, " ")).trim(); } catch (e) {} }); return q; })();
+if (/^(1|map)$/i.test(Q.embed || "")) document.body.classList.add("embed");
+var DEPTH = ["#bfe6f5","#a6d5ef","#8cc3e9","#73b0e2","#5c9bd9","#4885cf","#386fc2","#2b59b2","#20449f","#172f8a","#0f1c73"];
+var DEPTH_LABEL = ["0.5","1","2","3","4","5","6","7","8","9","10"];
+var M_FT = 0.3048, ZOOM_LOCATE = 16, ZOOM_GAUGE = 15;
+var MAX_SRC = Math.min(window.innerWidth, window.innerHeight) < 700 ? 14 : 40;      // full-detail data tiles kept decoded
+var G = null, S = null, R = {src:{}, tick:0, bay:true, water:true, trans:0, hist:""}, view, wm, depth, pulse, gaugesLayer, scenLayers = [], LAY = {};
+function on(v){ return v == null || v === "" ? null : /^(1|on|yes|true|show)$/i.test(v) ? true : /^(0|off|no|false|hide|none)$/i.test(v) ? false : null; }
+function msg(t){ var m = $("msg"); m.hidden = !t; m.textContent = t || ""; }
+function getJSON(u){ return fetch(u, {cache:"no-store"}).then(function(r){ if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); }
+function getImage(u){ return new Promise(function(ok, no){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = function(){ no(new Error(u)); }; im.src = u; }); }
+function rgb(hex){ var v = parseInt(hex.replace("#", ""), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
+function u32(hex, a){ var c = rgb(hex); return ((a << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0; }
+var COL = DEPTH.map(function(h){ return u32(h, 225); });
+
+// ---------- Web Mercator tiles (the ArcGIS map's 256-pixel tiles are Leaflet's, level = z, col = x, row = y) ----------
+function unproject(px, py, z){ var n = 256 * Math.pow(2, z); return [px / n * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * py / n))) * 180 / Math.PI]; }
+function project(lon, lat, z){ var n = 256 * Math.pow(2, z), s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; }
+// Longitude and latitude to UTM (GRS80, Krueger's series to n^3), as on the pages: the localities' grids are in UTM
+function utm(lon, lat, epsg){ var zone = epsg % 100, lon0 = zone * 6 - 183, a = 6378137, f = 1 / 298.257222101, n = f / (2 - f), n2 = n * n, n3 = n2 * n;
+  var Ar = a / (1 + n) * (1 + n2 / 4 + n2 * n2 / 64), al = [n / 2 - 2 / 3 * n2 + 5 / 16 * n3, 13 / 48 * n2 - 3 / 5 * n3, 61 / 240 * n3];
+  var phi = lat * Math.PI / 180, lam = (lon - lon0) * Math.PI / 180, q = 2 * Math.sqrt(n) / (1 + n);
+  var t = Math.sinh(Math.atanh(Math.sin(phi)) - q * Math.atanh(q * Math.sin(phi))), xi = Math.atan2(t, Math.cos(lam)), eta = Math.atanh(Math.sin(lam) / Math.sqrt(1 + t * t)), E = eta, N = xi;
+  for (var j = 1; j <= 3; j++){ N += al[j-1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); E += al[j-1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); }
+  return [500000 + 0.9996 * Ar * E, 0.9996 * Ar * N]; }
+function inRing(ring, x, y){ var inside = false; for (var i = 0, j = ring.length - 1; i < ring.length; j = i++){ var a = ring[i], b = ring[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; } return inside; }
+function areaAt(lon, lat){ if (!G) return null; for (var k = 0; k < G.areas.length; k++){ var a = G.areas[k]; if (a.bbox[0] > lon || a.bbox[2] < lon || a.bbox[1] > lat || a.bbox[3] < lat) continue;
+  var n = 0; a.outline.forEach(function(r){ if (inRing(r, lon, lat)) n++; }); if (n % 2) return a; } return null; }
+
+// ---------- the localities' depth tiles, painted for each map tile at the plot's levels (the pages' own drawing) ----------
+function source(key, url){ var s = R.src[key]; if (s){ s.used = ++R.tick; return s.p; } s = R.src[key] = {used:++R.tick, big:/\/t_\d+_\d+\.png$/.test(url)};
+  s.p = getImage(url).then(function(img){ var w = img.naturalWidth, h = img.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d", {willReadFrequently:true});
+    x.drawImage(img, 0, 0); var px = x.getImageData(0, 0, w, h).data, n = w * h; s.w = w; s.h = h; s.lev = new Uint8Array(n); s.zone = new Uint8Array(n); s.gnd = new Uint8Array(n);
+    for (var i = 0, j = 0; i < n; i++, j += 4){ s.lev[i] = px[j]; s.zone[i] = px[j+1]; s.gnd[i] = px[j+2]; } c.width = c.height = 0; return s; }).catch(function(){ delete R.src[key]; return null; });
+  var big = Object.keys(R.src).filter(function(k){ return R.src[k].big; });
+  if (big.length > MAX_SRC) big.sort(function(p, q){ return R.src[p].used - R.src[q].used; }).slice(0, big.length - MAX_SRC).forEach(function(k){ delete R.src[k]; });
+  return s.p; }
+function corners(c, epsg){ var out = []; [[0,0],[256,0],[0,256],[256,256]].forEach(function(d){ var ll = unproject(c.x * 256 + d[0], c.y * 256 + d[1], c.z); out.push(utm(ll[0], ll[1], epsg)); }); return out; }
+function wanted(a, coords){
+  var ra = a.raster, c = corners(coords, a.epsg), ll = unproject(coords.x * 256 + 128, coords.y * 256 + 128, coords.z);
+  var mpp = 40075016.686 * Math.cos(ll[1] * Math.PI / 180) / Math.pow(2, coords.z + 8), base = "../" + a.name + "/";
+  var one = mpp >= ra.cell_m * ra.small.factor * 0.7 ? ra.small : mpp >= ra.cell_m * ra.overview.factor * 0.7 || ra.overview.factor === 1 ? ra.overview : null;
+  if (one) return source(base + one.file, base + one.file).then(function(s){ return {c:c, f:one.factor, w:one.width, h:one.height, one:s}; });
+  var es = c.map(function(q){ return q[0]; }), ns = c.map(function(q){ return q[1]; }), ts = ra.tile, cell = ra.cell_m;
+  var c0 = Math.max(0, Math.floor((Math.min.apply(null, es) - a.x0) / cell / ts)), c1 = Math.min(ra.cols - 1, Math.floor((Math.max.apply(null, es) - a.x0) / cell / ts)),
+      r0 = Math.max(0, Math.floor((a.ytop - Math.max.apply(null, ns)) / cell / ts)), r1 = Math.min(ra.rows - 1, Math.floor((a.ytop - Math.min.apply(null, ns)) / cell / ts)), jobs = [];
+  if (c1 < c0 || r1 < r0) return Promise.resolve(null);
+  for (var r = r0; r <= r1; r++) for (var q = c0; q <= c1; q++){ var u = base + ra.dir + "/t_" + r + "_" + q + ".png"; jobs.push(source(u, u)); }
+  return Promise.all(jobs).then(function(list){ return {c:c, f:1, w:ra.width, h:ra.height, ts:ts, r0:r0, c0:c0, nc:c1 - c0 + 1, nr:r1 - r0 + 1, list:list}; }); }
+var tmp = document.createElement("canvas"); tmp.width = tmp.height = 256; var tctx = tmp.getContext("2d"), tim = tctx.createImageData(256, 256), t32 = new Uint32Array(tim.data.buffer);
+function paintArea(ctx, a, Sx, coords){ if (!Sx || !a.L) return;
+  var c = Sx.c, ra = a.raster, cs = ra.cell_m * Sx.f, K = a.K, Lv = a.L, NZ = ra.no_zone, g0 = ra.ground0_ft * 100, gs = ra.ground_step_ft * 100, any = false, one = Sx.one;
+  var v3 = ra.v >= 3, WI = v3 ? ra.water_index : -1, b0 = v3 ? ra.bed0_ft * 100 : 0, bs = v3 ? ra.bed_step_ft * 100 : 0, deep = R.bay, d, z;
+  if (Sx.one === null) return; t32.fill(0);
+  for (var py = 0; py < 256; py++){ var v = (py + 0.5) / 256, e0 = c[0][0] + (c[2][0] - c[0][0]) * v, n0 = c[0][1] + (c[2][1] - c[0][1]) * v, e1 = c[1][0] + (c[3][0] - c[1][0]) * v, n1 = c[1][1] + (c[3][1] - c[1][1]) * v;
+    for (var px = 0; px < 256; px++){ var u = (px + 0.5) / 256, col = Math.floor((e0 + (e1 - e0) * u - a.x0) / cs), row = Math.floor((a.ytop - (n0 + (n1 - n0) * u)) / cs);
+      if (col < 0 || row < 0 || col >= Sx.w || row >= Sx.h) continue; var s = one, i;
+      if (s) i = row * s.w + col; else { var tr = Math.floor(row / Sx.ts) - Sx.r0, tc = Math.floor(col / Sx.ts) - Sx.c0; if (tr < 0 || tc < 0 || tr >= Sx.nr || tc >= Sx.nc) continue; s = Sx.list[tr * Sx.nc + tc]; if (!s) continue; i = (row - (tr + Sx.r0) * Sx.ts) * s.w + (col - (tc + Sx.c0) * Sx.ts); }
+      var gi = s.gnd[i], lev = s.lev[i]; z = s.zone[i];
+      if (v3 ? lev <= WI : gi === 0){           // tidal water, tide flats and marsh: the depth over the bed, where the gauge's level covers it
+        if (!v3 || !deep || z === NZ || z >= K.length || Lv[z] <= -32000 || (lev > K[z] && lev > 0)) continue;
+        d = gi === 255 ? 1e6 : Lv[z] - (b0 - (gi - 1) * bs); }
+      else { if (z === NZ || z >= K.length || lev > K[z]) continue; d = Lv[z] - (g0 + (gi - 1) * gs); }
+      t32[py * 256 + px] = COL[d <= 50 ? 0 : d <= 100 ? 1 : d >= 1000 ? 10 : Math.ceil(d / 100)]; any = true; } }
+  if (!any) return; tctx.putImageData(tim, 0, 0); ctx.save(); var p0 = [coords.x * 256, coords.y * 256]; ctx.beginPath();
+  a.outline.forEach(function(ring){ ring.forEach(function(q, k){ var p = project(q[0], q[1], coords.z); if (k) ctx.lineTo(p[0] - p0[0], p[1] - p0[1]); else ctx.moveTo(p[0] - p0[0], p[1] - p0[1]); }); ctx.closePath(); });
+  ctx.clip(); ctx.drawImage(tmp, 0, 0); ctx.restore(); }
+function render(cv, coords){ var nw = unproject(coords.x * 256, coords.y * 256, coords.z), se = unproject(coords.x * 256 + 256, coords.y * 256 + 256, coords.z), ctx = cv.getContext("2d");
+  if (!G || !S) return Promise.resolve();
+  var need = G.areas.filter(function(a){ return !(a.bbox[0] > se[0] || a.bbox[2] < nw[0] || a.bbox[1] > nw[1] || a.bbox[3] < se[1]); });
+  if (!need.length) return Promise.resolve();
+  return Promise.all(need.map(function(a){ return wanted(a, coords); })).then(function(list){ ctx.clearRect(0, 0, 256, 256); list.forEach(function(Sx, k){ paintArea(ctx, need[k], Sx, coords); }); }); }
+// each area's level (hundredths of a foot NAVD88) and level index for each of its gauges, from the levels the plot sent
+function levels(){ G.areas.forEach(function(a){ a.L = []; a.K = []; a.stations.forEach(function(id){ var v = S.levels[id]; if (v === undefined) v = null;
+  a.L.push(v == null ? -32000 : Math.round(v * 100)); a.K.push(v == null ? -1 : Math.floor((v - G.levels.start) / G.levels.step + 1e-9)); }); }); }
+function repaint(){ if (!depth || R.raf) return; R.raf = requestAnimationFrame(function(){ R.raf = 0; depth.refresh(); }); }
+
+// ---------- the plot beside the map ----------
+function panelUrl(){ var keep = ["datum", "units", "view", "level", "forecast", "scope", "play", "gauge"], p = ["plot=1", "sync=1"];      // without gauge= the plot opens on Sewells Point and counts the whole coastal zone, as the pages do
+  keep.forEach(function(k){ if (Q[k]) p.push(k + "=" + encodeURIComponent(Q[k])); }); return "../index.html?" + p.join("&"); }
+function toPanel(m){ try { $("panel").contentWindow.postMessage(m, "*"); } catch (e) {} }
+window.addEventListener("message", function(e){ var d = e.data || {}; if (e.source !== $("panel").contentWindow || d.type !== "ss-state") return;
+  var was = S; S = d; R.gauge = d.gauge; if (!G) return; levels(); stateLayers(was); repaint(); card(); movePulse(); });
+
+// ---------- the web map's own layers follow the plot: roads and buildings at the selected time, at the Scenario level, or at the last reading ----------
+function findLayer(id){ return LAY[id] || null; }
+function stateLayers(was){ if (!view || !S) return;
+  var v = R.hist ? "hist" : S.view === "scen" ? "scen" : S.obs ? "obs" : "time", grp = findLayer("ss-view");
+  if (grp) grp.layers.forEach(function(l){ l.visible = l.id === "ss-" + v; });
+  if (v === "time" && S.time){ var t = new Date(S.time); view.timeExtent = {start:t, end:t}; } else view.timeExtent = null;
+  // gauges: their NWS category at the selected time (the hosted levels are hourly: the level within half an hour of it), else at the run's time
+  var tg = findLayer("ss-time-gauges"), g0 = findLayer("ss-gauges");
+  if (tg && v === "time" && S.time){ var ms = Date.parse(S.time); tg.useViewTime = false; tg.timeExtent = {start:new Date(ms - 1800000), end:new Date(ms + 1799999)}; }
+  if (g0) g0.visible = !(tg && v === "time");
+  if (v === "scen"){ var lv = Math.round(S.scen * 100) / 100;
+    [["ss-scen-pond", "pond_at_ft"], ["ss-scen-flood", "flood_at_ft"], ["ss-scen-bldgs", "flood_at_ft"]].forEach(function(p){ var l = findLayer(p[0]); if (l) l.definitionExpression = p[1] + " <= " + lv; }); }
+  if (v === "hist"){ var hg = findLayer("ss-hist"); if (hg) hg.layers.forEach(function(l){ l.visible = l.id === R.hist; }); }
+  // the web map's own depth pictures are left off: the water here is drawn at the plot's time or level (a past flood keeps its picture)
+  Object.keys(LAY).forEach(function(id){ if (/^ss-(peak|now|obs|time)-depth$/.test(id) || /^ss-scen-depth/.test(id)) LAY[id].visible = false;
+    if (/^ss-ev\d+-depth$/.test(id)) LAY[id].visible = R.water; });
+  if (depth) depth.visible = R.water && !R.hist; }
+function card(){ var w = S ? S.when : ""; $("cardWhen").textContent = R.hist ? (findLayer(R.hist) || {}).title || "Past flood" : S && S.view === "scen" ? "Scenario: " + w : w || "";
+  var m = S && S.units === "m"; $("ramp").innerHTML = "<b>Water depth (" + (m ? "m" : "ft") + ")</b>" + DEPTH.map(function(h, i){ var v = +DEPTH_LABEL[i]; return '<span><i style="background:' + h + '"></i>' + (i === 0 ? "≤" : "") + (m ? (v * M_FT).toFixed(v < 1 ? 2 : 1) : DEPTH_LABEL[i]) + "</span>"; }).join(""); }
+function waterStyle(){ var a = 1 - R.trans / 100; if (depth) depth.opacity = a; var bay = findLayer("ss-bay"); if (bay){ bay.visible = R.bay && R.water; bay.opacity = 0.85 * a; }
+  Object.keys(LAY).forEach(function(id){ if (/^ss-ev\d+-depth$/.test(id)) LAY[id].opacity = 0.92 * a; }); stateLayers(); }
+
+// ---------- the selected gauge: a pulsing cyan ring, as on the pages ----------
+function movePulse(){ if (!pulse || !G || !R.gauge) return; var g = G.stations[R.gauge]; if (!g) return; pulse.geometry = {type:"point", longitude:g.lon, latitude:g.lat}; }
+function selectGauge(id){ if (!id || !G || !G.stations[id]) return; R.gauge = id; movePulse(); toPanel({type:"ss-gauge", id:id}); }
+
+// ---------- link to this view ----------
+function linkNow(){ var p = [], add = function(k, v){ p.push(k + "=" + encodeURIComponent(v)); }, c = view && view.center;
+  if (R.gauge) add("gauge", R.gauge);
+  if (S){ if (S.view === "scen"){ add("view", "scenario"); var d = S.scen + (S.datum === "MLLW" ? ((G.stations[R.gauge] || {}).mllw || 0) : 0); add("level", (S.units === "m" ? d * M_FT : d).toFixed(2)); } else if (S.obs) add("view", "observed");
+    if (S.datum === "MLLW") add("datum", "mllw"); if (S.units === "m") add("units", "m"); }
+  if (c){ add("center", c.latitude.toFixed(5) + "," + c.longitude.toFixed(5)); add("zoom", view.zoom.toFixed(1)); }
+  if (R.locality) add("locality", R.locality);
+  if (!R.water) add("water", "off"); if (R.trans) add("transparency", R.trans); if (!R.bay) add("rivers", "off");
+  if (R.hist) add("storm", R.hist.replace(/^ss-/, "")); if (Q.webmap) add("webmap", Q.webmap);
+  return location.origin + location.pathname + "?" + p.join("&"); }
+$("share").addEventListener("click", function(){ var u = linkNow(), b = $("share"), done = function(t){ b.textContent = t; setTimeout(function(){ b.textContent = "Copy link to this view"; }, 2500); };
+  try { history.replaceState(null, "", u); } catch (e) {}
+  if (navigator.clipboard) navigator.clipboard.writeText(u).then(function(){ done("Link copied"); }, function(){ window.prompt("Copy this link", u); }); else window.prompt("Copy this link", u); });
+
+// ---------- the map ----------
+R.gauge = String(Q.gauge || "SWPT").toUpperCase(); R.water = on(Q.water) !== false; R.bay = on(Q.rivers) !== false;
+R.trans = Math.max(0, Math.min(100, parseInt(Q.transparency, 10) || 0)); $("wOn").checked = R.water; $("wBay").checked = R.bay; $("wAlpha").value = R.trans; $("wAlphaV").textContent = R.trans + "%";
+$("panel").src = panelUrl();
+getJSON("../areas.json").then(function(g){ G = g; if (S){ levels(); repaint(); } movePulse(); start(); }).catch(function(e){ msg("The map data did not load (" + e.message + "). Reload the page to try again."); });
+
+function start(){ var mods = ["@arcgis/core/config.js", "@arcgis/core/WebMap.js", "@arcgis/core/views/MapView.js", "@arcgis/core/layers/BaseTileLayer.js", "@arcgis/core/layers/GraphicsLayer.js",
+    "@arcgis/core/Graphic.js", "@arcgis/core/widgets/Search.js", "@arcgis/core/widgets/Locate.js", "@arcgis/core/widgets/Home.js", "@arcgis/core/widgets/Expand.js",
+    "@arcgis/core/widgets/LayerList.js", "@arcgis/core/widgets/BasemapToggle.js", "@arcgis/core/widgets/ScaleBar.js", "@arcgis/core/Basemap.js", "@arcgis/core/layers/TileLayer.js",
+    "@arcgis/core/layers/FeatureLayer.js", "@arcgis/core/geometry/Extent.js"];
+  var wait = function(){ return window.$arcgis ? Promise.resolve() : new Promise(function(ok){ setTimeout(function(){ ok(wait()); }, 50); }); };
+  wait().then(function(){ return window.$arcgis.import(mods); }).then(function(M){ build.apply(null, M); }).catch(function(e){ msg("The ArcGIS map did not load (" + e.message + ")."); }); }
+
+function build(config, WebMap, MapView, BaseTileLayer, GraphicsLayer, Graphic, Search, Locate, Home, Expand, LayerList, BasemapToggle, ScaleBar, Basemap, TileLayer, FeatureLayer, Extent){
+  if (PORTAL) config.portalUrl = PORTAL;
+  var id = /^[0-9a-f]{32}$/i.test(Q.webmap || "") ? Q.webmap : WEBMAP;
+  wm = new WebMap({portalItem:{id:id}});
+  var Depth = BaseTileLayer.createSubclass({fetchTile: function(level, row, col){ var c = document.createElement("canvas"); c.width = c.height = 256;
+    return render(c, {z:level, x:col, y:row}).then(function(){ return c; }, function(){ return c; }); }});
+  depth = new Depth({id:"ss-depth-live", title:"Water depth at the plot's time or level", listMode:"hide", opacity:1 - R.trans / 100});
+  var pl = new GraphicsLayer({id:"ss-pulse", listMode:"hide"});
+  pulse = new Graphic({geometry:{type:"point", longitude:-76.33, latitude:36.95}, symbol:{type:"simple-marker", style:"circle", size:24, color:[0, 0, 0, 0], outline:{color:[0, 229, 238, 1], width:3}}});
+  pl.add(pulse); movePulse();
+  view = new MapView({container:"map", map:wm, constraints:{minZoom:6, maxZoom:19, snapToZoom:false}, popup:{dockEnabled:false}});
+  window.__view = view;
+  var t0 = performance.now(); setInterval(function(){ var k = (performance.now() - t0) / 1400 % 1; pulse.symbol = {type:"simple-marker", style:"circle", size:16 + 22 * k, color:[0, 0, 0, 0], outline:{color:[0, 229, 238, 1 - k], width:3}}; }, 90);
+  wm.when(function(){
+    wm.allLayers.forEach(function(l){ LAY[l.id] = l; });
+    var grp = findLayer("ss-view"); if (grp) grp.listMode = "hide";       // the plot's View menu picks these
+    // the live water goes under the roads, buildings and gauges: just above the rivers and bay
+    var bay = findLayer("ss-bay"), at = bay ? wm.layers.indexOf(bay) + 1 : 0; wm.layers.add(depth, at); wm.layers.add(pl);
+    var hg = findLayer("ss-hist"); if (hg){ $("histRow").hidden = false; hg.layers.toArray().slice().reverse().forEach(function(l){ var o = document.createElement("option"); o.value = l.id; o.textContent = l.title; $("hist").appendChild(o); });
+      if (Q.storm){ var want = "ss-" + Q.storm.toLowerCase(); if (findLayer(want)){ R.hist = want; $("hist").value = want; } } }
+    gaugesLayer = findLayer("ss-gauges"); [gaugesLayer, findLayer("ss-time-gauges")].forEach(function(l){ if (l) l.outFields = ["*"]; });      // a click reads the gauge's id
+    stateLayers(); waterStyle();
+  }, function(e){ msg("The ArcGIS web map did not open (" + (e && e.message || e) + "). Its items may not be shared publicly yet."); });
+  view.when(function(){
+    var e = extentArg(); if (e) view.goTo(e, {animate:false}).catch(function(){});
+    var loc = new Locate({view:view, scale:591657527.591555 / Math.pow(2, ZOOM_LOCATE), popupEnabled:false});
+    loc.on("locate", function(ev){ var c = ev.position && ev.position.coords; if (!c) return; var a = areaAt(c.longitude, c.latitude);
+      if (a){ R.locality = a.name; try { history.replaceState(null, "", location.pathname + "?" + "locality=" + encodeURIComponent(a.name) + "&center=" + c.latitude.toFixed(5) + "," + c.longitude.toFixed(5) + "&zoom=" + ZOOM_LOCATE + (R.gauge ? "&gauge=" + R.gauge : "")); } catch (x) {}
+        msg("You are in " + a.title + ". Its own map, with past floods and every building's value: " + location.origin + location.pathname.replace(/arcgis\/(index\.html)?$/, "") + a.name + "/"); setTimeout(function(){ msg(""); }, 9000); } });
+    var srcs = [{name:"Addresses and places", placeholder:"Address or place", zoomScale:591657527.591555 / Math.pow(2, 17)}];
+    var search = new Search({view:view, includeDefaultSources:true, popupEnabled:false, allPlaceholder:"Address, place, locality or gauge", locationEnabled:false, maxSuggestions:6});
+    function addSource(l, field, scale, name){ if (!l) return; search.sources.push({layer:l, searchFields:[field], displayField:field, exactMatch:false, outFields:["*"], name:name, placeholder:name, zoomScale:scale, maxSuggestions:6}); }
+    wm.when(function(){ addSource(findLayer("ss-localities"), "title", 0, "Localities"); addSource(gaugesLayer, "station", 591657527.591555 / Math.pow(2, ZOOM_GAUGE), "Gauges"); });
+    search.on("select-result", function(ev){ var f = ev.result && ev.result.feature; if (f && f.layer === gaugesLayer && f.attributes) selectGauge(f.attributes.station); });
+    view.ui.add(new Expand({view:view, content:search, expandIcon:"search", expandTooltip:"Search for an address, a place, a locality or a gauge", group:"tl"}), "top-left");
+    view.ui.add(loc, "top-left"); view.ui.add(new Home({view:view}), "top-left");
+    var streets = new Basemap({title:"Streets", baseLayers:[new TileLayer({url:"https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer"})], thumbnailUrl:"https://www.arcgis.com/sharing/rest/content/items/f81bc478e12c4f1691d0d7ab6361f5a6/info/thumbnail/street_thumb_b2wm.jpg"});
+    if (/^streets?$/i.test(Q.basemap || "")) wm.when(function(){ var sat = wm.basemap; wm.basemap = streets; streets = sat; view.ui.add(new BasemapToggle({view:view, nextBasemap:streets}), "bottom-right"); });
+    else view.ui.add(new BasemapToggle({view:view, nextBasemap:streets}), "bottom-right");
+    view.ui.add(new Expand({view:view, content:new LayerList({view:view}), expandIcon:"layers", expandTooltip:"Layers", group:"tr"}), "top-right");
+    view.ui.add(new ScaleBar({view:view, unit:"dual"}), "bottom-left");
+    // the water card: on the map, or folded behind a button on a phone, where it would cover the map
+    if (Math.min(window.innerWidth, window.innerHeight) < 600) view.ui.add(new Expand({view:view, content:$("waterCard"), expandIcon:"legend", expandTooltip:"Water depth", group:"bl"}), "bottom-left");
+    else view.ui.add($("waterCard"), "bottom-left");
+    // a click on a gauge puts it in the plot; a click on open water or land leaves the plot as it is
+    view.on("click", function(ev){ var best = null, bd = 14 * 14;      // the nearest gauge within 14 pixels (the hosted gauge layers draw one dot each)
+      for (var id in G.stations){ var g = G.stations[id], p = view.toScreen({type:"point", x:g.lon * 20037508.342789244 / 180, y:Math.log(Math.tan((90 + g.lat) * Math.PI / 360)) * 20037508.342789244 / Math.PI, spatialReference:{wkid:102100}});
+        if (!p) continue; var d2 = (p.x - ev.x) * (p.x - ev.x) + (p.y - ev.y) * (p.y - ev.y); if (d2 < bd){ bd = d2; best = id; } }
+      if (best) selectGauge(best); });
+  });
+  $("wOn").addEventListener("change", function(){ R.water = this.checked; waterStyle(); });
+  $("wBay").addEventListener("change", function(){ R.bay = this.checked; waterStyle(); repaint(); });
+  $("wAlpha").addEventListener("input", function(){ R.trans = +this.value; $("wAlphaV").textContent = this.value + "%"; waterStyle(); });
+  $("hist").addEventListener("change", function(){ R.hist = this.value; stateLayers(); card(); });
+  function extentArg(){ var n = function(v){ return String(v || "").split(",").map(parseFloat); }, b = n(Q.bbox || Q.extent), c = n(Q.center), z = parseFloat(Q.zoom);
+    if (b.length === 4 && b.every(isFinite)) return new Extent({xmin:b[0], ymin:b[1], xmax:b[2], ymax:b[3], spatialReference:{wkid:4326}});
+    if (!(c.length === 2 && c.every(isFinite))){ var a = Q.locality && G.areas.filter(function(x){ return x.name === Q.locality.toLowerCase(); })[0];
+      if (a){ R.locality = a.name; if (!isFinite(z)) return new Extent({xmin:a.bbox[0], ymin:a.bbox[1], xmax:a.bbox[2], ymax:a.bbox[3], spatialReference:{wkid:4326}}); c = [(a.bbox[1] + a.bbox[3]) / 2, (a.bbox[0] + a.bbox[2]) / 2]; }
+      else { var g = G.stations[R.gauge]; if (!isFinite(z) || !g) return null; c = [g.lat, g.lon]; } }
+    return {center:[c[1], c[0]], zoom:isFinite(z) ? Math.max(6, Math.min(19, z)) : ZOOM_GAUGE}; }
+}
+})();
+</script>
+</body>
+</html>
