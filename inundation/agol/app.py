@@ -10,26 +10,32 @@ How the pages' controls are carried over (README.md here has the full table):
   time slider       Experience Builder's Timeline on the time-enabled layers (roads and buildings under water,
                     gauges colored by their level), only in "Selected time"
   Scenario          the "Scenario level" filter: one level for every gauge, in ft or m, NAVD88 or MLLW, applied to
-                    the ponded roads, flooded roads and buildings of the Scenario group
+                    the ponded roads, flooded roads and buildings of the Scenario group; the water depth picture of
+                    each half foot from 2 to 10 ft NAVD88 is a layer of its own in the group (one shown at a time)
   datum and units   inside the plot (the embedded plot keeps its own buttons); popups give ft and m, NAVD88 and MLLW
   plot and counts   the map of all localities' own plot (index.html?plot=1&gauge=<id>) embedded beside the map: the
                     gauge selected on the map puts its forecast in the plot and counts its roads and buildings,
                     as a click on a gauge does on the pages
-  layers            water depth (Derek's eleven blues), flagged roads and buildings, storm drains, gauge boundaries,
+  layers            water depth (Derek's eleven blues; the forecast peak, the run's time, the last reading, each
+                    Scenario half foot and each past flood's highest water), the rivers and bay at an ordinary high
+                    tide (the pages' bay layer), flagged roads and buildings, storm drains, gauge boundaries,
                     localities, gauges (dot: NWS category at the time of the run, ring: highest category in 72 h)
   how to read       a link under the plot to the pages' own "How to read this chart and map"
+  copy link         the Share button under the map's tools (its link keeps the selected gauge)
 
 The web map and the app are created once and then left alone, so edits made in ArcGIS are kept; ensure(rebuild=True)
 writes both again. Sharing is the owner's: nothing here changes it.
 """
 import json
 import math
+import os
 import time
 import urllib.parse
 
 from . import schema
 
-BASE = "https://derekloftis.github.io/StormSense-archive/inundation/"
+# where the pages, the plot and the depth pictures are served (INUNDATION_PAGES_BASE if they ever move; then rebuild the app)
+BASE = os.environ.get("INUNDATION_PAGES_BASE", "").strip() or "https://derekloftis.github.io/StormSense-archive/inundation/"
 MAP_TITLE = "StormSense Inundation Map"
 APP_TITLE = "StormSense Inundation Map | Virginia Coastal Zone"
 SUBTITLE = "Projected Storm Tide Impacts to Roadways and Buildings in the Next 72 Hours"
@@ -244,14 +250,23 @@ def group(gid, title, layers, visible=True, mode="independent"):
     return {"id": gid, "title": title, "layerType": "GroupLayer", "visibility": visible, "visibilityMode": mode, "layers": layers}
 
 
-def tiles(lid, title, view, base, visible=True):
-    return {"id": lid, "title": title, "layerType": "WebTiledLayer", "visibility": visible, "opacity": 0.92,
-            "minScale": 591657527.591555 / 2 ** 8 * 1.01, "maxScale": 0,
-            "templateUrl": f"{base}xyz/{view}/{{level}}/{{col}}/{{row}}.png", "copyright": "StormSense (VIMS) depth on NOAA/USGS CoNED",
+def tiles(lid, title, view, base, visible=True, path=None, max_zoom=15, min_zoom=8, opacity=0.92):
+    """A tile layer of depth pictures (tiles.py). Past its deepest zoom ArcGIS enlarges that zoom's tiles."""
+    return {"id": lid, "title": title, "layerType": "WebTiledLayer", "visibility": visible, "opacity": opacity,
+            "minScale": 591657527.591555 / 2 ** min_zoom * 1.01, "maxScale": 0,
+            "templateUrl": f"{base}{path or 'xyz/' + view}/{{level}}/{{col}}/{{row}}.png", "copyright": "StormSense (VIMS) depth on NOAA/USGS CoNED",
             "fullExtent": extent(), "tileInfo": {
                 "rows": 256, "cols": 256, "dpi": 96, "format": "png", "compressionQuality": 0, "spatialReference": SR,
                 "origin": {"x": -20037508.342787, "y": 20037508.342787},
-                "lods": [{"level": z, "resolution": 156543.03392800014 / 2 ** z, "scale": 591657527.591555 / 2 ** z} for z in range(0, 16)]}}
+                "lods": [{"level": z, "resolution": 156543.03392800014 / 2 ** z, "scale": 591657527.591555 / 2 ** z} for z in range(0, max_zoom + 1)]}}
+
+
+def scen_tiles(base):
+    """The Scenario's water pictures, one per half foot from 2 to 10 ft NAVD88 (tiles.SCEN_LEVELS), one shown at a time."""
+    from .tiles import SCEN_LEVELS, STATIC_ZOOM, scen_key
+    ls = [tiles(f"ss-scen-depth-{scen_key(v)}", f"{v:.1f} ft NAVD88 ({v * M:.2f} m)", None, base, visible=(v == SCEN_DEFAULT_FT),
+                path=f"xyz/s/{scen_key(v)}", max_zoom=STATIC_ZOOM) for v in SCEN_LEVELS]
+    return group("ss-scen-depth", "Water depth at a Scenario level (pick one; set the same level in the filter)", ls[::-1], mode="exclusive")
 
 
 def ids(F, R):
@@ -284,6 +299,7 @@ def webmap(F, R, events, base=BASE):
     hist = []
     for k, (fld, name) in enumerate(events):
         hist.append(group(f"ss-ev{k}", name, [
+            tiles(f"ss-ev{k}-depth", "Water depth at the flood's highest water", None, base, path=f"xyz/s/{fld}", max_zoom=13),
             fl(f"ss-ev{k}-roads", "Roads under water", ref_r, roads_renderer(fld), f"{fld} > 0",
                popup_ref("roads_ref", f"{name}: <b>{{expression/st}}</b>", events) | {"expressionInfos": [_state_expr(fld) | {"name": "st"}]}),
             fl(f"ss-ev{k}-bldgs", "Flood Affected Structures", ref_b, buildings_renderer(), f"{fld} = 2",
@@ -291,6 +307,7 @@ def webmap(F, R, events, base=BASE):
     if hist:
         views.append(group("ss-hist", "Historical floods", hist[::-1], visible=False, mode="exclusive"))
     views.append(group("ss-scen", "Scenario (set the level in the Scenario filter)", [
+        scen_tiles(base),
         fl("ss-scen-pond", "Roads ponded at the Scenario level", ref_r, {"type": "simple", "label": "Road ponded, 0.25 ft or more",
            "symbol": line(schema.COLORS["ponded"], 3.2)}, f"pond_at_ft <= {SCEN_DEFAULT_FT}", popup_ref("roads_ref", "Scenario", events), min_scale=600000),
         fl("ss-scen-flood", "Roads flooded at the Scenario level", ref_r, {"type": "simple", "label": "Road flooded, over 0.5 ft",
@@ -302,6 +319,7 @@ def webmap(F, R, events, base=BASE):
             "type": "esriSFS", "style": "esriSFSNull", "color": [0, 0, 0, 0], "outline": line("#ffffff", 1.2, "esriSLSDash")}},
            None, {"title": "{title}", "description": "<b>{title}</b> | {region}<br>{roads_total_mi} road miles and {buildings_total} buildings mapped<br><a href=\"{page_url}\" target=\"_blank\">Open the {title} map</a> (past floods, values, every building)",
                   "fieldInfos": field_infos(["roads_total_mi", "buildings_total"])}),
+        tiles("ss-bay", "Rivers and bay: water depth at an ordinary high tide", None, base, path="bay", max_zoom=12, min_zoom=8, opacity=0.85),
         group("ss-view", "View", views[::-1], mode="exclusive"),   # a layer list shows the last layer first
         group("ss-drains", "Show Stormwater Drainage", [
             fl("ss-drain-lines", "Storm drain pipes and ditches", U["drain_lines"], {"type": "uniqueValue", "field1": "kind", "uniqueValueInfos": [
@@ -421,10 +439,15 @@ def experience(map_id, portal, base=BASE, label="StormSense Inundation Map"):
         "logicalOperator": "OR", "filterItems": _scen_items(), "arrangeType": "BLOCK", "triggerType": "TOGGLE",
         "omitInternalStyle": False, "resetAll": False, "turnOffAll": False, "groupByLayer": False, "custom": False},
         uses=[_ds("ss-view-ss-scen-ss-scen-pond"), _ds("ss-view-ss-scen-ss-scen-flood"), _ds("ss-view-ss-scen-ss-scen-bldgs")])
+    widget("widget_share", "common/share", "Share", {
+        "uiMode": "POPUP", "popup": {"icon": "", "items": ["embed", "qrcode", "email", "facebook", "twitter", "linkedin"], "tooltip": "Copy a link to this view"},
+        "inline": {"items": ["facebook", "twitter", "pinterest", "linkedin", "embed", "qrcode", "email", "sharelink"], "design": {
+            "direction": "HORIZONTAL", "hideLabel": False, "btnRad": 0, "btnColor": "", "iconColor": "", "size": "default"}},
+        "slide": {"items": [], "design": {"direction": "HORIZONTAL", "hideLabel": False, "btnRad": 0, "btnColor": "", "iconColor": "", "size": "default"}}})
     widget("widget_notes", "common/text", "Notes", {"text": (
         '<p><span style="font-size:12px">Click a gauge on the map to put its forecast in the plot and count the roads and buildings nearest it. '
         'Choose what the map shows under <strong>View</strong> in the map\'s layer list (its Legend tab is the key): Forecast peak, the time of this run, the last reading, '
-        'the selected time (time slider), a historical flood, or a Scenario level (filter above). '
+        'the selected time (time slider), a historical flood, or a Scenario level (filter above, and its water depth picture under Scenario). '
         f'<a href="{base}index.html#how-to-read" target="_blank"><strong>HOW TO READ THIS CHART AND MAP</strong></a> | '
         f'<a href="{base}" target="_blank">the full map</a></span></p>'
         f'<p><span style="font-size:11px;color:#566a78">{DISCLAIMER}</span></p>')})
@@ -448,6 +471,7 @@ def experience(map_id, portal, base=BASE, label="StormSense Inundation Map"):
     place("layout_0", "widget_plot", (63.5, 9, 36, 82.5))
     place("layout_0", "widget_notes", (63.5, 92, 36, 7.5))
     place("layout_map", "widget_filter", (6, 1.5, 30, 13))
+    place("layout_map", "widget_share", (95.3, 15.4, 3.6, 4.4))
     place("layout_map", "widget_time", (12, 84, 76, 14), auto=True)
 
     return {

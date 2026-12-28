@@ -670,7 +670,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--site", required=True, help="the built inundation site (python -m inundation.site --out ...)")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--base", default="https://derekloftis.github.io/StormSense-archive/inundation/",
+    from .app import BASE
+    ap.add_argument("--base", default=BASE,
                     help="where the site is published (links in the layers)")
     ap.add_argument("--no-reference", action="store_true", help="the forecast service only")
     ap.add_argument("--only", default="", help="localities by short name, separated by commas (testing)")

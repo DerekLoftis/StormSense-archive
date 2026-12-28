@@ -444,6 +444,12 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   selected on the map, and opens with `#data_s=id%3AdataSource_1-ss-gauges%3A1` (Sewells Point, written first). Check
   changes with `tools/inundation_app_preview.py` + `tools/dashboard_preview.js` against the real Experience Builder
   (experience.arcgis.com, allowed in Derek's environment since 2026-12-06). Sharing is Derek's.
+  Since 2026-12-27 (Derek: "fully build out all of the functionality"): `tiles.py --static` draws the water at every
+  Scenario half foot (2 to 10 ft NAVD88) and at each past flood's highest water (`xyz/s/`, zoom 8 to 13, ~110 MB, kept
+  in the Actions cache by `tiles.static_hash`), the web map has the bay layer and a Share button. Not possible in
+  Experience Builder (README "What ArcGIS cannot do"): a picture following the time slider (it sets layer times only,
+  never the map's) and keeping the plot after a click on open water. ArcGIS matches no app by title ("|" is dropped
+  from item titles), so `app.find_app` goes by type. `INUNDATION_PAGES_BASE` (repo variable) moves the pages address.
 - Historical floods (`history.py`, `events/<id>/`): the 72 hours around the highest water at Sewells Point for the 2026
   Thanksgiving Nor'Easter (from the archived runs, with every forecast), Matthew 2016, Sandy 2012, Irene 2011,
   Nor'Ida 2009, Isabel 2003 and the 1933 Hurricane (NOAA CO-OPS, USGS since 2007; ft NAVD88; the menu lists them
