@@ -515,24 +515,46 @@ def fetch_raw(st, a, b, info=None, used=None):
 
 # A source whose newest reading is older than this is stale: the later sources in the chain fill in
 # after it (Nansemond at Suffolk, Nov 2026: USGS stopped at the storm's peak while NWPS kept reporting).
+# A source still reporting, but stuck on one value (a stuck run that QC drops) since its last live
+# reading, is stale too (Warwick River at Denbigh, Dec 2026: NWPS held 0 ft for days while the
+# VDEM map's sensor behind it kept reading).
 STALE = timedelta(hours=2)
+
+
+def _last_live(info, t, v):
+    """Index of the first source's last reading that is not part of a stuck run (-1 if none)."""
+    o = np.argsort([x.timestamp() for x in t], kind="stable")
+    live = _flat_ok(t[o], np.asarray(v, float)[o], floor=info.get("floor"))
+    idx = np.where(live)[0]
+    return o[idx[-1]] if len(idx) else -1
 
 
 def _fill_stale(st, info, first, t, v, b, name):
     """t, v (and the source name) with the readings of the station's later sources appended after the
-    last reading of the first source, when the first source has gone stale before b."""
-    if t[-1] >= b - STALE:
-        return t, v, name
+    last live reading of the first source, when the first source has gone stale, or stuck, before b.
+    The first source's stuck readings after that point give way to the later source's."""
     chain = info["chain"]
-    for src, sid in chain[chain.index(first) + 1:]:
+    later = chain[chain.index(first) + 1:]
+    if t[-1] < b - STALE:
+        end = t[-1]
+    elif later:
+        i = _last_live(info, t, v)
+        end = t[i] if i >= 0 else t[0] - timedelta(minutes=1)
+        if end >= b - STALE:
+            return t, v, name
+    else:
+        return t, v, name
+    for src, sid in later:
         try:
-            t2, v2 = read_source(st, info, src, sid, t[-1], b)
+            t2, v2 = read_source(st, info, src, sid, end, b)
         except Exception:
             continue
-        keep = np.array([x > t[-1] for x in t2], bool) if len(t2) else np.zeros(0, bool)
+        keep = np.array([x > end for x in t2], bool) if len(t2) else np.zeros(0, bool)
         if keep.any():
-            return (np.concatenate([t, np.asarray(t2)[keep]]), np.concatenate([v, np.asarray(v2)[keep]]),
-                    f"{name} to {t[-1].strftime('%Y-%m-%dT%H:%MZ')}, then {src}:{sid}")
+            mine = np.array([x <= end for x in t], bool)
+            return (np.concatenate([t[mine], np.asarray(t2)[keep]]),
+                    np.concatenate([np.asarray(v)[mine], np.asarray(v2)[keep]]),
+                    f"{name} to {end.strftime('%Y-%m-%dT%H:%MZ')}, then {src}:{sid}")
     return t, v, name
 
 
