@@ -540,9 +540,16 @@ def centre(bounds, epsg):
     return lat, lon
 
 
+def find_control():
+    """The locate button and the search bar both maps share (templates/find.html; Derek, 2026-12-27)."""
+    with open(os.path.join(HERE, "templates", "find.html")) as fh:
+        return fh.read()
+
+
 def write_index(out, title):
     with open(os.path.join(HERE, "templates", "map.html")) as fh:
         body = fh.read().replace("__AREA__", title)
+    body = body.replace("__FIND__", find_control())
     with open(os.path.join(out, "page.html"), "w") as fh:      # the bare page, for hosts that add their own shell
         fh.write(body)
     with open(os.path.join(out, "index.html"), "w") as fh:

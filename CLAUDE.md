@@ -429,6 +429,10 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   ("Gauge Table", "How to Read This Plot and Map", "Copy Link to This View"), the water depth key first in the key card,
   and the bay-wide water layer (`bay.py`, `data/bay_depth.png`, tiles under `bay/` from every site build) under the
   localities' pictures.
+- Derek's asks of 2026-12-27 (both pages): "Zoom to my location" (opens the locality's page the reader is in, `center`,
+  `zoom=16`, `pin=1`) and a search bar (localities and gauges on the page, addresses and places from OSM Nominatim, no key,
+  one request per Enter) at the top left of the map, `templates/find.html` (README "Zoom to my location and the search").
+  The ArcGIS Online app has Esri's own Locate and Search widgets, with the same zoom levels.
 - ArcGIS Online version (Derek, 2026-12-06: "a version that maintains all of the existing functionality of the current map
   that works on ArcGIS Online"; he chose an Experience Builder app on native layers): `inundation/agol/` (README.md there
   has the control-by-control table). `feeds.py` writes `forecast.gdb` (every run) and `reference.gdb` (only when its
