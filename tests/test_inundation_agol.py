@@ -53,3 +53,15 @@ def test_static_sets_and_depth_classes(tmp_path):
     assert keys[:2] == ["scen_020", "scen_025"] and keys[-1] == "ev_2003_isabel"
     assert dict((k, m) for k, _, m in sets)["ev_2003_isabel"]["a"] == [790, None]
     assert tiles.depth_class(np.array([10, 50, 51, 100, 101, 250, 999, 1000])).tolist() == [0, 0, 1, 1, 2, 3, 10, 10]
+
+
+def test_arcgis_page(tmp_path):
+    """site.write_arcgis fills in the web map, the SDK version and no portal, and the plot it embeds sends its state."""
+    from inundation import site
+    site.write_arcgis(str(tmp_path))
+    html = (tmp_path / "arcgis" / "index.html").read_text()
+    assert "__WEBMAP__" not in html and "__JSAPI__" not in html and "__PORTAL__" not in html
+    assert app.WEBMAP_ID in html and f"https://js.arcgis.com/{app.JSAPI}/" in html
+    assert "plot=1" in html and "sync=1" in html
+    sw = open(os.path.join(os.path.dirname(__file__), "..", "inundation", "templates", "statewide.html")).read()
+    assert "function syncOut()" in sw and "ss-state" in sw and "ss-gauge" in sw

@@ -450,6 +450,11 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   Experience Builder (README "What ArcGIS cannot do"): a picture following the time slider (it sets layer times only,
   never the map's) and keeping the plot after a click on open water. ArcGIS matches no app by title ("|" is dropped
   from item titles), so `app.find_app` goes by type. `INUNDATION_PAGES_BASE` (repo variable) moves the pages address.
+  Since 2026-12-28 (Derek's pick on a card: "ArcGIS app on Pages + custom widget"): `site/inundation/arcgis/`
+  (`templates/arcgis.html`, `site.write_arcgis`) opens the same web map with the ArcGIS Maps SDK from js.arcgis.com
+  beside the plot (`index.html?plot=1&sync=1`, which posts its levels, view, time and datum/units), draws the water at
+  every 6-minute step from the localities' tiles, sets the map's time or Scenario filter from the plot, and keeps the
+  plot on empty clicks (agol README "The ArcGIS map on Pages").
 - Historical floods (`history.py`, `events/<id>/`): the 72 hours around the highest water at Sewells Point for the 2026
   Thanksgiving Nor'Easter (from the archived runs, with every forecast), Matthew 2016, Sandy 2012, Irene 2011,
   Nor'Ida 2009, Isabel 2003 and the 1933 Hurricane (NOAA CO-OPS, USGS since 2007; ft NAVD88; the menu lists them

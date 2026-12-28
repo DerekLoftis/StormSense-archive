@@ -217,11 +217,24 @@ def build(prepared, latest, out, log=print):
         fh.write('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
                  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
                  '</head>\n<body>\n' + html + "\n</body>\n</html>\n")
+    write_arcgis(out)
     from . import bay
     if os.path.exists(bay.GRID):          # the water of the whole bay under the localities' pictures (Derek, 2026-12-08)
         bay.write_tiles(os.path.join(out, "bay"), log=log)
     log(f"{len(doc)} areas written to {out}")
     return doc
+
+
+def write_arcgis(out):
+    """arcgis/index.html: the ArcGIS Online web map with the water drawn at every 6-minute step of the plot beside it
+    (Derek, 2026-12-28: "ArcGIS app on Pages + custom widget"; templates/arcgis.html)."""
+    from .agol import app
+    with open(os.path.join(HERE, "templates", "arcgis.html")) as fh:
+        html = fh.read()
+    html = html.replace("__WEBMAP__", app.WEBMAP_ID).replace("__JSAPI__", app.JSAPI).replace("__PORTAL__", os.environ.get("INUNDATION_PORTAL", ""))
+    os.makedirs(os.path.join(out, "arcgis"), exist_ok=True)
+    with open(os.path.join(out, "arcgis", "index.html"), "w") as fh:
+        fh.write(html)
 
 
 def main(argv=None):

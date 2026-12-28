@@ -36,6 +36,9 @@ from . import schema
 
 # where the pages, the plot and the depth pictures are served (INUNDATION_PAGES_BASE if they ever move; then rebuild the app)
 BASE = os.environ.get("INUNDATION_PAGES_BASE", "").strip() or "https://derekloftis.github.io/StormSense-archive/inundation/"
+# the web map the ArcGIS map on Pages opens (site/inundation/arcgis/, templates/arcgis.html); ?webmap=<id> opens another
+WEBMAP_ID = os.environ.get("INUNDATION_WEBMAP_ID", "").strip() or "1065c8392de14130a7750226022a5e66"
+JSAPI = "5.0"                                     # the ArcGIS Maps SDK for JavaScript the page loads from js.arcgis.com
 MAP_TITLE = "StormSense Inundation Map"
 APP_TITLE = "StormSense Inundation Map | Virginia Coastal Zone"
 SUBTITLE = "Projected Storm Tide Impacts to Roadways and Buildings in the Next 72 Hours"

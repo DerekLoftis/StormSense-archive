@@ -4,6 +4,38 @@ Derek, 2026-12-06: "can you please develop a version that maintains all of the e
 current map that works on ArcGIS Online?" He chose an Experience Builder app on native hosted layers. This folder
 writes the layers, the depth pictures, the web map and the app; the Pages site stays as it is.
 
+## The ArcGIS map on Pages (Derek, 2026-12-28)
+
+Experience Builder on experience.arcgis.com cannot draw the water at the time on its slider, switch datum and units
+outside the plot, or keep the plot after a click on open water (see below). Derek chose, on 28 Dec, an ArcGIS app
+served from Pages instead: `site/inundation/arcgis/index.html` (`inundation/templates/arcgis.html`, written by
+`site.write_arcgis` on every site build), at https://derekloftis.github.io/StormSense-archive/inundation/arcgis/.
+
+- The map is the same ArcGIS web map (`app.WEBMAP_ID`, `?webmap=<id>` for another) and its hosted layers, opened with
+  the ArcGIS Maps SDK for JavaScript from js.arcgis.com (`app.JSAPI`; Experience Builder loads the same SDK there).
+  It needs the web map and both services shared like the Experience Builder app does.
+- Beside it is the map of all localities' own plot (`../index.html?plot=1&sync=1`). With `sync=1` the plot sends each
+  change (`syncOut` in statewide.html: the level at every gauge in ft NAVD88, the view, the time, the Scenario level,
+  datum and units), and the map:
+  - draws the water from the localities' depth tiles at that level, every 6-minute step (the pages' own drawing, in a
+    `BaseTileLayer`), with a water depth switch, a transparency slider and "Rivers and bay";
+  - shows the web map's roads and buildings for the plot's view: Selected time (the map's time set to the plot's
+    time), Scenario (the level filter set to the plot's level), Last reading; gauges in their NWS category within half
+    an hour of the selected time (the hosted levels are hourly);
+  - offers the web map's past flood pictures in a "Past flood" menu.
+- A click within 14 pixels of a gauge puts it in the plot (the plot then counts that gauge's roads and buildings, as
+  on the pages); any other click leaves the plot as it is. A pulsing cyan ring marks the plot's gauge.
+- Top left: search (an expanding bar: addresses and places from Esri's World Geocoder, localities, gauges), zoom to my
+  location (zoom 16; inside a locality the address becomes `?locality=<name>&center=...&zoom=16` and a note links the
+  locality's own map), home. Layer list top right, Imagery / Streets bottom right, "Copy link to this view" in the water
+  card (folded behind a button on phones).
+- Link options: `gauge`, `center=lat,lon`, `zoom`, `bbox`, `locality`, `water=off`, `transparency`, `rivers=off`,
+  `basemap=streets`, `storm=<event layer>`, `embed=1`, and the plot's own `datum`, `units`, `view`, `level`,
+  `forecast`, `scope`, `play`, passed to it.
+- Check a change with `tools/inundation_app_preview.py` and `node tools/dashboard_preview.js --url
+  "https://derekloftis.github.io/StormSense-archive/inundation/arcgis/index.html?webmap=<the preview's map id>"`:
+  the routes serve the local site and the local layers.
+
 ## What runs
 
 | Step | Command | Where |

@@ -497,7 +497,17 @@ function setup(){
   var pg = /[?&]gauge=([^&#]+)/.exec(location.search);       // ?gauge=ID: as if that gauge were clicked (the ArcGIS app's embed)
   if (pg){ selectGauge(decodeURIComponent(pg[1]).toUpperCase()); T.i = peakIndex(); update(); }
   afterOpts();
+  if (SYNC){ window.addEventListener("message", function(e){ var d = e.data || {}; if (e.source !== window.parent || d.type !== "ss-gauge") return;      // the ArcGIS map on Pages: a gauge clicked there
+      if (PG && d.id === PG.id) return; selectGauge(String(d.id || "").toUpperCase()); });
+    syncOut(); }
 }
+/* ?sync=1 (with plot=1): the ArcGIS map on Pages beside this plot (inundation/templates/arcgis.html, Derek 2026-12-28) draws the water
+   of the time or level selected here, every 6 minutes, so each change is sent to it: the level at every gauge (ft NAVD88), the
+   view, the time and the datum and units */
+var SYNC = /[?&]sync=1/.test(location.search) && window.parent !== window;
+function syncOut(){ if (!SYNC || !G || !A) return; var lv = {}; for (var id in LV.stations){ var v = level(id); lv[id] = v == null ? null : Math.round(v * 100) / 100; }
+  try { window.parent.postMessage({type:"ss-state", view:T.view, obs:T.obs, mode:T.mode, i:T.i, time:T.view === "scen" ? null : tAt(T.i).toISOString(),
+    scen:T.view === "scen" ? scenLevel(T.i) : null, gauge:PG ? PG.id : null, scope:SC, datum:U.datum, units:U.units, playing:!!T.playing, levels:lv, when:$("when").textContent}, "*"); } catch (e) {} }
 /* ---------- link options (Derek, 2026-12-08; README "Link options"): the locality pages' options without storm, and basemap
    satellite or streets. Without an option the page opens as it always has. ---------- */
 var Q = (function(){ var q = {}; location.search.replace(/^\?/, "").split("&").forEach(function(p){ if (!p) return; var k = p.split("="); try { q[decodeURIComponent(k[0]).toLowerCase()] = decodeURIComponent((k[1] || "").replace(/\+/g, " ")).trim(); } catch (e) {} }); return q; })();
@@ -561,7 +571,7 @@ function update(){
   $("vBldg").textContent = Math.round(o.b).toLocaleString(); $("vDmg").textContent = fmtBig(o.d);
   var high = 0; for (var id in G.stations) if (G.stations[id].used && CAT_RANK[cat(id, level(id))] > 0) high++;
   $("dryNote").textContent = high ? "" : "No gauge that a prepared locality follows is at its Action level at the selected " + (T.view === "scen" ? "level" : "time") + (R.bathy ? ", so the blues stay in the rivers, creeks and marshes: over the land they appear only where water stands on the ground. Play the 72 hours to watch them deepen and pale with the tide, or open Scenario to see a flood. " : ", so there is little or no blue to see: the blues are drawn only where water stands over the ground. Play the 72 hours or open Scenario to see them. ");
-  G.areas.forEach(flag); chrome(); table(); labels(); repaint(); $("time").value = T.i; cursors();
+  G.areas.forEach(flag); chrome(); table(); labels(); repaint(); $("time").value = T.i; cursors(); syncOut();
 }
 function chrome(){ var v = T.view, pg = PG, lv = level(pg.id);
   $("view").value = v === "scen" ? "scen" : T.obs ? "obs" : T.i === peakIndex() ? "peak" : T.i === nowIndex() ? "now" : "time";      // the View menu (Derek, 2026-12-06)
