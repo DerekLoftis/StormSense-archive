@@ -212,6 +212,11 @@ select{font:inherit;font-size:13.5px;color:var(--ink);background:var(--panel);bo
 .leaflet-popup-content .f{display:block;margin-top:2px}
 .leaflet-popup-content a.go{display:inline-block;margin-top:6px;font-weight:600}
 .ssfHost .ssf{position:static}
+/* search (and "+ Route") at the top, right of the zoom buttons; the locate button under the zoom buttons (Derek, 2026-12-29) */
+.leaflet-top.leaflet-left .ssfHost{position:absolute;left:40px;top:0}
+.ssfLocHost .ssf{position:static}
+.ssfHost .ssf form{width:min(330px,calc(100vw - 165px))}
+.ssfHost .ssr{margin-left:-40px}
 .base{position:absolute;right:10px;top:10px;z-index:800;box-shadow:0 1px 5px rgba(0,0,0,.3)}
 .leaflet-control-attribution{font-size:10.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .base button{padding:4px 10px;font-size:12.5px}
@@ -878,10 +883,11 @@ function initMap(){
   $("lDrainBox").hidden = !G.areas.some(function(a){ return a.drains; });
   map.on("zoomend", function(){ if (PG) labels(); });
   map.on("moveend zoomend", function(){ detailNote(); drainNote(); }); detailNote();
-  // "Zoom to my location" and the search, under the zoom buttons (Derek, 2026-12-27; templates/find.html)
-  var Find = L.Control.extend({options:{position:"topleft"}, onAdd:function(){ var d = L.DomUtil.create("div", "leaflet-control ssfHost"); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; }});
+  // the search beside the zoom buttons and "Zoom to my location" under them (Derek, 2026-12-27 and 2026-12-29; templates/find.html)
+  var Find = L.Control.extend({options:{position:"topleft"}, onAdd:function(){ var d = L.DomUtil.create("div", "leaflet-control " + (this.options.cls || "ssfHost")); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; }});
+  var locHost = new Find({cls:"ssfLocHost"}).addTo(map).getContainer();
   map.createPane("me").style.zIndex = 460; map.getPane("me").style.pointerEvents = "none";
-  RT = SSFind({into:new Find().addTo(map).getContainer(), areas:G.areas, here:null, root:"", embedded:/[?&](embed|plot)=/i.test(location.search),
+  RT = SSFind({into:new Find().addTo(map).getContainer(), locInto:locHost, areas:G.areas, here:null, root:"", embedded:/[?&](embed|plot)=/i.test(location.search),
     zoomTo:function(lat, lon, z){ map.setView([lat, lon], z); }, fitTo:function(s, w, n, e){ map.fitBounds([[s, w], [n, e]], {maxZoom:16}); },
     mark:markMe, link:linkNow, gauges:function(){ return Object.keys(G.stations).map(function(id){ var g = G.stations[id]; return {id:id, name:g.name, lat:g.lat, lon:g.lon}; }); },
     pickGauge:function(id){ selectGauge(id); }, popup:function(lat, lon, html){ L.popup({maxWidth:280}).setLatLng([lat, lon]).setContent(html).openOn(map); },

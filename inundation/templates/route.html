@@ -36,7 +36,10 @@
 .ssr .ssrRoute .f{color:var(--muted);font-size:12px;margin-top:2px}
 .ssr .ssrNote{margin-top:7px;color:var(--muted);font-size:11.5px}
 .ssr .ssrNote a{color:var(--navy)}
-.ssf .ssfAdd{font-size:22px;font-weight:700;line-height:1}
+/* "+ Route": a word beside the "+" so that it is not taken for the zoom "+" next to it (Derek, 2026-12-29: search beside the zoom "+") */
+.ssf .ssfAdd{width:auto;padding:0 10px 0 7px;gap:3px;font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap}
+@media (max-width:620px){.ssf.searching .ssfAdd{display:none}}      /* a phone: the open search bar takes the row */
+.ssf .ssfAdd b{font-size:20px;font-weight:700;line-height:1;margin-top:-2px}
 .ssrPin{width:18px;height:18px;border-radius:50%;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.55)}
 </style>
 <script>
@@ -75,7 +78,7 @@ function SSRoute(o){
     '<div class="ssrGo"><button type="button" class="main" id="ssrGo" disabled>Check the route for flooding</button></div>' +
     '<div class="ssrStatus" id="ssrStatus" role="status"></div><div class="ssrList" id="ssrList"></div>' +
     '<div class="ssrNote" id="ssrNote">Routes follow the road centerlines on this map at assumed speeds (25 mph local, 40 mph secondary, 55 mph limited access). They do not know one-way streets, turns, closures or traffic, and they check only the storm tide on this map, not rain. Never drive into water over a road: Turn Around, Don\'t Drown.</div></div>';
-  o.into.appendChild(el);
+  var row = o.into.querySelector(".ssfRow"); if (row && row.parentNode === o.into) o.into.insertBefore(el, row.nextSibling); else o.into.appendChild(el);      // right under the search row
   var q = function(id){ return el.querySelector("#" + id); }, inA = q("ssrA"), inB = q("ssrB"), go = q("ssrGo"), status = q("ssrStatus"), list = q("ssrList"), body = q("ssrBody"), note = q("ssrNote");
   var FLOODED = 0.5, P = {A:null, B:null}, FILES = {}, LVALL = null, M = null, timer = null, asked = {A:0, B:0};
 

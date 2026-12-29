@@ -47,8 +47,16 @@ body{display:flex;flex-direction:column}
 }
 body.embed .mast{display:none}
 /* route guidance (templates/route.html): the "+" to the right of the search button, its card under it */
-#routeHost{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-family:var(--body)}
-#routeAdd{width:32px;height:32px;padding:0;border:0;background:#fff;color:#323232;font:700 22px/32px var(--body);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+/* the search and "+ Route" in one row right of the zoom buttons (Derek, 2026-12-29), the route card under them */
+#routeHost{position:absolute;left:55px;top:15px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-family:var(--body)}
+#routeHost .rhRow{display:flex;align-items:flex-start;gap:8px}
+#searchBtn{width:32px;height:32px;padding:0;border:0;background:#fff;color:#323232;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.3);display:inline-flex;align-items:center;justify-content:center}
+#searchBtn:hover,#routeAdd:hover{background:#f3f3f3}
+#searchBtn[aria-expanded="true"]{background:var(--navy);color:#fff}
+#searchSlot{width:min(320px,calc(100vw - 80px));box-shadow:0 1px 2px rgba(0,0,0,.3)}
+#searchSlot[hidden],#routeHost [hidden]{display:none!important}
+#routeAdd{height:32px;padding:0 10px 0 7px;border:0;background:#fff;color:#323232;font:600 13.5px/32px var(--body);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.3);display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#routeAdd b{font-size:20px;font-weight:700;margin-top:-2px}
 #routeAdd:hover{background:#f3f3f3}
 #routeHost .ssr{max-height:calc(100vh - 230px)}
 @media (max-width:820px),(orientation:portrait) and (max-width:1000px){#routeHost .ssr{max-height:calc(55vh - 70px)}}
@@ -259,9 +267,17 @@ function build(config, WebMap, MapView, BaseTileLayer, GraphicsLayer, Graphic, S
     search.on("select-result", function(ev){ var f = ev.result && ev.result.feature; if (f && f.layer === gaugesLayer && f.attributes) selectGauge(f.attributes.station);
       var gm = f && f.geometry, c = gm && (gm.type === "point" ? gm : gm.extent && gm.extent.center) || ev.result && ev.result.extent && ev.result.extent.center;
       if (c && isFinite(c.latitude)) lastPlace = {lat:c.latitude, lon:c.longitude, label:ev.result.name || "Search result"}; });
-    view.ui.add(new Expand({view:view, content:search, expandIcon:"search", expandTooltip:"Search for an address, a place, a locality or a gauge", group:"tl"}), "top-left");
+    // the search beside the zoom "+" and "+ Route" beside it (Derek, 2026-12-29), the locate and home buttons under the zoom buttons
+    var host = document.createElement("div"); host.id = "routeHost";
+    host.innerHTML = '<div class="rhRow"><button type="button" id="searchBtn" class="esri-widget" title="Search for an address, a place, a locality or a gauge" aria-label="Search for an address, a place, a locality or a gauge" aria-expanded="false">' +
+      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div><div id="searchSlot" hidden></div>';
+    view.ui.add({component:host, position:"manual"}); search.container = host.querySelector("#searchSlot");
+    var sBtn = host.querySelector("#searchBtn"), sOpen = function(on){ $("searchSlot").hidden = !on; sBtn.setAttribute("aria-expanded", String(on)); if (on) setTimeout(function(){ search.focus(); }, 50); };
+    sBtn.addEventListener("click", function(){ sOpen($("searchSlot").hidden); });
+    search.on("select-result", function(){ sOpen(false); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape") sOpen(false); });
     view.ui.add(loc, "top-left"); view.ui.add(new Home({view:view}), "top-left");
-    routeSetup();
+    routeSetup(host);
     var streets = new Basemap({title:"Streets", baseLayers:[new TileLayer({url:"https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer"})], thumbnailUrl:"https://www.arcgis.com/sharing/rest/content/items/f81bc478e12c4f1691d0d7ab6361f5a6/info/thumbnail/street_thumb_b2wm.jpg"});
     if (/^streets?$/i.test(Q.basemap || "")) wm.when(function(){ var sat = wm.basemap; wm.basemap = streets; streets = sat; view.ui.add(new BasemapToggle({view:view, nextBasemap:streets}), "bottom-right"); });
     else view.ui.add(new BasemapToggle({view:view, nextBasemap:streets}), "bottom-right");
@@ -282,14 +298,8 @@ function build(config, WebMap, MapView, BaseTileLayer, GraphicsLayer, Graphic, S
   $("wAlpha").addEventListener("input", function(){ R.trans = +this.value; $("wAlphaV").textContent = this.value + "%"; waterStyle(); });
   $("hist").addEventListener("change", function(){ R.hist = this.value; stateLayers(); card(); });
   // ---------- route guidance (Derek, 2026-12-29): a "+" to the right of the search button; templates/route.html finds the routes ----------
-  function routeSetup(){ if (typeof SSRoute !== "function") return;
-    var host = document.createElement("div"); host.id = "routeHost";
-    host.innerHTML = '<button type="button" id="routeAdd" class="esri-widget" title="Add a second location: check the route between two places for flooding" aria-label="Add a second location for route guidance">+</button>';
-    view.ui.add({component:host, position:"manual"}); host.style.position = "absolute"; host.style.left = "57px"; host.style.top = "15px";
-    // beside the search button, wherever the top-left stack puts it (the button is 32 px wide; the Expand's box also holds its closed panel)
-    var align = function(){ var b = document.querySelector("#map .esri-ui-top-left .esri-expand"), m = $("map").getBoundingClientRect(); if (!b) return; var r = b.getBoundingClientRect();
-      host.style.left = Math.round(r.left - m.left + 40) + "px"; host.style.top = Math.round(r.top - m.top) + "px"; };
-    setTimeout(align, 300); setTimeout(align, 1500); window.addEventListener("resize", function(){ setTimeout(align, 100); });
+  function routeSetup(host){ if (typeof SSRoute !== "function") return;
+    host.querySelector(".rhRow").insertAdjacentHTML("beforeend", '<button type="button" id="routeAdd" class="esri-widget" title="Add a second location: check the route between two places for flooding" aria-label="Add a second location for route guidance"><b>+</b>Route</button>');
     var NOM = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=us&viewbox=-77.9,39.4,-74.9,36.0&bounded=0&accept-language=en&q=";
     var fShort = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", weekday:"short", hour:"numeric", minute:"2-digit"});
     RT = SSRoute({into:host, root:"../", here:null, inFrame:null, areas:function(){ return Promise.resolve(G.areas); },
@@ -318,7 +328,7 @@ function build(config, WebMap, MapView, BaseTileLayer, GraphicsLayer, Graphic, S
       fit:function(so, we, no, ea, card){ var w = view.width || 800, wide = w > 620, k = wide && card ? (card + 120) / w : 0, dx = ea - we, dy = no - so;
         if (k) we -= dx * k / (1 - k); else no += dy * 0.3;
         view.goTo(new NewExtent({xmin:we, ymin:so, xmax:ea, ymax:no, spatialReference:{wkid:4326}}).expand(1.12)).catch(function(){}); }});
-    $("routeAdd").addEventListener("click", function(){ RT.open(lastPlace); });
+    $("routeAdd").addEventListener("click", function(){ $("searchSlot").hidden = true; $("searchBtn").setAttribute("aria-expanded", "false"); RT.open(lastPlace); });
     if (S && Q.from && Q.to && !R.routed){ R.routed = true; RT.fromLink(Q); } }
   function extentArg(){ var n = function(v){ return String(v || "").split(",").map(parseFloat); }, b = n(Q.bbox || Q.extent), c = n(Q.center), z = parseFloat(Q.zoom);
     if (b.length === 4 && b.every(isFinite)) return new Extent({xmin:b[0], ymin:b[1], xmax:b[2], ymax:b[3], spatialReference:{wkid:4326}});
