@@ -441,6 +441,12 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   `zoom=16`, `pin=1`) and a search bar (localities and gauges on the page, addresses and places from OSM Nominatim, no key,
   one request per Enter) at the top left of the map, `templates/find.html` (README "Zoom to my location and the search").
   The ArcGIS Online app has Esri's own Locate and Search widgets, with the same zoom levels.
+- Route guidance (Derek, 2026-12-29: a "+" right of the search button for a second place, flooding along the route, 2 or 3
+  alternates when the shortest floods): `templates/route.html` on both pages and on the ArcGIS map on Pages; road graphs
+  `<name>/route.json` from `route.py` at every site build (the pages' own road lines, ends joined across localities, each
+  line's flood level from its pieces; `links` bridge the HRBT's 1.2 km gap between Norfolk's and Hampton's maps); link
+  options `from`/`to` (README "Route guidance"). No one-way streets or turn rules; a future alert subscription (Derek's
+  aim) can reuse the per-line flood levels.
 - ArcGIS Online version (Derek, 2026-12-06: "a version that maintains all of the existing functionality of the current map
   that works on ArcGIS Online"; he chose an Experience Builder app on native layers): `inundation/agol/` (README.md there
   has the control-by-control table). `feeds.py` writes `forecast.gdb` (every run) and `reference.gdb` (only when its

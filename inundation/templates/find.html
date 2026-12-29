@@ -48,7 +48,8 @@ function SSFind(o){
   el.innerHTML = '<button type="button" class="ssfBtn" id="ssfLoc" title="Zoom to my location" aria-label="Zoom to my location">' + ICON_LOC + '</button>' +
     '<div class="ssfRow"><button type="button" class="ssfBtn" id="ssfFind" title="Search for an address or a place" aria-label="Search for an address or a place" aria-expanded="false" aria-controls="ssfForm">' + ICON_FIND + '</button>' +
     '<form id="ssfForm" role="search" hidden><input type="search" id="ssfQ" placeholder="Address, place, locality or gauge" aria-label="Address, place, locality or gauge" autocomplete="off" enterkeyhint="search">' +
-    '<ul id="ssfList" role="listbox" hidden></ul><div class="ssfOsm" id="ssfOsm" hidden>Places and addresses: © OpenStreetMap contributors (Nominatim)</div></form></div>' +
+    '<ul id="ssfList" role="listbox" hidden></ul><div class="ssfOsm" id="ssfOsm" hidden>Places and addresses: © OpenStreetMap contributors (Nominatim)</div></form>' +
+    (o.route ? '<button type="button" class="ssfBtn ssfAdd" id="ssfAdd" title="Add a second location: check the route between two places for flooding" aria-label="Add a second location for route guidance">+</button>' : "") + '</div>' +
     '<div class="ssfNote" id="ssfNote" role="status" hidden></div>';
   (o.into || o.box).appendChild(el);
   ["pointerdown", "wheel", "dblclick", "keydown"].forEach(function(t){ el.addEventListener(t, function(e){ e.stopPropagation(); }, {passive:true}); });
@@ -65,7 +66,8 @@ function SSFind(o){
     (u.split("?")[1] || "").split("&").forEach(function(p){ var k = p.split("=")[0].toLowerCase(); if (p && ["gauge", "scope", "center", "zoom", "bbox", "extent", "pin", "plot"].indexOf(k) < 0 && !(path === o.root && ["storm", "event"].indexOf(k) >= 0)) keep.push(p); });
     keep.push("center=" + lat.toFixed(5) + "," + lon.toFixed(5), "zoom=" + z, "pin=1"); location.href = o.root + path + "?" + keep.join("&"); }
   // where a point goes: this map, another locality's map or the map of all localities (stay: the map of all localities keeps it)
-  function place(lat, lon, z, acc, bounds, label){ return areas().then(function(as){ var a = areaAt(as, lat, lon);
+  var last = null;      // the last place found or located: the route guidance's first place
+  function place(lat, lon, z, acc, bounds, label){ last = {lat:lat, lon:lon, label:label || (acc != null ? "My location" : lat.toFixed(5) + ", " + lon.toFixed(5))}; return areas().then(function(as){ var a = areaAt(as, lat, lon);
     if (o.here == null){
       if (a && acc != null && !o.embedded){ goTo(a.name + "/", lat, lon, z); return; }
       show(); if (!a && acc != null) note("You are outside the coastal localities these maps cover.");
@@ -105,15 +107,17 @@ function SSFind(o){
     if (items.length && cur >= 0 && items[cur].src === "osm"){ pick(items[cur]); return; }
     var mine = local(text); if (mine.length === 1 || (mine.length && cur >= 0 && items[cur] && !items[cur].src && mine[0].t.toLowerCase() === text.toLowerCase())){ pick(mine[0]); return; }
     var t = ++asked; render(mine, "Searching…");
-    fetch(NOMINATIM + encodeURIComponent(text)).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){ if (t !== asked) return;
-      var rows = d.map(function(x){ var b = (x.boundingbox || []).map(parseFloat), name = x.name || String(x.display_name).split(",")[0];
-        return {src:"osm", t:name || x.display_name, s:String(x.display_name).split(", ").slice(name ? 1 : 0).filter(function(p){ return p !== "United States"; }).join(", "), lat:+x.lat, lon:+x.lon,
-                b:b.length === 4 && (b[1] - b[0] > 0.004 || b[3] - b[2] > 0.004) ? [b[0], b[2], b[1], b[3]] : null}; });
+    osm(text).then(function(rows){ if (t !== asked) return;
       render(mine.concat(rows).slice(0, 8), rows.length ? null : "Nothing found. Try a street address with its city, or a place name.", rows.length > 0);
       cur = mine.length < items.length ? mine.length : 0; list.querySelectorAll("li[data-k]").forEach(function(li, k){ li.setAttribute("aria-selected", String(k === cur)); }); })
     .catch(function(){ if (t === asked) render(mine, "The address search did not answer. Try again in a moment."); }); });
+  function osm(text){ return fetch(NOMINATIM + encodeURIComponent(text)).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+      return d.map(function(x){ var b = (x.boundingbox || []).map(parseFloat), name = x.name || String(x.display_name).split(",")[0];
+        return {src:"osm", t:name || x.display_name, s:String(x.display_name).split(", ").slice(name ? 1 : 0).filter(function(p){ return p !== "United States"; }).join(", "), lat:+x.lat, lon:+x.lon,
+                b:b.length === 4 && (b[1] - b[0] > 0.004 || b[3] - b[2] > 0.004) ? [b[0], b[2], b[1], b[3]] : null}; }); }); }
   function pick(r){ if (!r) return; open(false); inp.blur();
-    if (r.area){ var a = r.area, b = a.bbox;
+    if (r.g) last = {lat:r.g.lat, lon:r.g.lon, label:r.t};
+    if (r.area){ var a = r.area, b = a.bbox; last = {lat:(b[1] + b[3]) / 2, lon:(b[0] + b[2]) / 2, label:a.title};
       if (o.here == null){ o.fitTo(b[1], b[0], b[3], b[2]); if (o.popup) o.popup((b[1] + b[3]) / 2, (b[0] + b[2]) / 2, "<b>" + esc(a.title) + '</b><br><a class="go" href="' + a.name + '/">Open the ' + esc(a.title) + " map</a>"); }
       else if (a.name !== o.here && !o.embedded) location.href = o.root + a.name + "/" + (function(){ var u = String(o.link ? o.link() : "").split("?")[1] || ""; return u ? "?" + u.split("&").filter(function(p){ return !/^(gauge|scope|center|zoom|pin)=/i.test(p); }).join("&") : ""; })();
       return; }
@@ -121,6 +125,13 @@ function SSFind(o){
       else if (!o.embedded) location.href = o.root + "?gauge=" + encodeURIComponent(g.id) + "&zoom=15";
       return; }
     place(r.lat, r.lon, r.b ? 15 : 17, null, r.b, r.t); }
-  return {place:place, areaAt:function(lat, lon){ return areas().then(function(as){ return areaAt(as, lat, lon); }); }};
+  // route guidance (templates/route.html): the "+" opens it with the last place found as its first place
+  var route = null;
+  if (o.route && typeof SSRoute === "function"){
+    route = SSRoute(Object.assign({}, o.route, {into:el, root:o.root, here:o.here, inFrame:o.here == null ? null : o.inFrame, areas:areas,
+      search:{osm:osm, local:function(t){ areas(); return local(t).map(function(r){ if (r.area){ var b = r.area.bbox; return {t:r.t, s:r.s, lat:(b[1] + b[3]) / 2, lon:(b[0] + b[2]) / 2}; }
+                                                                    if (r.g) return {t:r.t, s:r.s, lat:r.g.lat, lon:r.g.lon}; return r; }); }}}));
+    q("ssfAdd").onclick = function(){ open(false); route.open(last); }; }
+  return {place:place, route:route, areaAt:function(lat, lon){ return areas().then(function(as){ return areaAt(as, lat, lon); }); }};
 }
 </script>

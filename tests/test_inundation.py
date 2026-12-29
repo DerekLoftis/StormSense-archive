@@ -828,6 +828,9 @@ def test_the_pages_carry_what_derek_asked_of_the_maps():
     for html in (page, state):
         assert "__FIND__" in html and "SSFind({" in html
     assert "function SSFind" in find and "geolocation" in find and "nominatim.openstreetmap.org" in find and "pin=1" in find
+    assert "function SSRoute" in find and 'id="ssfAdd"' in find                  # Derek, 2026-12-29: route guidance behind the "+"
+    for html in (page, state):
+        assert "route:{level:" in html and "RT.refresh()" in html and "RT.params()" in html and "RT.fromLink(" in html
     assert 'id="lZones" checked' in page and 'id="lZones">' in state  # boundaries: on for a locality, off on the overview
     assert 'id="scope"' in state and "function setScope" in state and "setScope(id)" in state      # counts follow the gauge
     from inundation import tether
@@ -1239,3 +1242,48 @@ def test_bay_classes_keep_large_bodies_and_color_depth():
     k = bay.classes(dem)
     assert k[40, 40] == 11 and k[40, 71] == 3 and k[87, 87] == 0 and k[95, 5] == 0
     assert bay.classes(np.full((10, 10), np.nan, np.float32)).max() == 0    # off the data west of the Atlantic: not water
+
+
+
+def _route_page(name, x0, lines, pieces, names=None):
+    """A minimal static.json for route.build (UTM 18N, frame top at 4,090,000 m): lines as lists of (x, y) in meters of
+    the frame, pieces (line, ground, connect, gauge) in hundredths of a foot."""
+    import base64
+    b = lambda a, d: base64.b64encode(np.asarray(a).astype(d).tobytes()).decode()       # noqa: E731
+    names = names or ["Interstate 64 Eb"] * len(lines)
+    uniq = sorted(set(names))
+    xy = np.vstack([np.asarray(l, float) for l in lines]) / 0.5
+    return {"name": name, "epsg": 26918, "x0": x0, "ytop": 4090000, "unit_m": 0.5, "no_level": 32767, "flooded_ft": 0.5, "ponded_ft": 0.25,
+            "stations": [{"id": "SWPT"}],
+            "roads": {"n": len(lines), "count": b([len(l) for l in lines], "<u2"), "xy": b(np.round(xy), "<u2"), "cls": b([2] * len(lines), "u1"),
+                      "names": uniq, "name_of": b([uniq.index(n) for n in names], "<u2")},
+            "pieces": {"n": len(pieces), "road": b([p[0] for p in pieces], "<u2"), "road_bytes": 2, "ground": b([p[1] for p in pieces], "<i2"),
+                       "connect": b([p[2] for p in pieces], "<i2"), "station": b([p[3] for p in pieces], "u1")}}
+
+
+def test_route_graphs_join_localities_and_carry_flood_levels(tmp_path):
+    """route.py (Derek, 2026-12-29, route guidance): line ends shared by two localities' maps are one node; a line floods
+    at the lowest level at which one of its pieces is flooded on the map (level >= connect and more than 0.5 ft over the
+    ground); the dead ends of a limited-access road on two maps within 2.5 km of each other (a tunnel) are linked."""
+    pytest.importorskip("pyproj"); pytest.importorskip("scipy")
+    import base64
+    from inundation import route
+    u = lambda r, k, d: np.frombuffer(base64.b64decode(r[k]), d)       # noqa: E731
+    put = lambda p: ((tmp_path / p["name"]).mkdir(), (tmp_path / p["name"] / "static.json").write_text(json.dumps(p)))   # noqa: E731
+    put(_route_page("west", 377000, [[(0, 0), (4000, 0)], [(4000, 0), (4000, 500)]],
+                    [(0, 150, 200, 0), (0, 300, 100, 0), (1, 500, 32767, 0)], names=["Interstate 64 Eb", "Main St"]))
+    put(_route_page("east", 381000, [[(0, 0), (800, 0)], [(2000, 0), (2600, 0)]], []))
+    assert route.build(str(tmp_path), log=lambda *_: None) == ["east", "west"]
+    ra = json.loads((tmp_path / "west" / "route.json").read_text())
+    rb = json.loads((tmp_path / "east" / "route.json").read_text())
+    assert u(ra, "b", "<u4")[0] == u(rb, "a", "<u4")[0]                  # the same point (x = 381,000 m) in two frames
+    fl, pd, gd = u(ra, "fl", "<i2"), u(ra, "pd", "<i2"), u(ra, "gd", "<i2")
+    assert fl[0] == 201 and pd[0] == 200 and gd[0] == 150                # max(connect, ground + 51) = 201 beats 351
+    assert fl[1] == route.NEVER and u(ra, "st", "u1")[1] == route.NO_GAUGE   # a piece the water never reaches
+    assert abs(u(ra, "len", "<u4")[0] / 10 - 4000) < 1
+    assert not rb["links"]                                               # a gap on one map is not a tunnel between two
+    put(_route_page("far", 383400, [[(0, 0), (500, 0)]], []))
+    route.build(str(tmp_path), log=lambda *_: None)
+    links = json.loads((tmp_path / "far" / "route.json").read_text())["links"]
+    assert len(links) == 1 and abs(links[0]["m"] - 200) < 1             # east ends at 383,600 m, far starts at 383,400 m
+    assert links == json.loads((tmp_path / "east" / "route.json").read_text())["links"]

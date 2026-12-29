@@ -503,13 +503,39 @@ function fitLL(so, we, no, ea){ var c = [llXY(so, we), llXY(so, ea), llXY(no, we
 function inFrame(lat, lon){ var u = llXY(lat, lon); return u[0] >= 0 && u[1] >= 0 && u[0] <= S.width_m / S.unit_m && u[1] <= S.height_m / S.unit_m; }
 function viewLL(){ var E = S.x0 + (R.w / 2 - V.ox) / V.s * S.unit_m, N = S.ytop - (R.h / 2 - V.oy) / V.s * S.unit_m, ll = lonlat(E, N);
   return {lat:ll[1], lon:ll[0], z:Math.log(156543.034 * Math.cos(ll[1] * Math.PI / 180) * V.s / S.unit_m) / Math.LN2}; }
+var RT = null;      // the route guidance (templates/route.html)
 function findSetup(){
   var c = String(Q.center || "").split(",").map(parseFloat), z = parseFloat(Q.zoom);
   if (c.length === 2 && c.every(isFinite) && inFrame(c[0], c[1])){ zoomLL(c[0], c[1], isFinite(z) ? Math.max(6, Math.min(19, z)) : 15); if (on(Q.pin)) R.me = {lat:c[0], lon:c[1], acc:0}; draw(); }
-  SSFind({box:$("mapbox"), areas:getJSON("../areas.json"), here:S.name, root:"../", embedded:/[?&]embed=1/.test(location.search), inFrame:inFrame, zoomTo:zoomLL, fitTo:fitLL,
+  RT = SSFind({box:$("mapbox"), areas:getJSON("../areas.json"), here:S.name, root:"../", embedded:/[?&]embed=1/.test(location.search), inFrame:inFrame, zoomTo:zoomLL, fitTo:fitLL,
     mark:function(lat, lon, acc){ R.me = {lat:lat, lon:lon, acc:acc || 0}; draw(); }, link:linkNow,
     gauges:function(){ return S.stations.map(function(g){ var ll = lonlat(S.x0 + g.x * S.unit_m, S.ytop - g.y * S.unit_m); return {id:g.id, name:g.name, lat:ll[1], lon:ll[0]}; }); },
-    pickGauge:function(id){ S.stations.forEach(function(g, q){ if (g.id === id) selectGauge(q); }); }}); }
+    pickGauge:function(id){ S.stations.forEach(function(g, q){ if (g.id === id) selectGauge(q); }); },
+    route:{level:function(id){ var si = -1; S.stations.forEach(function(g, q){ if (g.id === id) si = q; }); if (si < 0) return T.view === "scen" ? scenLevel(T.i) : undefined; var v = level(si); return v == null ? null : v / 100; },
+           state:function(){ return {kind:T.view, obs:T.obs, ms:T.view === "scen" ? null : tAt(T.i).getTime(), mode:T.mode, scen:T.view === "scen" ? scenLevel(T.i) : null, playing:!!T.playing}; },
+           units:function(){ return U.units; }, fmtTime:function(d){ return fShort.format(d); },
+           show:function(m){ if (m) m.routes.forEach(function(r){ r.xy = r.line.map(function(c){ return llXY(c[0], c[1]); }); r.wet.forEach(function(w){ w.xy = w.pts.map(function(c){ return llXY(c[0], c[1]); }); }); });
+                             if (m){ m.axy = m.a ? llXY(m.a.lat, m.a.lon) : null; m.bxy = m.b ? llXY(m.b.lat, m.b.lon) : null; } R.route = m; draw(); },
+           fit:function(so, we, no, ea, card){ var wide = R.w > 620, k = wide && card ? (card + 60) / R.w : 0, dx = ea - we, dy = no - so;      // leave room for the route card
+             if (wide && card) we -= dx * k / (1 - k); else no += dy * 0.25; fitLL(so, we, no, ea); R.moved = true; draw(); }}}).route;
+  if (RT && Q.from && Q.to) RT.fromLink(Q); }
+// the routes between two places (templates/route.html): the one picked on top; where the water covers a route, its stretch in the map's
+// flooded orange or ponded yellow over a dark casing; A and B are the two places
+function drawRoute(s, ox, oy){ var m = R.route; if (!m) return;
+  function line(a, color, w){ if (!a || a.length < 2) return; ctx.beginPath(); ctx.moveTo(a[0][0] * s + ox, a[0][1] * s + oy); for (var k = 1; k < a.length; k++) ctx.lineTo(a[k][0] * s + ox, a[k][1] * s + oy); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); }
+  var order = m.routes.map(function(r, i){ return i; }).filter(function(i){ return i !== m.sel; }); if (m.routes[m.sel]) order.push(m.sel);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  order.forEach(function(i){ var r = m.routes[i], on = i === m.sel; ctx.globalAlpha = on ? 0.95 : 0.75; line(r.xy, "#ffffff", on ? 10 : 7); ctx.globalAlpha = on ? 1 : 0.8; line(r.xy, r.color, on ? 6 : 4);
+    ctx.globalAlpha = 0.6; r.wet.forEach(function(w){ line(w.xy, "#10181f", on ? 12 : 9); }); ctx.globalAlpha = 1; r.wet.forEach(function(w){ line(w.xy, w.state === 2 ? C.flooded : C.ponded, on ? 7 : 5); }); });
+  ctx.globalAlpha = 1; ctx.font = "700 11px " + tok("--body"); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  [["A", m.axy, "#1b7f3b"], ["B", m.bxy, "#b3261e"]].forEach(function(p){ if (!p[1]) return; var x = p[1][0] * s + ox, y = p[1][1] * s + oy;
+    ctx.beginPath(); ctx.arc(x, y, 10, 0, 6.2832); ctx.fillStyle = p[2]; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.fillStyle = "#ffffff"; ctx.fillText(p[0], x, y + 0.5); });
+  ctx.textAlign = "start"; }
+// a click on a route picks it (within 8 px of its line)
+function routeAt(px, py){ var m = R.route; if (!m) return -1; var best = 8, hit = -1;
+  m.routes.forEach(function(r, i){ var a = r.xy; for (var k = 1; k < a.length; k++){ var x0 = a[k-1][0] * V.s + V.ox, y0 = a[k-1][1] * V.s + V.oy, x1 = a[k][0] * V.s + V.ox, y1 = a[k][1] * V.s + V.oy,
+      dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / L2)) : 0, d = Math.hypot(px - x0 - t * dx, py - y0 - t * dy); if (d < best){ best = d; hit = i; } } });
+  return hit; }
 // "play" waits until the flood picture on screen has loaded, so the first frames are not blank
 function whenLoaded(fn){ var t0 = Date.now(), tick = function(){ var busy = !R.over || R.over.state === 0 || Object.keys(R.tiles).some(function(k){ return R.tiles[k].state === 0; });
     if (!busy || Date.now() - t0 > 30000) fn(); else setTimeout(tick, 250); }; setTimeout(tick, 600); }
@@ -525,6 +551,7 @@ function linkNow(){ var p = [], add = function(k, v){ p.push(k + "=" + encodeURI
   if (R.v3 && !R.bathy) add("rivers", "off"); if (R.zones && !$("lZones").checked) add("boundaries", "off"); if (R.dr && !$("lDrain").checked) add("drains", "off");
   if (R.moved){ var vl = viewLL(); add("center", vl.lat.toFixed(5) + "," + vl.lon.toFixed(5)); add("zoom", +vl.z.toFixed(2)); }
   if (/[?&]embed=1/.test(location.search)) add("embed", 1);
+  if (RT && RT.params()) p.push(RT.params());
   return location.origin + location.pathname + "?" + p.join("&"); }
 function share(){ var u = linkNow(), b = $("shareLink"), done = function(t){ b.textContent = t; setTimeout(function(){ b.textContent = "Copy link to this view"; }, 2500); };
   try { history.replaceState(null, "", u); } catch (e) {}
@@ -716,7 +743,7 @@ function update(){
   $("time").title = $("lvlNote").textContent; tips();
   $("time").value = T.i; viewSel();
   $("time").setAttribute("aria-valuetext", T.view === "scen" ? stepLabel(T.i) : fTime.format(tAt(T.i)));
-  gauges(); cursors(); draw();
+  gauges(); cursors(); draw(); if (RT) RT.refresh();
 }
 
 function gauges(){
@@ -974,6 +1001,7 @@ function draw(){
     else { var sq = 4 * i; ctx.moveTo(xy[sq] * s + ox, xy[sq+1] * s + oy); ctx.lineTo(xy[sq+2] * s + ox, xy[sq+3] * s + oy); }
     var sw = R.sel.k === "b" ? 2.4 : lw + 2;
     ctx.strokeStyle = "rgba(0,0,0,.65)"; ctx.lineWidth = sw + 2.4; ctx.stroke(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = sw; ctx.stroke(); }
+  drawRoute(s, ox, oy);
   // the lines between the gauges' areas (Derek, 2026-11-28): gray dashes over a light casing, each area named by its gauge
   if (R.zones && $("lZones").checked){ var Z = S.zones;
     (R.base === "sat" ? [["rgba(16,24,31,.7)", 4.6], ["#e4e8ec", 2.2]] : [["rgba(255,255,255,.85)", 4.6], ["#5d6770", 2.2]]).forEach(function(p){ ctx.beginPath();
@@ -1041,7 +1069,7 @@ function markHTML(m, E){ var sen = m.k === "s", h = "<b>" + (sen ? "USGS storm-t
   else h += "<br>No road here follows a gauge, so the map has no level to compare";
   if (m.d) h += "<span class='f'><i>Where:</i> " + String(m.d).replace(/</g, "&lt;") + "</span>";
   return h + "<span class='f'><i>Source:</i> " + E.mark_sources[m.s] + " | " + m.n + "</span>"; }
-function popup(px, py){ var hit = pick(px, py), p = $("pop"); if (!hit){ hidePop(); draw(); return; }
+function popup(px, py){ var hit = pick(px, py), p = $("pop"), ri = routeAt(px, py); if (!hit && ri >= 0){ hidePop(); R.route.pick(ri); return; } if (!hit){ hidePop(); draw(); return; }
   if (hit.kind === "g"){ selectGauge(hit.i); var g = S.stations[hit.i], d = R.series[hit.i], lv = R.L[hit.i];
     p.innerHTML = "<b>" + g.id + " | " + g.name.replace(/\s*\(IN MLLW\)/, "") + "</b>" + (lv > -32000 ? "<span class='f'>" + (T.view === "scen" ? "At this level: " : T.obs ? "Last observed: " : "At the selected time: ") + fLvU(lv / 100, so(hit.i)) + "</span>" : "") +
       (d && d.own === false ? "<span class='f'>Level from " + d.from + ", " + d.km + " km away</span>" : "") + "<span class='f'>" + (T.view === "scen" ? "The roads and buildings nearest it are in the plot and the counts now." : "Its " + (T.view === "hist" ? "record" : "forecast") + " and the roads and buildings nearest it are in the plot and the counts now.") + "</span>";

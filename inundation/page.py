@@ -541,9 +541,13 @@ def centre(bounds, epsg):
 
 
 def find_control():
-    """The locate button and the search bar both maps share (templates/find.html; Derek, 2026-12-27)."""
-    with open(os.path.join(HERE, "templates", "find.html")) as fh:
-        return fh.read()
+    """The locate button and the search bar both maps share (templates/find.html; Derek, 2026-12-27), with the route
+    guidance its "+" opens (templates/route.html; Derek, 2026-12-29)."""
+    out = []
+    for f in ("find.html", "route.html"):
+        with open(os.path.join(HERE, "templates", f)) as fh:
+            out.append(fh.read())
+    return "\n".join(out)
 
 
 def write_index(out, title):
