@@ -538,12 +538,29 @@ def fetch_raw(st, a, b, info=None, used=None):
 STALE = timedelta(hours=2)
 
 
+DEAD_FT = 0.02                      # a record ending in readings this close together ...
+DEAD_SPAN = timedelta(hours=3)      # ... for this long has stopped following the water
+
+
 def _last_live(info, t, v):
-    """Index of the first source's last reading that is not part of a stuck run (-1 if none)."""
+    """Index of the first source's last reading that is not part of a stuck run (-1 if none). A record whose
+    last DEAD_SPAN or more stays within DEAD_FT is stuck too, though its readings flicker by a hundredth (NWPS
+    WRSV2 between 0.00 and 0.01 ft from 24 Dec 2026, which the exact-repeat check let through); a gauge
+    resting on its floor is not."""
     o = np.argsort([x.timestamp() for x in t], kind="stable")
-    live = _flat_ok(t[o], np.asarray(v, float)[o], floor=info.get("floor"))
+    ts, vs = t[o], np.asarray(v, float)[o]
+    live = _flat_ok(ts, vs, floor=info.get("floor"))
     idx = np.where(live)[0]
-    return o[idx[-1]] if len(idx) else -1
+    last = idx[-1] if len(idx) else -1
+    j, lo, hi = len(vs) - 1, vs[-1], vs[-1]
+    while j > 0 and max(hi, vs[j - 1]) - min(lo, vs[j - 1]) <= DEAD_FT:
+        j -= 1
+        lo, hi = min(lo, vs[j]), max(hi, vs[j])
+    floor = info.get("floor")
+    resting = floor is not None and hi <= floor + FLOOR_TOL
+    if ts[-1] - ts[j] >= DEAD_SPAN and not resting:
+        last = min(last, j - 1)
+    return o[last] if last >= 0 else -1
 
 
 def _fill_stale(st, info, first, t, v, b, name):

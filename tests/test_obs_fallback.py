@@ -63,6 +63,32 @@ def test_stuck_source_filled_by_next(monkeypatch):
     assert used["ST"].endswith("then vdem:y")
 
 
+def test_flickering_stuck_source_filled_by_next(monkeypatch):
+    """NWPS WRSV2 from 24 Dec 2026: stuck, but flickering between 0.00 and 0.01 ft, which the exact-repeat check
+    took for live readings."""
+    b = datetime(2026, 12, 29, 6, 0, tzinfo=timezone.utc)
+    info = {"chain": [("nwps", "X"), ("vdem", "y")]}
+    t = np.array([b - timedelta(hours=24) + timedelta(minutes=6 * i) for i in range(241)])
+    live = t < b - timedelta(hours=10)
+    stuck = np.where(np.arange(241) % 7 < 3, 0.01, 0.0)
+
+    def fake(st, info, src, sid, a, b_):
+        keep = (t >= a) & (t <= b_)
+        if src == "nwps":
+            return t[keep], np.where(live, 2.0 + np.sin(np.arange(241) / 20.0), stuck)[keep]
+        return t[keep], np.full(keep.sum(), 5.0)
+
+    monkeypatch.setattr(obs, "read_source", fake)
+    used = {}
+    tt, v = obs.fetch_raw("ST", b - timedelta(days=1), b, info, used)
+    assert v[-1] == 5.0 and not np.any(v <= 0.01) and used["ST"].endswith("then vdem:y")
+    # a gauge resting on its floor at low tide is not stuck
+    info_floor = dict(info, floor=0.0)
+    used = {}
+    obs.fetch_raw("ST", b - timedelta(days=1), b, info_floor, used)
+    assert "then" not in used["ST"]
+
+
 def test_stuck_source_without_next_kept(monkeypatch):
     b = datetime(2026, 12, 28, 6, 0, tzinfo=timezone.utc)
     info = {"chain": [("nwps", "X")]}
