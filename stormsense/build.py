@@ -403,7 +403,8 @@ def main(argv=None):
     # flood scoring stays on the categories NWS itself sets
     levels_nws = {st: {k: v for k, v in lv.items() if k not in estimated[st]} for st, lv in levels.items()}
     levels_nws = {st: lv for st, lv in levels_nws.items() if lv}
-    obs, used_src, obs_err = observe.gather(table, now)
+    spikes = {}   # the readings the spike check took out, per station (the 7day/30day spike_ft column)
+    obs, used_src, obs_err = observe.gather(table, now, spikes=spikes)
     print(f"observations: {len(obs)} stations; none at {len(obs_err)}")
     for st, e in sorted(obs_err.items()):
         print(f"  {st}: {e}")
@@ -545,7 +546,8 @@ def main(argv=None):
                            extra={"observations": obs_src, "tide": tide_note, "guidance_by_band_h": used})
             for prod, days in (("7day", 7), ("30day", 30)):
                 P.hindcast(a.latest, prod, days, st, info, d, own, tide_pub, levels.get(st, {}), updated,
-                           f"{obs_src}; astronomical tide: {tide_note}", estimated=estimated.get(st, set()))
+                           f"{obs_src}; astronomical tide: {tide_note}", estimated=estimated.get(st, set()),
+                           spikes=spikes.get(st))
             tabs = SK.tables(rec, frec, st) if len(rec) else None
             P.ens72(a.ensemble, st, info, d, grid, t0, cols, notes, levels.get(st, {}), tabs, updated,
                     estimated=estimated.get(st, set()))

@@ -19,7 +19,7 @@ from . import charts as C, flags as FL, flood, skill as SK, station as STN
 
 FORE72_HEAD = ["date_time_z", "astro_tide_ft", "surge_ft", "bias_ft", "residual_ft", "SSforecast_ft",
                "SSforecast_p10_ft", "SSforecast_p90_ft", "surge_p10_ft", "surge_p90_ft", "m30_ft"]
-HC_HEAD = ["date_time_z", "water_level_ft", "astro_tide_ft", "residual_ft"]
+HC_HEAD = ["date_time_z", "water_level_ft", "astro_tide_ft", "residual_ft", "spike_ft"]
 LEVELS = {"astro_tide_ft", "SSforecast_ft", "SSforecast_p10_ft", "SSforecast_p90_ft", "m30_ft", "water_level_ft"}
 GRID_GAP = 1.5 * STN.STEP     # observations on the run's six-minute grid: a missing step is the gauge's outage
 DESCRIPTION = {"fore72": "72-hour storm tide forecast", "7day": "7-day observed water level hindcast",
@@ -145,7 +145,30 @@ def fore72(site, st, info, d, grid, t0, cols, prim, cone, chances, m30, levels_m
 
 
 # --- 7day / 30day ------------------------------------------------------------------------------------
-def hindcast(site, prod, days, st, info, d, obs, tide_fn, levels_mllw, updated, source, estimated=()):
+SPIKE_SNAP = timedelta(minutes=3)
+
+
+def spike_rows(t, spikes, t_from, t_last):
+    """The readings the spike check took out (obs.fetch), each on the row of the 6-minute clock within 3 minutes
+    of it, or a row of its own where the record has none (Derek, 2026-12-29: every measured reading that fails
+    the check, in a channel of its own). (values on t's rows, [(time, value)] for rows of their own)."""
+    on = np.full(len(t), np.nan)
+    extra = []
+    if spikes is None or not len(spikes[0]):
+        return on, extra
+    s = np.array([x.timestamp() for x in t])
+    for a, b in zip(*spikes):
+        if not (t_from < a <= t_last):
+            continue
+        j = int(np.argmin(np.abs(s - a.timestamp()))) if len(s) else -1
+        if j >= 0 and abs(s[j] - a.timestamp()) <= SPIKE_SNAP.total_seconds() and np.isnan(on[j]):
+            on[j] = b
+        else:
+            extra.append((a, b))
+    return on, extra
+
+
+def hindcast(site, prod, days, st, info, d, obs, tide_fn, levels_mllw, updated, source, estimated=(), spikes=None):
     t, v = obs
     t_last = t[-1]
     sel = t > t_last - timedelta(days=days)
@@ -154,9 +177,13 @@ def hindcast(site, prod, days, st, info, d, obs, tide_fn, levels_mllw, updated, 
         return False
     tide = tide_fn(t)
     gap = STN.obs_gap(obs, t_last)        # the charts leave a gauge's outage open
+    spk, spk_extra = spike_rows(t, spikes, t_last - timedelta(days=days), t_last)
     for datum in datums_for(info, d):
         sh = shift_of(datum, info["navd88"])
-        rows = [[iso(a), fmt(b + sh), fmt(c + sh), fmt(b - c)] for a, b, c in zip(t, v, tide)]
+        rows = [[iso(a), fmt(b + sh), fmt(c + sh), fmt(b - c), fmt(e + sh)] for a, b, c, e in zip(t, v, tide, spk)]
+        if spk_extra:   # a spike where the record has no row: a row of its own, with only its time and spike_ft
+            rows = sorted(rows + [[iso(a), fmt(np.nan), fmt(np.nan), fmt(np.nan), fmt(b + sh)] for a, b in spk_extra],
+                          key=lambda r: r[0])
         base = os.path.join(site, prod, f"{st}_{prod}_{datum}")
         write_csv(base + ".csv", HC_HEAD, rows)
         write_json(base + ".json", HC_HEAD, rows, header(st, prod, datum, updated, source))

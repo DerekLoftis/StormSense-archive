@@ -95,6 +95,7 @@ def fields(prod, dat):
         ("water_level_ft", "ft", "obs", f"Observed storm tide water level for the past {span} at this monitoring location (solid red line in Figure 1). {rel}"),
         ("astro_tide_ft", "ft", "tide", f"Harmonically predicted astronomical tide at the same times (solid blue line in Figure 1), from P-ETSS, with NOAA CO-OPS tide predictions further back at NOAA gauges (they match P-ETSS&rsquo;s tide to 0.01 ft). Blank in the CSV (null in the JSON) where no prediction reaches back that far. {rel}"),
         ("residual_ft", "ft", "res", "Observed residual: water_level_ft &minus; astro_tide_ft, the non-tidal water level from wind, air pressure, rain and river flow (solid cyan line in Figure 1). Feet; the same in MLLW and NAVD88. Blank (null) where astro_tide_ft is blank."),
+        ("spike_ft", "ft", None, f"A reading the gauge reported that StormSense&rsquo;s spike check removed: more than 0.5 ft off the running median of 15 readings, more than 0.5 ft from the last reading before it that passed, and not within 0.25 ft of both of its neighbors. Not in water_level_ft, not used by the forecast or its statistics. Blank (null) where no reading was removed. {rel}"),
     ]
 
 

@@ -4,6 +4,7 @@ import asyncio
 import base64
 import json
 import math
+import os
 import threading
 import zlib
 from datetime import datetime, timedelta, timezone
@@ -146,7 +147,8 @@ def test_a_new_sensors_tide_is_carried_over_from_a_neighbour():
     assert tide.carry_over(tide.load("WRVV"), t[:600], v[:600]) is None                 # under four days: nothing yet
     table["NEW"] = dict(table["WCKV"], lat_f=37.41, lon_f=-76.34, alias_of="", follows="")
     near = tide.nearest_fits("NEW", table)
-    assert "NEW" not in near and len(near) == 4 and "WCKV" in near
+    # the four nearest stored fits (WCKV until the Mathews sensors got their own at 29 days, 29 Dec 2026)
+    assert "NEW" not in near and len(near) == 4 and all(os.path.exists(os.path.join(tide.HARMONICS, f"{s}.json")) for s in near)
     got = tide.carried_from_neighbour("NEW", table, t, v)
     assert got[1] in near and got[2] > 0.8
 

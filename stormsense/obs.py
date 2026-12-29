@@ -252,19 +252,35 @@ STEP_GAP = timedelta(hours=3)        # readings further apart than this are not 
 STEP_HOLD = timedelta(hours=6)       # a jump not undone within this long is a real shift: kept
 
 
+SPIKE_SMOOTH_FT = 0.25  # a reading this close to the mean of its two neighbors is never a spike: a real high water
+SPIKE_PREV_FT = 0.5     # nor one this close to the last reading kept before it (Derek, 2026-12-29)
+
+
 def _spike_ok(v, window=15, tol=0.5, t=None):
-    """True where a reading lies within tol ft of the running median of `window` readings. For a gauge that
-    reports less often than every 16 minutes (t given) the window is cut to the readings within 4 hours, so that
-    the tide itself is not taken for spikes (Bladensburg, hourly: 15 readings span most of a tide)."""
+    """True where a reading lies within tol ft of the running median of `window` readings, or within
+    SPIKE_SMOOTH_FT of the mean of its two neighbors (on the curve they make: a sharp real high water at a
+    15-minute gauge, which the median of 3.5 hours cuts off), or within SPIKE_PREV_FT of the last earlier reading
+    kept by one of those two tests (Derek, 2026-12-29: fluctuations of up to 0.5 ft still post; a reading this
+    last test keeps does not itself count as the one before, so a run of bad readings cannot chain itself
+    through). For a gauge that reports less often than every 16 minutes (t given) the window is cut to the
+    readings within 4 hours, so that the tide itself is not taken for spikes (Bladensburg, hourly: 15 readings
+    span most of a tide)."""
     if t is not None and len(t) > 2:
         step = float(np.median(np.diff([x.timestamp() for x in t])))
         if step > 4 * 3600 / window:
             window = max(3, int(4 * 3600 / step) | 1)
+    v = np.asarray(v, float)
     if len(v) <= window:
         return np.ones(len(v), bool)
     import pandas as pd
     med = pd.Series(v).rolling(window, center=True, min_periods=max(3, window // 3)).median().to_numpy()
-    return np.abs(v - med) <= tol
+    ok = np.abs(v - med) <= tol
+    if ok.all():
+        return ok
+    prev, nxt = np.r_[np.nan, v[:-1]], np.r_[v[1:], np.nan]
+    ok |= np.abs(v - (prev + nxt) / 2) <= SPIKE_SMOOTH_FT
+    last = pd.Series(np.r_[np.nan, np.where(ok, v, np.nan)[:-1]]).ffill().to_numpy()
+    return ok | (np.abs(v - last) <= SPIKE_PREV_FT)
 
 
 def _step_ok(t, v, step=None, rate=None, gap=None, hold=None):
@@ -559,11 +575,15 @@ def _fill_stale(st, info, first, t, v, b, name):
     return t, v, name
 
 
-def fetch(st, a, b, info=None, used=None):
+def fetch(st, a, b, info=None, used=None, spikes=None):
     """(times, ft MLLW) for station st between a and b, quality-controlled, on the 6-minute clock.
+    With spikes (a dict), spikes[st] = (times, ft MLLW) of the readings the spike check took out, as measured.
     Raises if the station has no source of its own."""
     info = info or stations()[st]
-    return on_six_minutes(*qc(*fetch_raw(st, a, b, info, used), floor=info.get("floor"), false=info.get("false_level")))
+    t, v, flags = qc_flags(*fetch_raw(st, a, b, info, used), floor=info.get("floor"), false=info.get("false_level"))
+    if spikes is not None:
+        spikes[st] = (t[flags == 2], v[flags == 2])
+    return on_six_minutes(t[flags == 0], v[flags == 0])
 
 
 def write_csv(path, t, v):
