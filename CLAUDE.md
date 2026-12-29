@@ -106,7 +106,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   (Derek 2026-11-29: all NAVD88) joined the same day under new ids NP (Newport News) and VA (Virginia Beach), so that
   nothing starts NN or VB (the retired ids): NPHP, NPLC, NPSC, NPSK, NPSR and VALI, VACL, VALR, VACB, VALM, VAPH, VASP, VAWC. Five map sensors are
   the same sites as NWPS stations already in (Leeward Marina JLMV, Salters Creek at 25th SLRV, Warwick River WRDV and
-  WRSV, Long Creek Canal BBIV, Hunts Pointe HPPV); JLMV and WRDV, whose two records agree, have the map behind NWPS.
+  WRSV, Long Creek Canal BBIV, Hunts Pointe HPPV); JLMV and WRDV, whose two records agree, have the map behind NWPS; since 2026-12-29 (Derek, after NWPS held
+  WRSV2, SMSV2 and WCKV2 at 0 ft from 24 Dec) so do WRSV, SMSV (map level + 1.16 ft, `sensor_offsets.json`) and WCKV.
   A sensor whose surveyed elevation is off gets a correction in `data/sensor_offsets.json` (`offsets`, added in
   `obs.read_source`), with its `navd88_above_mllw_ft` set on the corrected readings so its MLLW record is unchanged:
   NPSC (Salters Creek at 16th St, Derek 2026-11-29) read 0.67 ft above Fort Monroe, Sewells Point and Leeward Marina
