@@ -134,7 +134,7 @@ def agency_source(info):
     for src, sid in info["chain"]:
         if src == "coops":
             return "noaa", sid
-        if src == "nwis":
+        if src == "nwis" and "/" not in sid:  # a site read on another parameter has no NAVD88 record to verify
             return "usgs", sid
     return None
 
