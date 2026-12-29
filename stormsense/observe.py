@@ -23,9 +23,10 @@ def _read_dir(path):
     return t, np.array([float(r[1]) for r in rows])
 
 
-def gather(table, now, days=DAYS, workers=8, local=None):
+def gather(table, now, days=DAYS, workers=8, local=None, spikes=None):
     """({station: (times, ft MLLW)}, {station: source used}, {station: error}) for every station
-    with an observation source."""
+    with an observation source. With spikes (a dict), spikes[station] = (times, ft MLLW) of the readings the spike
+    check took out (obs.fetch), for the products' spike_ft column; an alias shares its gauge's."""
     local = local if local is not None else os.environ.get("STORMSENSE_OBS_DIR")
     a = now - timedelta(days=days)
     out, used, errors = {}, {}, {}
@@ -54,7 +55,7 @@ def gather(table, now, days=DAYS, workers=8, local=None):
 
     def one(st):
         u = {}
-        return st, obs.fetch(st, a, now, table[st], u), u.get(st)
+        return st, obs.fetch(st, a, now, table[st], u, spikes), u.get(st)
 
     with concurrent.futures.ThreadPoolExecutor(workers) as ex:
         futs = {ex.submit(one, st): st for st in todo}
@@ -71,6 +72,8 @@ def gather(table, now, days=DAYS, workers=8, local=None):
     for st, info in table.items():
         if info["alias_of"] and info["alias_of"] in out:
             out[st] = out[info["alias_of"]]
+            if spikes is not None and info["alias_of"] in spikes:
+                spikes[st] = spikes[info["alias_of"]]
             standin = info["note"].lower().startswith("stand-in")
             used[st] = f"{'stand-in' if standin else 'same gauge'}: {info['alias_of']} ({used[info['alias_of']]})"
     return out, used, errors

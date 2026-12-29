@@ -184,7 +184,9 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   new ones have been looked at). Read the job's log (artifacts are not readable from a session). The map carries more
   than VDEM's own gauges: HRPDC's, Virginia Beach's and Newport News's sensors and VIMS's in Mathews.
 - `observe.py`/`obs.py`: 40 days of every gauge's own record, QC'd, 6-minute, ft MLLW. No web4. QC: range -4..14 ft
-  MLLW, rolling-median spike, step blocks (a jump > 1.5 ft + 1.5 ft/h that jumps back within 6 h, or is still open
+  MLLW, rolling-median spike (0.5 ft off the median of 15 readings; since 2026-12-29, Derek, a reading within 0.25 ft of
+  its neighbors' mean or within 0.5 ft of the last reading kept before it still posts, and the readings the check takes
+  out go to the 7day/30day `spike_ft` column, never into CREST or skill, which read the QC'd record), step blocks (a jump > 1.5 ft + 1.5 ft/h that jumps back within 6 h, or is still open
   at the record's end; `_step_ok`, added after YRCG's 26 Nov 2026 15.4 ft NAVD plateau on web4/NWPS, which
   CO-OPS's own feed never had), stuck runs.
   `STORMSENSE_OBS_DIR` reads local `<ST>.csv` instead (testing).

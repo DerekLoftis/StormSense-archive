@@ -33,6 +33,41 @@ def test_qc_drops_spikes_range_and_stuck_runs():
     assert len(tq) > len(t) - 25
 
 
+def test_spike_check_keeps_small_steps_and_smooth_peaks():
+    # Derek, 2026-12-29: a reading within 0.5 ft of the last reading kept still posts, and one within 0.25 ft of
+    # the mean of its neighbors is never a spike; a run of bad readings cannot chain itself through
+    t, v = series(24, step_min=15, f=lambda h: 1.3 + 0.3 * np.cos(2 * np.pi * h / 12.42))
+    v = v.copy()
+    v[40] += 0.45                     # a 0.45 ft wobble: kept
+    v[60] += 0.8                      # off the median and 0.8 ft from the reading before: a spike
+    v[70:80:2] += 3.0                 # a sensor flicking to a false level and back (Ragged Island Creek, Dec 2026)
+    v[90:93] += np.array([0.4, 0.9, 1.4])   # bad readings stepping away from the water
+    ok = obs._spike_ok(v, t=t)
+    assert ok[40] and not ok[60]
+    assert not ok[70:80:2].any() and ok[71:80:2].all()
+    assert ok[90] and not ok[92]      # a step within 0.5 ft of good water posts; one 1.4 ft away does not
+    # a sharp real high water at a 15-minute gauge (3 ft in two hours): on the curve its neighbors make, kept
+    for w in (0.8, 1.2, 2.0):
+        t2, v2 = series(24, step_min=15, f=lambda h: 1.3 + 3.0 * np.exp(-((h - 12) / w) ** 2))
+        assert obs._spike_ok(v2, t=t2).all()
+
+
+def test_fetch_reports_spikes():
+    t, v = series(24)
+    v = v.copy()
+    v[50] += 3.0
+    info = {"chain": [("x", "1")], "floor": None, "false_level": None}
+    orig = obs.fetch_raw
+    obs.fetch_raw = lambda st, a, b, info, used=None: (t, v)
+    try:
+        spikes = {}
+        tq, _ = obs.fetch("ZZ", t[0], t[-1], info, {}, spikes)
+    finally:
+        obs.fetch_raw = orig
+    assert list(spikes["ZZ"][0]) == [t[50]] and abs(spikes["ZZ"][1][0] - v[50]) < 1e-9
+    assert t[50] in set(tq)           # the 6-minute clock fills the hole from its neighbors
+
+
 def test_qc_keeps_the_tide_of_an_hourly_gauge():
     # Bladensburg (BLDM2) reports hourly: 15 readings span most of a tide, and the spike check took
     # the tide itself for spikes (6 readings of 707 kept on 29 Nov 2026)
