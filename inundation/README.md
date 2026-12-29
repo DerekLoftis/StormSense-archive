@@ -423,6 +423,7 @@ not case sensitive.
 | `pin` | `1` | a blue dot at `center` (what "Zoom to my location" and the search open a page with) |
 | `bbox` | `west,south,east,north` | map of all localities: opens on this box (degrees); wins over `center` and `zoom` |
 | `plot` | `1` | map of all localities only: the plot and counts without the map (the ArcGIS Online app's embed) |
+| `from`, `to` | `lat,lon` or `lat,lon,name` | route guidance between the two places, checked when the page opens (both pages and the ArcGIS map on Pages) |
 
 ### Zoom to my location and the search (Derek, 2026-12-27)
 
@@ -436,6 +437,35 @@ asks OpenStreetMap's Nominatim for addresses and places (no key; one request per
 attribution under the results). An address opens at zoom 17, a place with an extent fits it, a gauge opens at zoom 15 and
 goes into the plot. On the map of all localities a search result stays there with a link to the locality's map. An
 iframe (`embed`) never leaves its page, and needs `allow="geolocation"` for the locate button.
+
+### Route guidance (Derek, 2026-12-29)
+
+A "+" to the right of the search button (both pages, `templates/route.html`; on the ArcGIS map on Pages, beside its
+search button) opens a card with two places, A (the last place searched or located, or "my location") and B, each
+searched as the search bar does. The page then checks the route between them against the water at the time or level
+the map shows. The shortest route by assumed travel time (25 mph local, 40 mph secondary, 55 mph limited access, plus 4 s
+a road line for turns and signals) comes first. When the water covers part of it, up to three routes that avoid every
+flooded road line follow (ponded lines cost three times their time; each new route pays 1.7 times on the lines the
+routes before it used, and one that shares more than 80% of another's length is dropped); when none exists, the route
+with the least flooding. When the shortest route is dry at the time shown but floods later in the forecast, the
+alternates avoid every line that floods at any time from now to the forecast's end. Each route lists its length, time,
+the flooded length, deepest water and streets at the time shown, and when it floods over the rest of the forecast. The
+water on the routes follows the time slider and the Play button, and the routes are searched again once the time stops
+moving. The map draws the routes (the picked one on top, a flooded shortest route in gray) with their flooded and
+ponded stretches in the map's orange and yellow; a click on a route picks it. On a phone the card folds to one line once
+the routes are drawn.
+
+The road graph (`route.py`, every site build; `<name>/route.json`) is the page's own road lines (static.json `roads`,
+VGIN's centerlines, which end at every intersection) with a node id at each end shared across localities (ends within
+1.5 m are one node), and for each line the lowest level at which one of its pieces is colored flooded on the map
+(`fl`), ponded (`pd`), its lowest ground (`gd`, for the depth shown) and its gauge. A route that leaves a locality's
+page reads the next locality's file, and the levels of gauges that page does not have come from the map of all
+localities' `levels.json` at the same time. Where a limited-access road stops on one locality's map and goes on within
+2.5 km in the next (the I-64 Hampton Roads Bridge-Tunnel is 1.2 km short between Norfolk and Hampton), `links` join the
+two ends with a straight line. Bridges and tunnels never flood (the map leaves them out of its pieces). Not known:
+one-way streets, turn rules, closures, traffic and rain. The Eastern Shore, Northern Virginia and the Richmond area are
+road networks apart from Hampton Roads on these maps, and an upland county (`low`) holds only its roads near low ground,
+so a route across one may not be found.
 
 ## The site and the map of all localities
 

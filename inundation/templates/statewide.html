@@ -341,6 +341,7 @@ __FIND__
 if (/[?&]plot=1/.test(location.search)) document.body.classList.add("plot", "embed"); else if (/[?&]embed=map/i.test(location.search)) document.body.classList.add("embed", "compact"); else if (/[?&]embed=fit/i.test(location.search)) document.body.classList.add("embed", "fit"); else if (/[?&]embed=1/.test(location.search)) document.body.classList.add("embed"); else document.body.classList.add("fit");      // fit: the one-screen layout
 var $ = function(id){ return document.getElementById(id); };
 var G, LV, A = null, R = {src:{}, tick:0, tl:{}}, T = {i:0, mode:"f", obs:false, view:"fc", playing:null}, C = {};
+var RT = null, routeLayer = null;      // the route guidance (templates/route.html) and what it draws
 var map, depthLayer, zoneLayer, drainLayer, pulse, selLayer = null, SEL = null, zoneLines = [], marks = {}, rings = {}, shapes = [], PG = null;      // PG: the gauge whose forecast the plot shows
 // National Weather Service flood categories, in the colors of its river and tide gauge maps
 var CAT = {none:"#1a9850", action:"#ffe600", minor:"#ff9900", moderate:"#e60000", major:"#c800e6", open:"#0b3954", na:"#8a8f98", flagged:"#000000"};
@@ -527,7 +528,8 @@ function afterOpts(){ var o = Q, b = String(o.basemap || o.base || "").toLowerCa
   if (/^scen/.test(v)){ sel("scen"); var lv = parseFloat(o.level); if (isFinite(lv)){ T.i = Math.max(0, Math.min(R.scen.n - 1, Math.round(lv / R.scen.st))); update(); plotChart(); cursors(); } }
   else if (v === "now") sel("now"); else if (/^(obs|last)/.test(v)) sel("obs");
   if (on(o.play || o.autoplay)){ var go1 = function(){ if (!T.playing) $("bPlay").click(); }, t0 = Date.now();
-    var wait = function(){ var busy = Object.keys(depthLayer._tiles || {}).some(function(k){ return !depthLayer._tiles[k].loaded; }); if (!busy || Date.now() - t0 > 30000) go1(); else setTimeout(wait, 300); }; setTimeout(wait, 800); } }
+    var wait = function(){ var busy = Object.keys(depthLayer._tiles || {}).some(function(k){ return !depthLayer._tiles[k].loaded; }); if (!busy || Date.now() - t0 > 30000) go1(); else setTimeout(wait, 300); }; setTimeout(wait, 800); }
+  if (RT && o.from && o.to) RT.fromLink(o); }
 // the link that opens the map as it is now: view or level, datum and units always, the rest where it differs from the defaults
 function linkNow(){ var p = [], add = function(k, v){ p.push(k + "=" + encodeURIComponent(v)); };
   if (T.view === "scen"){ add("view", "scenario"); add("level", scenDisp(T.i)); } else if (T.obs) add("view", "observed"); else if ($("view").value === "now") add("view", "now");
@@ -538,6 +540,7 @@ function linkNow(){ var p = [], add = function(k, v){ p.push(k + "=" + encodeURI
   if (R.water === false) add("water", "off"); if (R.trans) add("transparency", R.trans);
   if (R.v3 && !R.bathy) add("rivers", "off"); if ($("lZones").checked) add("boundaries", "on"); if ($("lDrain").checked) add("drains", "on");
   if (R.moved || R.ext){ var mc = map.getCenter(); add("center", mc.lat.toFixed(5) + "," + mc.lng.toFixed(5)); add("zoom", +map.getZoom().toFixed(2)); }
+  if (RT && RT.params()) p.push(RT.params());
   return location.origin + location.pathname + "?" + p.join("&"); }
 function share(){ var u = linkNow(), b = $("shareLink"), done = function(t){ b.textContent = t; setTimeout(function(){ b.textContent = "Copy link to this view"; }, 2500); };
   try { history.replaceState(null, "", u); } catch (e) {}
@@ -571,7 +574,7 @@ function update(){
   $("vBldg").textContent = Math.round(o.b).toLocaleString(); $("vDmg").textContent = fmtBig(o.d);
   var high = 0; for (var id in G.stations) if (G.stations[id].used && CAT_RANK[cat(id, level(id))] > 0) high++;
   $("dryNote").textContent = high ? "" : "No gauge that a prepared locality follows is at its Action level at the selected " + (T.view === "scen" ? "level" : "time") + (R.bathy ? ", so the blues stay in the rivers, creeks and marshes: over the land they appear only where water stands on the ground. Play the 72 hours to watch them deepen and pale with the tide, or open Scenario to see a flood. " : ", so there is little or no blue to see: the blues are drawn only where water stands over the ground. Play the 72 hours or open Scenario to see them. ");
-  G.areas.forEach(flag); chrome(); table(); labels(); repaint(); $("time").value = T.i; cursors(); syncOut();
+  G.areas.forEach(flag); chrome(); table(); labels(); repaint(); $("time").value = T.i; cursors(); syncOut(); if (RT) RT.refresh();
 }
 function chrome(){ var v = T.view, pg = PG, lv = level(pg.id);
   $("view").value = v === "scen" ? "scen" : T.obs ? "obs" : T.i === peakIndex() ? "peak" : T.i === nowIndex() ? "now" : "time";      // the View menu (Derek, 2026-12-06)
@@ -878,12 +881,29 @@ function initMap(){
   // "Zoom to my location" and the search, under the zoom buttons (Derek, 2026-12-27; templates/find.html)
   var Find = L.Control.extend({options:{position:"topleft"}, onAdd:function(){ var d = L.DomUtil.create("div", "leaflet-control ssfHost"); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; }});
   map.createPane("me").style.zIndex = 460; map.getPane("me").style.pointerEvents = "none";
-  SSFind({into:new Find().addTo(map).getContainer(), areas:G.areas, here:null, root:"", embedded:/[?&](embed|plot)=/i.test(location.search),
+  RT = SSFind({into:new Find().addTo(map).getContainer(), areas:G.areas, here:null, root:"", embedded:/[?&](embed|plot)=/i.test(location.search),
     zoomTo:function(lat, lon, z){ map.setView([lat, lon], z); }, fitTo:function(s, w, n, e){ map.fitBounds([[s, w], [n, e]], {maxZoom:16}); },
     mark:markMe, link:linkNow, gauges:function(){ return Object.keys(G.stations).map(function(id){ var g = G.stations[id]; return {id:id, name:g.name, lat:g.lat, lon:g.lon}; }); },
-    pickGauge:function(id){ selectGauge(id); }, popup:function(lat, lon, html){ L.popup({maxWidth:280}).setLatLng([lat, lon]).setContent(html).openOn(map); }});
+    pickGauge:function(id){ selectGauge(id); }, popup:function(lat, lon, html){ L.popup({maxWidth:280}).setLatLng([lat, lon]).setContent(html).openOn(map); },
+    route:{level:function(id){ return T.view !== "scen" && !LV.stations[id] ? undefined : level(id); },
+           state:function(){ return {kind:T.view === "scen" ? "scen" : "fc", obs:T.obs, ms:A && A.kind !== "scen" ? tAt(T.i).getTime() : null, mode:T.mode, scen:T.view === "scen" ? scenLevel(T.i) : null, playing:!!T.playing}; },
+           units:function(){ return U.units; }, fmtTime:function(d){ return fShort.format(d); }, show:showRoute,
+           fit:function(s, w, n, e, card){ var wide = map.getSize().x > 620; map.fitBounds([[s, w], [n, e]], {paddingTopLeft:[wide && card ? card + 70 : 30, wide ? 30 : 80], paddingBottomRight:[30, 30], maxZoom:17}); }}}).route;
+  map.createPane("route").style.zIndex = 440;
   if (on(Q.pin) && R.ext && R.ext.c) markMe(R.ext.c[0], R.ext.c[1], null);      // ?pin=1: the place a locate or a search opened this map on
 }
+// the routes between two places (templates/route.html): the one picked on top; where the water covers a route, its stretch is drawn
+// in the map's flooded orange or ponded yellow over a dark casing; A and B are the two places
+function showRoute(m){ if (routeLayer){ map.removeLayer(routeLayer); routeLayer = null; } if (!m) return; var ls = [];
+  var order = m.routes.map(function(r, i){ return i; }).filter(function(i){ return i !== m.sel; }); if (m.routes[m.sel]) order.push(m.sel);
+  order.forEach(function(i){ var r = m.routes[i], on = i === m.sel;
+    ls.push(L.polyline(r.line, {pane:"route", color:"#ffffff", weight:on ? 10 : 7, opacity:on ? 0.95 : 0.75, interactive:false}));
+    var pl = L.polyline(r.line, {pane:"route", color:r.color, weight:on ? 6 : 4, opacity:on ? 1 : 0.8}); pl.on("click", function(e){ L.DomEvent.stopPropagation(e); m.pick(i); }); ls.push(pl);
+    r.wet.forEach(function(w){ ls.push(L.polyline(w.pts, {pane:"route", color:"#10181f", weight:on ? 12 : 9, opacity:0.6, interactive:false}),
+                                       L.polyline(w.pts, {pane:"route", color:w.state === 2 ? C.flooded : C.ponded, weight:on ? 7 : 5, opacity:1, interactive:false})); }); });
+  [["A", m.a, "#1b7f3b"], ["B", m.b, "#b3261e"]].forEach(function(p){ if (p[1]) ls.push(L.marker([p[1].lat, p[1].lon], {pane:"route", interactive:false, keyboard:false,
+    icon:L.divIcon({className:"", html:'<div class="ssrPin" style="background:' + p[2] + '">' + p[0] + "</div>", iconSize:[22, 22], iconAnchor:[11, 11]})})); });
+  routeLayer = L.layerGroup(ls).addTo(map); }
 // the place found: a blue dot, with the circle the browser is sure of around a located one
 var meLayer = null;
 function markMe(lat, lon, acc){ if (meLayer) map.removeLayer(meLayer); var ls = [];

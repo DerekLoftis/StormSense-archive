@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://js.arcgis.com/__JSAPI__/esri/themes/light/main.css">
 <script type="module" src="https://js.arcgis.com/__JSAPI__/"></script>
 <style>
-:root{--navy:#0b3954;--ink:#1d2a33;--muted:#5d6770;--line:#d5dbe0;--panel:#ffffff;--bg:#f2f5f7;--accent:#00a9b5;
+:root{--navy:#0b3954;--ink:#1d2a33;--muted:#5d6770;--line:#d5dbe0;--panel:#ffffff;--bg:#f2f5f7;--accent:#00a9b5;--soft:#eef3f6;--flooded:#f57c00;--ponded:#f2c500;
   --body:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--display:var(--body)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 var(--body)}
@@ -46,7 +46,14 @@ body{display:flex;flex-direction:column}
   .mast p{display:none}
 }
 body.embed .mast{display:none}
+/* route guidance (templates/route.html): the "+" to the right of the search button, its card under it */
+#routeHost{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-family:var(--body)}
+#routeAdd{width:32px;height:32px;padding:0;border:0;background:#fff;color:#323232;font:700 22px/32px var(--body);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+#routeAdd:hover{background:#f3f3f3}
+#routeHost .ssr{max-height:calc(100vh - 230px)}
+@media (max-width:820px),(orientation:portrait) and (max-width:1000px){#routeHost .ssr{max-height:calc(55vh - 70px)}}
 </style>
+__ROUTE__
 </head>
 <body>
 <header class="mast">
@@ -82,6 +89,7 @@ var DEPTH_LABEL = ["0.5","1","2","3","4","5","6","7","8","9","10"];
 var M_FT = 0.3048, ZOOM_LOCATE = 16, ZOOM_GAUGE = 15;
 var MAX_SRC = Math.min(window.innerWidth, window.innerHeight) < 700 ? 14 : 40;      // full-detail data tiles kept decoded
 var G = null, S = null, R = {src:{}, tick:0, bay:true, water:true, trans:0, hist:""}, view, wm, depth, pulse, gaugesLayer, scenLayers = [], LAY = {};
+var RT = null, RM = null, routeLayer = null, lastPlace = null, NewGraphic = null, NewExtent = null;      // the route guidance (templates/route.html)
 function on(v){ return v == null || v === "" ? null : /^(1|on|yes|true|show)$/i.test(v) ? true : /^(0|off|no|false|hide|none)$/i.test(v) ? false : null; }
 function msg(t){ var m = $("msg"); m.hidden = !t; m.textContent = t || ""; }
 function getJSON(u){ return fetch(u, {cache:"no-store"}).then(function(r){ if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); }
@@ -157,7 +165,8 @@ function panelUrl(){ var keep = ["datum", "units", "view", "level", "forecast", 
   keep.forEach(function(k){ if (Q[k]) p.push(k + "=" + encodeURIComponent(Q[k])); }); return "../index.html?" + p.join("&"); }
 function toPanel(m){ try { $("panel").contentWindow.postMessage(m, "*"); } catch (e) {} }
 window.addEventListener("message", function(e){ var d = e.data || {}; if (e.source !== $("panel").contentWindow || d.type !== "ss-state") return;
-  var was = S; S = d; R.gauge = d.gauge; if (!G) return; levels(); stateLayers(was); repaint(); card(); movePulse(); });
+  var was = S; S = d; R.gauge = d.gauge; if (!G) return; levels(); stateLayers(was); repaint(); card(); movePulse();
+  if (RT){ if (!R.routed && Q.from && Q.to){ R.routed = true; RT.fromLink(Q); } else RT.refresh(); } });
 
 // ---------- the web map's own layers follow the plot: roads and buildings at the selected time, at the Scenario level, or at the last reading ----------
 function findLayer(id){ return LAY[id] || null; }
@@ -194,6 +203,7 @@ function linkNow(){ var p = [], add = function(k, v){ p.push(k + "=" + encodeURI
   if (R.locality) add("locality", R.locality);
   if (!R.water) add("water", "off"); if (R.trans) add("transparency", R.trans); if (!R.bay) add("rivers", "off");
   if (R.hist) add("storm", R.hist.replace(/^ss-/, "")); if (Q.webmap) add("webmap", Q.webmap);
+  if (RT && RT.params()) p.push(RT.params());
   return location.origin + location.pathname + "?" + p.join("&"); }
 $("share").addEventListener("click", function(){ var u = linkNow(), b = $("share"), done = function(t){ b.textContent = t; setTimeout(function(){ b.textContent = "Copy link to this view"; }, 2500); };
   try { history.replaceState(null, "", u); } catch (e) {}
@@ -220,6 +230,7 @@ function build(config, WebMap, MapView, BaseTileLayer, GraphicsLayer, Graphic, S
     return render(c, {z:level, x:col, y:row}).then(function(){ return c; }, function(){ return c; }); }});
   depth = new Depth({id:"ss-depth-live", title:"Water depth at the plot's time or level", listMode:"hide", opacity:1 - R.trans / 100});
   var pl = new GraphicsLayer({id:"ss-pulse", listMode:"hide"});
+  routeLayer = new GraphicsLayer({id:"ss-route", title:"Routes", listMode:"hide"}); NewGraphic = Graphic; NewExtent = Extent;
   pulse = new Graphic({geometry:{type:"point", longitude:-76.33, latitude:36.95}, symbol:{type:"simple-marker", style:"circle", size:24, color:[0, 0, 0, 0], outline:{color:[0, 229, 238, 1], width:3}}});
   pl.add(pulse); movePulse();
   view = new MapView({container:"map", map:wm, constraints:{minZoom:6, maxZoom:19, snapToZoom:false}, popup:{dockEnabled:false}});
@@ -229,7 +240,7 @@ function build(config, WebMap, MapView, BaseTileLayer, GraphicsLayer, Graphic, S
     wm.allLayers.forEach(function(l){ LAY[l.id] = l; });
     var grp = findLayer("ss-view"); if (grp) grp.listMode = "hide";       // the plot's View menu picks these
     // the live water goes under the roads, buildings and gauges: just above the rivers and bay
-    var bay = findLayer("ss-bay"), at = bay ? wm.layers.indexOf(bay) + 1 : 0; wm.layers.add(depth, at); wm.layers.add(pl);
+    var bay = findLayer("ss-bay"), at = bay ? wm.layers.indexOf(bay) + 1 : 0; wm.layers.add(depth, at); wm.layers.add(routeLayer); wm.layers.add(pl);
     var hg = findLayer("ss-hist"); if (hg){ $("histRow").hidden = false; hg.layers.toArray().slice().reverse().forEach(function(l){ var o = document.createElement("option"); o.value = l.id; o.textContent = l.title; $("hist").appendChild(o); });
       if (Q.storm){ var want = "ss-" + Q.storm.toLowerCase(); if (findLayer(want)){ R.hist = want; $("hist").value = want; } } }
     gaugesLayer = findLayer("ss-gauges"); [gaugesLayer, findLayer("ss-time-gauges")].forEach(function(l){ if (l) l.outFields = ["*"]; });      // a click reads the gauge's id
@@ -245,9 +256,12 @@ function build(config, WebMap, MapView, BaseTileLayer, GraphicsLayer, Graphic, S
     var search = new Search({view:view, includeDefaultSources:true, popupEnabled:false, allPlaceholder:"Address, place, locality or gauge", locationEnabled:false, maxSuggestions:6});
     function addSource(l, field, scale, name){ if (!l) return; search.sources.push({layer:l, searchFields:[field], displayField:field, exactMatch:false, outFields:["*"], name:name, placeholder:name, zoomScale:scale, maxSuggestions:6}); }
     wm.when(function(){ addSource(findLayer("ss-localities"), "title", 0, "Localities"); addSource(gaugesLayer, "station", 591657527.591555 / Math.pow(2, ZOOM_GAUGE), "Gauges"); });
-    search.on("select-result", function(ev){ var f = ev.result && ev.result.feature; if (f && f.layer === gaugesLayer && f.attributes) selectGauge(f.attributes.station); });
+    search.on("select-result", function(ev){ var f = ev.result && ev.result.feature; if (f && f.layer === gaugesLayer && f.attributes) selectGauge(f.attributes.station);
+      var gm = f && f.geometry, c = gm && (gm.type === "point" ? gm : gm.extent && gm.extent.center) || ev.result && ev.result.extent && ev.result.extent.center;
+      if (c && isFinite(c.latitude)) lastPlace = {lat:c.latitude, lon:c.longitude, label:ev.result.name || "Search result"}; });
     view.ui.add(new Expand({view:view, content:search, expandIcon:"search", expandTooltip:"Search for an address, a place, a locality or a gauge", group:"tl"}), "top-left");
     view.ui.add(loc, "top-left"); view.ui.add(new Home({view:view}), "top-left");
+    routeSetup();
     var streets = new Basemap({title:"Streets", baseLayers:[new TileLayer({url:"https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer"})], thumbnailUrl:"https://www.arcgis.com/sharing/rest/content/items/f81bc478e12c4f1691d0d7ab6361f5a6/info/thumbnail/street_thumb_b2wm.jpg"});
     if (/^streets?$/i.test(Q.basemap || "")) wm.when(function(){ var sat = wm.basemap; wm.basemap = streets; streets = sat; view.ui.add(new BasemapToggle({view:view, nextBasemap:streets}), "bottom-right"); });
     else view.ui.add(new BasemapToggle({view:view, nextBasemap:streets}), "bottom-right");
@@ -260,12 +274,52 @@ function build(config, WebMap, MapView, BaseTileLayer, GraphicsLayer, Graphic, S
     view.on("click", function(ev){ var best = null, bd = 14 * 14;      // the nearest gauge within 14 pixels (the hosted gauge layers draw one dot each)
       for (var id in G.stations){ var g = G.stations[id], p = view.toScreen({type:"point", x:g.lon * 20037508.342789244 / 180, y:Math.log(Math.tan((90 + g.lat) * Math.PI / 360)) * 20037508.342789244 / Math.PI, spatialReference:{wkid:102100}});
         if (!p) continue; var d2 = (p.x - ev.x) * (p.x - ev.x) + (p.y - ev.y) * (p.y - ev.y); if (d2 < bd){ bd = d2; best = id; } }
-      if (best) selectGauge(best); });
+      if (best){ selectGauge(best); return; }
+      if (RM && RM.routes.length) view.hitTest(ev, {include:[routeLayer]}).then(function(h){ var r = h.results.filter(function(x){ return x.graphic && x.graphic.attributes && x.graphic.attributes.route != null; })[0]; if (r) RM.pick(r.graphic.attributes.route); }); });
   });
   $("wOn").addEventListener("change", function(){ R.water = this.checked; waterStyle(); });
   $("wBay").addEventListener("change", function(){ R.bay = this.checked; waterStyle(); repaint(); });
   $("wAlpha").addEventListener("input", function(){ R.trans = +this.value; $("wAlphaV").textContent = this.value + "%"; waterStyle(); });
   $("hist").addEventListener("change", function(){ R.hist = this.value; stateLayers(); card(); });
+  // ---------- route guidance (Derek, 2026-12-29): a "+" to the right of the search button; templates/route.html finds the routes ----------
+  function routeSetup(){ if (typeof SSRoute !== "function") return;
+    var host = document.createElement("div"); host.id = "routeHost";
+    host.innerHTML = '<button type="button" id="routeAdd" class="esri-widget" title="Add a second location: check the route between two places for flooding" aria-label="Add a second location for route guidance">+</button>';
+    view.ui.add({component:host, position:"manual"}); host.style.position = "absolute"; host.style.left = "57px"; host.style.top = "15px";
+    // beside the search button, wherever the top-left stack puts it (the button is 32 px wide; the Expand's box also holds its closed panel)
+    var align = function(){ var b = document.querySelector("#map .esri-ui-top-left .esri-expand"), m = $("map").getBoundingClientRect(); if (!b) return; var r = b.getBoundingClientRect();
+      host.style.left = Math.round(r.left - m.left + 40) + "px"; host.style.top = Math.round(r.top - m.top) + "px"; };
+    setTimeout(align, 300); setTimeout(align, 1500); window.addEventListener("resize", function(){ setTimeout(align, 100); });
+    var NOM = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=us&viewbox=-77.9,39.4,-74.9,36.0&bounded=0&accept-language=en&q=";
+    var fShort = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", weekday:"short", hour:"numeric", minute:"2-digit"});
+    RT = SSRoute({into:host, root:"../", here:null, inFrame:null, areas:function(){ return Promise.resolve(G.areas); },
+      search:{local:function(t){ var w = String(t).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), out = [], has = function(h){ h = h.toLowerCase(); return w.every(function(x){ return h.indexOf(x) >= 0; }); };
+                if (!w.length) return out;
+                G.areas.forEach(function(a){ if (has(a.title + " " + a.name)) out.push({t:a.title, s:"Locality", lat:(a.bbox[1] + a.bbox[3]) / 2, lon:(a.bbox[0] + a.bbox[2]) / 2}); });
+                Object.keys(G.stations).forEach(function(id){ var g = G.stations[id]; if (has(id + " " + (g.name || ""))) out.push({t:id + " | " + (g.name || ""), s:"Gauge", lat:g.lat, lon:g.lon}); });
+                return out.slice(0, 6); },
+              osm:function(t){ return fetch(NOM + encodeURIComponent(t)).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){ return d.map(function(x){ var name = x.name || String(x.display_name).split(",")[0];
+                return {src:"osm", t:name || x.display_name, s:String(x.display_name).split(", ").slice(name ? 1 : 0).filter(function(p){ return p !== "United States"; }).join(", "), lat:+x.lat, lon:+x.lon}; }); }); }},
+      level:function(id){ if (!S || !S.levels) return undefined; var v = S.levels[id]; return v === undefined ? undefined : v; },
+      state:function(){ return S ? {kind:S.view === "scen" ? "scen" : "fc", obs:!!S.obs, ms:S.time ? Date.parse(S.time) : null, mode:S.mode || "f", scen:S.scen, playing:!!S.playing} : {kind:"fc", ms:Date.now(), mode:"f"}; },
+      units:function(){ return S && S.units === "m" ? "m" : "ft"; }, fmtTime:function(d){ return fShort.format(d); },
+      show:function(m){ RM = m; routeLayer.removeAll(); if (!m) return; var gs = [], cs = getComputedStyle(document.documentElement), FL = cs.getPropertyValue("--flooded").trim(), PO = cs.getPropertyValue("--ponded").trim();
+        var poly = function(pts){ return {type:"polyline", paths:[pts.map(function(c){ return [c[1], c[0]]; })], spatialReference:{wkid:4326}}; };
+        var order = m.routes.map(function(r, i){ return i; }).filter(function(i){ return i !== m.sel; }); if (m.routes[m.sel]) order.push(m.sel);
+        order.forEach(function(i){ var r = m.routes[i], on = i === m.sel;
+          gs.push(new NewGraphic({geometry:poly(r.line), symbol:{type:"simple-line", color:[255, 255, 255, on ? 0.95 : 0.75], width:on ? 7.5 : 5.2, cap:"round", join:"round"}}));
+          gs.push(new NewGraphic({geometry:poly(r.line), attributes:{route:i}, symbol:{type:"simple-line", color:r.color, width:on ? 4.5 : 3, cap:"round", join:"round"}}));
+          r.wet.forEach(function(w){ gs.push(new NewGraphic({geometry:poly(w.pts), symbol:{type:"simple-line", color:[16, 24, 31, 0.6], width:on ? 9 : 6.8, cap:"round"}}),
+                                             new NewGraphic({geometry:poly(w.pts), symbol:{type:"simple-line", color:w.state === 2 ? FL : PO, width:on ? 5.2 : 3.8, cap:"round"}})); }); });
+        [["A", m.a, "#1b7f3b"], ["B", m.b, "#b3261e"]].forEach(function(p){ if (!p[1]) return; var pt = {type:"point", longitude:p[1].lon, latitude:p[1].lat};
+          gs.push(new NewGraphic({geometry:pt, symbol:{type:"simple-marker", style:"circle", size:17, color:p[2], outline:{color:"#ffffff", width:1.5}}}),
+                  new NewGraphic({geometry:pt, symbol:{type:"text", text:p[0], color:"#ffffff", font:{size:8.5, weight:"bold"}, verticalAlignment:"middle", horizontalAlignment:"center"}})); });
+        routeLayer.addMany(gs); },
+      fit:function(so, we, no, ea, card){ var w = view.width || 800, wide = w > 620, k = wide && card ? (card + 120) / w : 0, dx = ea - we, dy = no - so;
+        if (k) we -= dx * k / (1 - k); else no += dy * 0.3;
+        view.goTo(new NewExtent({xmin:we, ymin:so, xmax:ea, ymax:no, spatialReference:{wkid:4326}}).expand(1.12)).catch(function(){}); }});
+    $("routeAdd").addEventListener("click", function(){ RT.open(lastPlace); });
+    if (S && Q.from && Q.to && !R.routed){ R.routed = true; RT.fromLink(Q); } }
   function extentArg(){ var n = function(v){ return String(v || "").split(",").map(parseFloat); }, b = n(Q.bbox || Q.extent), c = n(Q.center), z = parseFloat(Q.zoom);
     if (b.length === 4 && b.every(isFinite)) return new Extent({xmin:b[0], ymin:b[1], xmax:b[2], ymax:b[3], spatialReference:{wkid:4326}});
     if (!(c.length === 2 && c.every(isFinite))){ var a = Q.locality && G.areas.filter(function(x){ return x.name === Q.locality.toLowerCase(); })[0];

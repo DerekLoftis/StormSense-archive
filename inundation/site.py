@@ -179,6 +179,11 @@ def build(prepared, latest, out, log=print):
         levels.update(status.read_levels(latest, [g["id"] for g in st["stations"] if g["id"] not in levels], log=lambda *_: None)[0])
     if not doc:
         raise SystemExit(f"no prepared area under {prepared}")
+    # the road graphs of the route guidance (Derek, 2026-12-29; route.py): one per locality, joined at the boundaries
+    from . import route
+    routed = set(route.build(out, [a["name"] for a in doc], log=log))
+    for a in doc:
+        a["route"] = a["name"] in routed
     plot = "SWPT"       # Derek, 2026-11-27: the statewide map's forecast location is Sewells Point
     if plot not in levels:
         levels[plot] = status.station_levels(latest, plot)
@@ -232,6 +237,8 @@ def write_arcgis(out):
     with open(os.path.join(HERE, "templates", "arcgis.html")) as fh:
         html = fh.read()
     html = html.replace("__WEBMAP__", app.WEBMAP_ID).replace("__JSAPI__", app.JSAPI).replace("__PORTAL__", os.environ.get("INUNDATION_PORTAL", ""))
+    with open(os.path.join(HERE, "templates", "route.html")) as fh:      # route guidance behind the "+" (Derek, 2026-12-29)
+        html = html.replace("__ROUTE__", fh.read())
     os.makedirs(os.path.join(out, "arcgis"), exist_ok=True)
     with open(os.path.join(out, "arcgis", "index.html"), "w") as fh:
         fh.write(html)

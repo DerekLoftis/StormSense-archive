@@ -1,0 +1,300 @@
+<style>
+/* Route guidance (Derek, 2026-12-29): the "+" beside the search adds a second place; shared by map.html and statewide.html
+   (page.find_control writes it in after find.html). */
+.ssr{width:min(340px,calc(100vw - 64px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:7px;box-shadow:0 2px 10px rgba(0,0,0,.28);font-size:13px;line-height:1.35;display:flex;flex-direction:column;max-height:calc(100% - 96px);overflow:hidden}
+.ssr[hidden],.ssr [hidden]{display:none!important}
+.ssr header{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 10px;border-bottom:1px solid var(--line);font-weight:700;color:var(--navy)}
+.ssr header span{flex:1;cursor:pointer}
+.ssr header button{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}
+.ssr .ssrBody{overflow:auto;padding:6px 8px 8px}
+.ssr .ssrField{display:flex;align-items:center;gap:6px;margin:3px 0;position:relative}
+.ssr .ssrField b{width:18px;height:18px;flex:none;border-radius:50%;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.ssr .ssrField input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 7px;outline:none}
+.ssr .ssrField input:focus{border-color:var(--navy)}
+.ssr .ssrMini{border:1px solid var(--line);background:var(--panel);color:var(--navy);border-radius:5px;width:30px;height:28px;padding:0;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.ssr .ssrMini:hover{background:var(--soft)}
+.ssr .ssrMini svg{width:17px;height:17px}
+.ssr ul{list-style:none;margin:2px 0 4px 24px;padding:0;border:1px solid var(--line);border-radius:5px;max-height:190px;overflow:auto}
+.ssr li{padding:5px 8px;cursor:pointer}
+.ssr li small{display:block;color:var(--muted);font-size:11.5px}
+.ssr li[aria-selected="true"],.ssr li:hover{background:var(--soft)}
+.ssr li.msg{cursor:default;color:var(--muted)}
+.ssr .ssrGo{display:block;margin:6px 0 2px 24px}
+.ssr .ssrGo button.main{display:block;width:100%;white-space:nowrap;font:inherit;font-weight:700;background:var(--navy);color:#fff;border:0;border-radius:5px;padding:6px 8px;cursor:pointer}
+.ssr .ssrGo button.main:disabled{opacity:.5;cursor:default}
+.ssr .ssrStatus{margin:6px 0 2px;color:var(--muted)}
+.ssr .ssrStatus.warn{color:var(--ink)}
+.ssr .ssrList{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.ssr .ssrRoute{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:5px;padding:5px 8px;cursor:pointer}
+.ssr .ssrRoute[aria-pressed="true"]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--c)}
+.ssr .ssrRoute .t{font-weight:700}
+.ssr .ssrRoute .t small{font-weight:400;color:var(--muted)}
+.ssr .ssrRoute .w{margin-top:2px}
+.ssr .ssrRoute .w.bad{color:#b3261e;font-weight:600}
+.ssr .ssrRoute .w.pond{color:#8a6d00;font-weight:600}
+.ssr .ssrRoute .w.ok{color:#1b7f3b;font-weight:600}
+.ssr .ssrRoute .f{color:var(--muted);font-size:12px;margin-top:2px}
+.ssr .ssrNote{margin-top:7px;color:var(--muted);font-size:11.5px}
+.ssr .ssrNote a{color:var(--navy)}
+.ssf .ssfAdd{font-size:22px;font-weight:700;line-height:1}
+.ssrPin{width:18px;height:18px;border-radius:50%;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.55)}
+</style>
+<script>
+/* SSRoute(o): route guidance between two places on an inundation map (Derek, 2026-12-29: "a '+' button to the right of the search
+   button to add a second location ... identifies potential flooding between two addresses or locations ... 2 or 3 alternate
+   pathways depending upon if there is flooding along the shortest pathway"). SSFind (find.html) makes the "+" and calls this.
+   o.into        the element the route card goes in (under the search bar)
+   o.root        the site's root from this page ("" or "../"); o.here this page's locality, or null on the map of all localities
+   o.areas()     a promise of areas.json's areas (bbox [w, s, e, n], route: true where the locality has route.json)
+   o.search      {local(text) -> rows, osm(text) -> promise of rows} (find.html's matching; rows {t, s, lat, lon})
+   o.level(id)   the water at gauge id at the time or level the map shows, ft NAVD88; null: no level; undefined: the page does not
+                 know that gauge (the router then reads it from the map of all localities' levels.json at o.state())
+   o.state()     {kind:"fc"|"scen"|"hist", obs, ms (the time shown), mode ("f"|"p10"|"p90"), scen (ft NAVD88), playing}
+   o.units()     "ft" or "m";  o.fmtTime(date) the page's short time
+   o.show(model) draw the routes (null: take them off); model {a, b, routes:[{color, line:[[lat, lon]], wet:[{pts, state, depth}]}], sel}
+   o.fit(south, west, north, east); o.here's frame: o.inFrame(lat, lon) (a locality page; parts outside it get a note)
+   Returns {open(fromPoint), refresh(), params(), fromLink(q)}.
+
+   The road graph is the map's own road lines (route.py): each line's ends are its nodes and a line floods when the level at its
+   gauge reaches the lowest level at which one of its pieces is colored flooded on the map. Travel time is the line's length at an
+   assumed speed by road class (local 25 mph, secondary 40 mph, limited access 55 mph). The shortest route ignores the water;
+   when the water covers part of it at the time shown, up to three more routes avoid every flooded line (ponded lines cost three
+   times their time), each kept apart from the routes found before by a penalty on the lines they share. When the shortest route is
+   dry at the time shown but floods later in the forecast, the alternates avoid every line that floods at any time in it. */
+function SSRoute(o){
+  var MPS = [11.18, 17.88, 24.59], TURN_S = 4, COLORS = ["#1a73e8", "#8e24aa", "#00897b", "#c2185b"], WET_GRAY = "#5f6b76",
+      ICON_ME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg>',
+      ICON_SWAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v15M3.5 15.5 7 19l3.5-3.5M17 20V5M13.5 8.5 17 5l3.5 3.5"/></svg>';
+  var el = document.createElement("div"); el.className = "ssr"; el.hidden = true;
+  el.innerHTML = '<header><span id="ssrHead" title="Show or hide the route guidance">Route guidance</span><button type="button" id="ssrX" title="Close the route guidance" aria-label="Close the route guidance">×</button></header>' +
+    '<div class="ssrBody" id="ssrBody">' +
+    '<div class="ssrField"><b style="background:#1b7f3b">A</b><input id="ssrA" type="search" placeholder="From: address, place or gauge" aria-label="From" autocomplete="off" enterkeyhint="search"><button type="button" class="ssrMini" id="ssrMe" title="From my location" aria-label="From my location">' + ICON_ME + '</button></div>' +
+    '<ul id="ssrLA" role="listbox" hidden></ul>' +
+    '<div class="ssrField"><b style="background:#b3261e">B</b><input id="ssrB" type="search" placeholder="To: address, place or gauge" aria-label="To" autocomplete="off" enterkeyhint="search"><button type="button" class="ssrMini" id="ssrSwap" title="Swap A and B" aria-label="Swap A and B">' + ICON_SWAP + '</button></div>' +
+    '<ul id="ssrLB" role="listbox" hidden></ul>' +
+    '<div class="ssrGo"><button type="button" class="main" id="ssrGo" disabled>Check the route for flooding</button></div>' +
+    '<div class="ssrStatus" id="ssrStatus" role="status"></div><div class="ssrList" id="ssrList"></div>' +
+    '<div class="ssrNote" id="ssrNote">Routes follow the road centerlines on this map at assumed speeds (25 mph local, 40 mph secondary, 55 mph limited access). They do not know one-way streets, turns, closures or traffic, and they check only the storm tide on this map, not rain. Never drive into water over a road: Turn Around, Don\'t Drown.</div></div>';
+  o.into.appendChild(el);
+  var q = function(id){ return el.querySelector("#" + id); }, inA = q("ssrA"), inB = q("ssrB"), go = q("ssrGo"), status = q("ssrStatus"), list = q("ssrList"), body = q("ssrBody"), note = q("ssrNote");
+  var FLOODED = 0.5, P = {A:null, B:null}, FILES = {}, LVALL = null, M = null, timer = null, asked = {A:0, B:0};
+
+  /* ---------- places ---------- */
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]; }); }
+  function setPt(k, p){ P[k] = p; (k === "A" ? inA : inB).value = p ? p.label : ""; go.disabled = !(P.A && P.B); clearRoutes(); draw(); }
+  function field(k, inp, ul){ var rows = [], cur = -1;
+    function render(r, msg){ rows = r; cur = r.length ? 0 : -1;
+      ul.innerHTML = r.map(function(x, i){ return '<li role="option" data-k="' + i + '" aria-selected="' + (i === cur) + '">' + esc(x.t) + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</li>"; }).join("") + (msg ? '<li class="msg">' + esc(msg) + "</li>" : "");
+      ul.hidden = !r.length && !msg; }
+    function pick(x){ ul.hidden = true; if (x && isFinite(x.lat)) { setPt(k, {lat:x.lat, lon:x.lon, label:x.t}); if (P.A && P.B) run(); else (k === "A" ? inB : inA).focus(); } }
+    ul.addEventListener("click", function(e){ var li = e.target.closest("li[data-k]"); if (li) pick(rows[+li.dataset.k]); });
+    inp.addEventListener("input", function(){ P[k] = null; go.disabled = true; var t = inp.value.trim(); render(o.search.local(t).filter(function(x){ return isFinite(x.lat); }), t.length > 2 ? "Press Enter to search for addresses and places" : null); });
+    inp.addEventListener("keydown", function(e){
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && rows.length){ e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length;
+        ul.querySelectorAll("li[data-k]").forEach(function(li, i){ li.setAttribute("aria-selected", String(i === cur)); }); return; }
+      if (e.key !== "Enter") return; e.preventDefault(); var t = inp.value.trim(); if (!t) return;
+      if (rows.length && cur >= 0 && (rows[cur].src === "osm" || rows.length === 1)){ pick(rows[cur]); return; }
+      var mine = o.search.local(t).filter(function(x){ return isFinite(x.lat); }), n = ++asked[k]; render(mine, "Searching…");
+      o.search.osm(t).then(function(r){ if (n !== asked[k]) return; render(mine.concat(r).slice(0, 8), r.length ? null : "Nothing found. Try a street address with its city, or a place name."); cur = mine.length < rows.length ? mine.length : 0;
+          ul.querySelectorAll("li[data-k]").forEach(function(li, i){ li.setAttribute("aria-selected", String(i === cur)); }); },
+        function(){ if (n === asked[k]) render(mine, "The address search did not answer. Try again in a moment."); }); });
+    inp.addEventListener("blur", function(){ setTimeout(function(){ if (document.activeElement !== inp) ul.hidden = true; }, 200); }); }
+  field("A", inA, q("ssrLA")); field("B", inB, q("ssrLB"));
+  ["pointerdown", "wheel", "dblclick", "keydown"].forEach(function(t){ el.addEventListener(t, function(e){ e.stopPropagation(); }, {passive:true}); });
+  q("ssrMe").onclick = function(){ if (!navigator.geolocation){ say("This browser cannot share its location.", true); return; } say("Finding your location…");
+    navigator.geolocation.getCurrentPosition(function(p){ say(""); setPt("A", {lat:p.coords.latitude, lon:p.coords.longitude, label:"My location"}); if (P.B) run(); else inB.focus(); },
+      function(e){ say(e.code === 1 ? "Location is blocked for this page: type the starting address instead." : "Your location could not be found just now: type the starting address instead.", true); },
+      {enableHighAccuracy:true, timeout:15000, maximumAge:60000}); };
+  q("ssrSwap").onclick = function(){ var a = P.A, b = P.B, ta = inA.value, tb = inB.value; P.A = b; P.B = a; inA.value = tb; inB.value = ta; if (P.A && P.B) run(); };
+  q("ssrX").onclick = function(){ el.hidden = true; P.A = P.B = null; inA.value = inB.value = ""; clearRoutes(); o.show(null); };
+  q("ssrHead").onclick = function(){ fold(!body.hidden); };
+  go.onclick = run;
+  function say(t, warn){ status.textContent = t; status.className = "ssrStatus" + (warn ? " warn" : ""); }
+  function clearRoutes(){ M = null; list.innerHTML = ""; }
+
+  /* ---------- the road graph ---------- */
+  function b(s){ var t = atob(s), n = t.length, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = t.charCodeAt(i); return a; }
+  function ar(s, T){ var a = b(s); return new T(a.buffer, 0, a.byteLength / T.BYTES_PER_ELEMENT); }
+  function lonlat(E, N, epsg){ var lon0 = (epsg % 100) * 6 - 183, a = 6378137, f = 1 / 298.257222101, n = f / (2 - f), n2 = n * n, n3 = n2 * n, Ar = a / (1 + n) * (1 + n2 / 4 + n2 * n2 / 64),
+      be = [n / 2 - 2 * n2 / 3 + 37 * n3 / 96, n2 / 48 + n3 / 15, 17 * n3 / 480], de = [2 * n - 2 * n2 / 3 - 2 * n3, 7 * n2 / 3 - 8 * n3 / 5, 56 * n3 / 15],
+      xi = N / (0.9996 * Ar), eta = (E - 500000) / (0.9996 * Ar), x = xi, e = eta;
+    for (var j = 1; j <= 3; j++){ x -= be[j-1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); e -= be[j-1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); }
+    var chi = Math.asin(Math.sin(x) / Math.cosh(e)), phi = chi; for (j = 1; j <= 3; j++) phi += de[j-1] * Math.sin(2 * j * chi);
+    return [lon0 + Math.atan2(Math.sinh(e), Math.cos(x)) * 180 / Math.PI, phi * 180 / Math.PI]; }
+  function load(name){ return FILES[name] || (FILES[name] = fetch(o.root + name + "/route.json").then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+      var cnt = ar(d.count, Uint16Array), xy = ar(d.xy, Uint16Array), n = d.n, st = new Uint32Array(n + 1), k = 0, i;
+      for (i = 0; i < n; i++){ st[i] = k; k += cnt[i]; } st[n] = k;
+      var lat = new Float64Array(k), lon = new Float64Array(k);
+      for (i = 0; i < k; i++){ var ll = lonlat(d.x0 + xy[2*i] * d.unit_m, d.ytop - xy[2*i+1] * d.unit_m, d.epsg); lon[i] = ll[0]; lat[i] = ll[1]; }
+      return {name:d.name, n:n, st:st, lat:lat, lon:lon, a:ar(d.a, Uint32Array), b:ar(d.b, Uint32Array), len:ar(d.len, Uint32Array), cls:b(d.cls), names:d.names, nameOf:ar(d.name_of, Uint16Array),
+              links:d.links || [], stations:(FLOODED = d.flooded_ft, d.stations), gst:b(d.st), fl:ar(d.fl, Int16Array), pd:ar(d.pd, Int16Array), gd:ar(d.gd, Int16Array), never:d.never, nog:d.no_gauge}; }).catch(function(){ return null; })); }
+  // the localities between the two places: those whose box meets the two places' box, widened by a quarter of its size (at least 4 km)
+  function between(as, A, B, grow){ var w = Math.min(A.lon, B.lon), e = Math.max(A.lon, B.lon), s = Math.min(A.lat, B.lat), n = Math.max(A.lat, B.lat),
+      dx = Math.max((e - w) * grow, 0.045), dy = Math.max((n - s) * grow, 0.036);
+    return as.filter(function(a){ return a.route && a.bbox && !(a.bbox[0] > e + dx || a.bbox[2] < w - dx || a.bbox[1] > n + dy || a.bbox[3] < s - dy); }).map(function(a){ return a.name; }); }
+  // the lines of the files read, joined by node id, plus the links across gaps between two maps (route.py `links`: a tunnel), each once
+  function graph(files){ var id = new Map(), nodes = 0, E = 0, F = files.filter(Boolean), f, i, seen = {}, LK = [];
+    F.forEach(function(d, fi){ E += d.n; d.links.forEach(function(l, li){ var key = Math.min(l.a, l.b) + "-" + Math.max(l.a, l.b); if (!seen[key]){ seen[key] = 1; LK.push([fi, li]); } }); }); E += LK.length;
+    var ef = new Uint16Array(E), ek = new Uint32Array(E), eu = new Int32Array(E), ev = new Int32Array(E), sec = new Float64Array(E), m = new Float64Array(E), e = 0, lat = [], lon = [];
+    function node(gid, d, v){ var x = id.get(gid); if (x == null){ x = nodes++; id.set(gid, x); lat.push(d.lat[v]); lon.push(d.lon[v]); } return x; }
+    F.forEach(function(d, fi){ for (i = 0; i < d.n; i++, e++){ ef[e] = fi; ek[e] = i; eu[e] = node(d.a[i], d, d.st[i]); ev[e] = node(d.b[i], d, d.st[i+1] - 1); m[e] = d.len[i] / 10; sec[e] = m[e] / MPS[Math.min(2, d.cls[i] & 3)] + TURN_S; } });
+    LK.forEach(function(x){ var d = F[x[0]], l = d.links[x[1]]; ef[e] = x[0]; ek[e] = d.n + x[1];
+      eu[e] = nodeAt(l.a, l.pts[0]); ev[e] = nodeAt(l.b, l.pts[1]); m[e] = l.m; sec[e] = l.m / MPS[2]; e++; });
+    function nodeAt(gid, p){ var x = id.get(gid); if (x == null){ x = nodes++; id.set(gid, x); lat.push(p[0]); lon.push(p[1]); } return x; }
+    var deg = new Int32Array(nodes + 1); for (e = 0; e < E; e++){ deg[eu[e] + 1]++; deg[ev[e] + 1]++; }
+    for (i = 0; i < nodes; i++) deg[i + 1] += deg[i];
+    var adj = new Int32Array(2 * E), fill = deg.slice(0, nodes);
+    for (e = 0; e < E; e++){ adj[fill[eu[e]]++] = e; adj[fill[ev[e]]++] = e; }
+    return {F:F, E:E, ef:ef, ek:ek, eu:eu, ev:ev, sec:sec, m:m, off:deg, adj:adj, lat:new Float64Array(lat), lon:new Float64Array(lon), n:nodes}; }
+  // the nearest point of a road line to a place: its line and the share of the line's length before it
+  function snap(G, p){ var best = Infinity, be = -1, bj = 0, cx = Math.cos(p.lat * Math.PI / 180), e;
+    for (e = 0; e < G.E; e++){ var d = G.F[G.ef[e]], k = G.ek[e]; if (k >= d.n) continue;
+      for (var j = d.st[k]; j < d.st[k+1]; j++){ var dy = (d.lat[j] - p.lat) * 110574, dx = (d.lon[j] - p.lon) * 111320 * cx, dd = dx * dx + dy * dy; if (dd < best){ best = dd; be = e; bj = j; } } }
+    if (be < 0) return null; var D = G.F[G.ef[be]], K = G.ek[be], along = 0, all = 0;
+    for (j = D.st[K] + 1; j < D.st[K+1]; j++){ var s = segM(D, j); all += s; if (j <= bj) along += s; }
+    return {e:be, j:bj, f:all > 0 ? along / all : 0, d:Math.sqrt(best)}; }
+  function segM(d, j){ var cx = Math.cos(d.lat[j] * Math.PI / 180), dy = (d.lat[j] - d.lat[j-1]) * 110574, dx = (d.lon[j] - d.lon[j-1]) * 111320 * cx; return Math.sqrt(dx * dx + dy * dy); }
+
+  /* ---------- water on the lines ---------- */
+  function levels(){ return LVALL || (LVALL = fetch(o.root + "levels.json").then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })); }
+  function levelOf(id, lv){ var v = o.level(id); if (v !== undefined) return v; var s = o.state(); if (s.kind === "scen") return s.scen;
+    var g = lv && lv.stations[id]; if (!g || s.kind !== "fc") return null; if (s.obs) return g.obs_ft == null ? null : g.obs_ft;
+    var i = Math.round((s.ms - Date.parse(lv.t0)) / (lv.step_min * 60000)), a = g[s.mode] || g.f; return a && a[i] != null ? a[i] : g.f && g.f[i] != null ? g.f[i] : null; }
+  // per line: 0 dry, 1 ponded, 2 flooded at the time shown (and the depth over its lowest ground, ft)
+  function wetNow(G, lv){ var W = new Uint8Array(G.E), cache = {}, e;
+    for (e = 0; e < G.E; e++){ var d = G.F[G.ef[e]], k = G.ek[e]; if (k >= d.n) continue; var s = d.gst[k]; if (s === d.nog) continue; var id = d.stations[s];
+      var v = id in cache ? cache[id] : (cache[id] = levelOf(id, lv)); if (v == null) continue; var h = Math.round(v * 100);
+      W[e] = h >= d.fl[k] ? 2 : h >= d.pd[k] ? 1 : 0; }
+    return W; }
+  // per line: flooded at any time from now to the end of the forecast (only in the forecast view)
+  function wetAny(G, lv){ var s = o.state(); if (s.kind !== "fc" || s.obs || !lv) return null; var W = new Uint8Array(G.E), mx = {}, e, t0 = Date.parse(lv.t0), step = lv.step_min * 60000,
+      i0 = Math.max(0, Math.round((Date.now() - t0) / step));
+    function top(id){ if (id in mx) return mx[id]; var g = lv.stations[id], a = g && (g[s.mode] || g.f), hi = null; if (a) for (var i = Math.max(i0, g.fi || 0); i < a.length; i++) if (a[i] != null && (hi == null || a[i] > hi)) hi = a[i]; return (mx[id] = hi); }
+    for (e = 0; e < G.E; e++){ var d = G.F[G.ef[e]], k = G.ek[e]; if (k >= d.n) continue; var st = d.gst[k]; if (st === d.nog) continue; var v = top(d.stations[st]); if (v != null && Math.round(v * 100) >= d.fl[k]) W[e] = 2; }
+    return W; }
+  // when a route's lines are flooded over the forecast: [first, last] Date, or null
+  function floodSpan(G, lv, path){ var s = o.state(); if (s.kind !== "fc" || s.obs || !lv) return null; var t0 = Date.parse(lv.t0), step = lv.step_min * 60000, i0 = Math.max(0, Math.round((Date.now() - t0) / step)),
+      by = {}, first = null, last = null;
+    path.forEach(function(p){ var d = G.F[G.ef[p.e]], k = G.ek[p.e]; if (k >= d.n) return; var st = d.gst[k]; if (st === d.nog) return; var id = d.stations[st]; by[id] = Math.min(by[id] == null ? 99999 : by[id], d.fl[k]); });
+    for (var id in by){ var g = lv.stations[id], a = g && (g[s.mode] || g.f); if (!a) continue;
+      for (var i = Math.max(i0, g.fi || 0); i < a.length; i++) if (a[i] != null && Math.round(a[i] * 100) >= by[id]){ if (first == null || i < first) first = i; if (last == null || i > last) last = i; } }
+    return first == null ? null : [new Date(t0 + first * step), new Date(t0 + last * step)]; }
+
+  /* ---------- the search (A*, time in seconds) ---------- */
+  function heap(){ var k = [], v = [];
+    return {size:function(){ return k.length; }, push:function(key, val){ k.push(key); v.push(val); var i = k.length - 1; while (i > 0){ var p = (i - 1) >> 1; if (k[p] <= k[i]) break; var t = k[p]; k[p] = k[i]; k[i] = t; t = v[p]; v[p] = v[i]; v[i] = t; i = p; } },
+            pop:function(){ var top = v[0], lk = k.pop(), lv = v.pop(); if (k.length){ k[0] = lk; v[0] = lv; var i = 0, n = k.length; for (;;){ var l = 2 * i + 1, r = l + 1, m = i; if (l < n && k[l] < k[m]) m = l; if (r < n && k[r] < k[m]) m = r; if (m === i) break; var t = k[m]; k[m] = k[i]; k[i] = t; t = v[m]; v[m] = v[i]; v[i] = t; i = m; } } return top; }}; }
+  function search(G, sA, sB, cost){ var N = G.n, g = new Float64Array(N + 1).fill(Infinity), via = new Int32Array(N + 1).fill(-1), done = new Uint8Array(N + 1), H = heap(),
+      tl = G.lat, tn = G.lon, bl = (G.lat[G.eu[sB.e]] + G.lat[G.ev[sB.e]]) / 2, bn = (G.lon[G.eu[sB.e]] + G.lon[G.ev[sB.e]]) / 2, cx = Math.cos(bl * Math.PI / 180), vmax = MPS[2];
+    function h(u){ if (u === N) return 0; var dy = (tl[u] - bl) * 110574, dx = (tn[u] - bn) * 111320 * cx; return Math.max(0, Math.sqrt(dx * dx + dy * dy) - 3000) / vmax; }
+    function at(u, c, e){ if (c < g[u]){ g[u] = c; via[u] = e; H.push(c + h(u), u); } }
+    var cs = endCost(cost, sA.e), ct = endCost(cost, sB.e);
+    at(G.eu[sA.e], sA.f * cs, -2); at(G.ev[sA.e], (1 - sA.f) * cs, -3);
+    var direct = sA.e === sB.e ? Math.abs(sA.f - sB.f) * cs : Infinity;
+    while (H.size()){ var u = H.pop(); if (done[u]) continue; done[u] = 1; if (u === N) break; if (g[u] >= direct) break;
+      if (u === G.eu[sB.e]) at(N, g[u] + sB.f * ct, -4); if (u === G.ev[sB.e]) at(N, g[u] + (1 - sB.f) * ct, -5);
+      for (var q = G.off[u]; q < G.off[u + 1]; q++){ var e = G.adj[q]; var c = cost(e); if (!(c < Infinity)) continue; at(G.eu[e] === u ? G.ev[e] : G.eu[e], g[u] + c, e); } }
+    if (direct < Infinity && direct <= g[N]) return {sec:direct, path:[{e:sA.e, f0:sA.f, f1:sB.f, j0:sA.j, j1:sB.j}]};
+    if (!(g[N] < Infinity)) return null;
+    // back from the end: the lines in order, the first and last cut at the two places
+    var out = [], u2 = N, tail = via[N]; u2 = tail === -4 ? G.eu[sB.e] : G.ev[sB.e];
+    out.push(tail === -4 ? {e:sB.e, f0:0, f1:sB.f, j1:sB.j} : {e:sB.e, f0:1, f1:sB.f, j1:sB.j});
+    while (via[u2] >= 0){ var e2 = via[u2], from = G.eu[e2] === u2 ? G.ev[e2] : G.eu[e2]; out.push({e:e2, f0:G.eu[e2] === from ? 0 : 1, f1:G.eu[e2] === from ? 1 : 0}); u2 = from; }
+    out.push(via[u2] === -2 ? {e:sA.e, f0:sA.f, f1:0, j0:sA.j} : {e:sA.e, f0:sA.f, f1:1, j0:sA.j});
+    out.reverse(); return {sec:g[N], path:out}; }
+  function endCost(cost, e){ var c = cost(e); return c < Infinity ? c : cost.base(e) * 50; }      // a place on a flooded road: it is where the route has to start or end
+  // the points of one step of a route (a whole line, or the part of the line between a place and one of its ends)
+  function pts(G, p){ var d = G.F[G.ef[p.e]], k = G.ek[p.e];
+    if (k >= d.n){ var lp = d.links[k - d.n].pts; return p.f0 ? [lp[1], lp[0]] : [lp[0], lp[1]]; }
+    var s = d.st[k], t = d.st[k+1] - 1, a = p.j0 != null ? p.j0 : p.f0 ? t : s, z = p.j1 != null ? p.j1 : p.f1 ? t : s, out = [], j;
+    if (a <= z) for (j = a; j <= z; j++) out.push([d.lat[j], d.lon[j]]); else for (j = a; j >= z; j--) out.push([d.lat[j], d.lon[j]]);
+    if (out.length < 2) out.push(out[0]); return out; }
+  function part(p){ return Math.abs(p.f1 - p.f0); }
+
+  /* ---------- a route as told ---------- */
+  function describe(G, r, W, lv){ var line = [], wet = [], m = 0, flooded = 0, ponded = 0, deep = 0, streets = {}, outside = false;
+    r.path.forEach(function(p){ var x = pts(G, p), d = G.F[G.ef[p.e]], k = G.ek[p.e], share = part(p), len = G.m[p.e] * share;
+      if (line.length) x = x.slice(1); line.push.apply(line, x); m += len;
+      if (o.inFrame && x.some(function(c){ return !o.inFrame(c[0], c[1]); })) outside = true;
+      var w = W[p.e]; if (!w || share === 0) return;
+      var lvv = levelOf(d.stations[d.gst[k]], lv), dep = lvv == null || d.gd[k] >= d.never ? null : lvv - d.gd[k] / 100;
+      if (w === 2){ flooded += len; if (dep != null && dep > deep) deep = dep; var nm = d.names[d.nameOf[k]] || "an unnamed road"; streets[nm] = Math.max(streets[nm] || 0, dep || 0); } else ponded += len;
+      wet.push({pts:pts(G, p), state:w, depth:dep}); });
+    return {sec:r.sec0 != null ? r.sec0 : r.sec, m:m, line:line, wet:wet, flooded:flooded, ponded:ponded, deep:deep, streets:Object.keys(streets).sort(function(a, b){ return streets[b] - streets[a]; }), outside:outside, path:r.path}; }
+  function plainSec(G, path){ var s = 0; path.forEach(function(p){ s += G.sec[p.e] * part(p); }); return s; }
+  function shared(G, a, b){ var on = {}, s = 0, t = 0; a.path.forEach(function(p){ on[p.e] = 1; }); b.path.forEach(function(p){ var l = G.m[p.e] * part(p); t += l; if (on[p.e]) s += l; }); return t ? s / t : 1; }
+
+  /* ---------- run ---------- */
+  var busy = 0;
+  function run(){ if (!(P.A && P.B)) return; var n = ++busy, A = P.A, B = P.B; say("Reading the roads between the two places…"); list.innerHTML = "";
+    Promise.all([Promise.resolve(o.areas()), levels()]).then(function(r){ var as = r[0], lv = r[1];
+      var tryIt = function(grow){ var names = between(as, A, B, grow); if (!names.length) return Promise.resolve(null);
+        return Promise.all(names.map(load)).then(function(files){ if (n !== busy) return null; var G = graph(files); if (!G.E) return null;
+          var sA = snap(G, A), sB = snap(G, B); if (!sA || !sB) return null;
+          var far = sA.d > 1500 ? "A" : sB.d > 1500 ? "B" : null; if (far) return {far:far};
+          var base = function(e){ return G.sec[e]; }; base.base = base;
+          var r1 = search(G, sA, sB, base); return r1 ? {G:G, sA:sA, sB:sB, r1:r1} : (grow < 1 ? tryIt(1) : {none:true}); }); };
+      return tryIt(0.25).then(function(x){ if (n !== busy) return;
+        if (!x){ say("These maps have no roads near one of the two places. Route guidance covers the coastal localities on this map.", true); return; }
+        if (x.far){ say("Place " + x.far + " is more than 1.5 km from the nearest road on these maps (they hold the coastal localities' roads, and in upland counties only those near low ground).", true); return; }
+        if (x.none){ say("No connected route was found on these maps' roads between the two places (the Eastern Shore, Northern Virginia and the Richmond area are separate road networks here).", true); return; }
+        M = {G:x.G, sA:x.sA, sB:x.sB, r1:x.r1, sel:0}; solve(lv); o.fit.apply(null, bounds().concat([el.hidden || body.hidden ? 0 : el.offsetWidth]));
+        var box = el.closest("#map, #mapbox") || document.body; if (box.clientWidth < 620) fold(true); }); }); }
+  // on a phone the card folds to one line once the routes are drawn, so the map shows; a tap on the line opens it again
+  function fold(on){ body.hidden = on; q("ssrHead").textContent = on && M ? "Routes: " + (M.routes[0].flooded > 0 ? "shortest floods, " + (M.routes.length - 1) + " around it" : M.routes[0].ponded > 0 ? "water on the shortest" : "shortest is dry") + " ▾" : "Route guidance"; }
+  function solve(lv){ var G = M.G, W = wetNow(G, lv), r1 = describe(G, M.r1, W, lv), routes = [Object.assign(r1, {kind:"shortest"})], why = null;
+    var avoid = null;
+    if (r1.flooded > 0 || r1.ponded > 0) { avoid = W; why = "now"; }
+    else { var WA = wetAny(G, lv); if (WA){ var hit = M.r1.path.some(function(p){ return WA[p.e] && part(p) > 0; }); if (hit){ avoid = WA; why = "later"; } } }
+    if (avoid){ var pen = new Float64Array(G.E).fill(1), found = [], tries = 0;
+      var cost = function(e){ var w = avoid[e]; return w === 2 ? Infinity : G.sec[e] * (w === 1 ? 3 : 1) * pen[e]; }; cost.base = function(e){ return G.sec[e]; };
+      while (found.length < 3 && tries < 7){ tries++; var r = search(G, M.sA, M.sB, cost); if (!r) break;
+        r.sec0 = plainSec(G, r.path); var d = describe(G, r, W, lv);
+        var same = found.some(function(f){ return shared(G, f, d) > 0.8; }) || shared(G, r1, d) > 0.97;
+        if (!same && (!found.length || d.sec < found[0].sec * 1.8)) found.push(Object.assign(d, {kind:why === "now" ? "dry" : "dry72"}));
+        r.path.forEach(function(p){ pen[p.e] *= 1.7; }); }
+      if (!found.length && why === "now"){ var c2 = function(e){ var w = avoid[e]; return G.sec[e] * (w === 2 ? 40 : w === 1 ? 3 : 1); }; c2.base = cost.base;
+        var r3 = search(G, M.sA, M.sB, c2); if (r3){ r3.sec0 = plainSec(G, r3.path); var d3 = describe(G, r3, W, lv); if (shared(G, r1, d3) < 0.97 && d3.flooded < r1.flooded) found.push(Object.assign(d3, {kind:"least"})); } }
+      routes = routes.concat(found); }
+    routes.forEach(function(r, i){ r.color = i === 0 && (r1.flooded > 0) && routes.length > 1 ? WET_GRAY : COLORS[i]; r.span = floodSpan(G, lv, r.path); });
+    if (M.sel >= routes.length) M.sel = 0;
+    if (routes.length > 1 && M.sel === 0 && r1.flooded > 0 && !M.picked) M.sel = 1;
+    M.routes = routes; M.why = why; M.W = W; tell(); draw(); }
+  function bounds(){ var s = 90, w = 180, n = -90, e = -180; (M.routes || []).forEach(function(r){ r.line.forEach(function(c){ if (c[0] < s) s = c[0]; if (c[0] > n) n = c[0]; if (c[1] < w) w = c[1]; if (c[1] > e) e = c[1]; }); });
+    [P.A, P.B].forEach(function(p){ if (p.lat < s) s = p.lat; if (p.lat > n) n = p.lat; if (p.lon < w) w = p.lon; if (p.lon > e) e = p.lon; }); return [s, w, n, e]; }
+  function dist(m){ return o.units() === "m" ? (m / 1000).toFixed(m < 10000 ? 1 : 0) + " km" : (m / 1609.344).toFixed(m < 16093 ? 1 : 0) + " mi"; }
+  function depth(ft){ return o.units() === "m" ? (ft * 0.3048).toFixed(2) + " m" : ft.toFixed(1) + " ft"; }
+  function mins(s){ var m = Math.max(1, Math.round(s / 60)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min"; }
+  function when(){ var s = o.state(); return s.kind === "scen" ? "at this scenario level" : s.kind === "hist" ? "at the time shown in this past flood" : s.obs ? "at the last observation" : "at the time shown (" + o.fmtTime(new Date(s.ms)) + ")"; }
+  function tell(){ var rs = M.routes, r1 = rs[0], s = o.state(), fc = s.kind === "fc" && !s.obs;
+    var head = r1.flooded > 0 ? "The shortest route floods " + when() + "." : r1.ponded > 0 ? "The shortest route has water standing on it " + when() + "." : M.why === "later" ? "The shortest route is dry " + when() + " but floods later in the forecast." : "The shortest route is dry " + when() + (fc && !r1.span ? " and stays dry through the forecast." : ".");
+    if (M.why && rs.length === 1) head += M.why === "later" ? " No other route stays dry through the whole forecast." : " No route on these maps avoids the water.";
+    else if (M.why) head += " " + (rs.length - 1 === 1 ? "One route" : rs.length - 1 + " routes") + (M.why === "later" ? " that stay dry through the forecast" : rs[rs.length - 1].kind === "least" && rs.length === 2 ? " with less flooding" : " around the water") + ":";
+    say(head, r1.flooded > 0);
+    list.innerHTML = rs.map(function(r, i){ var extra = i && r.sec > r1.sec ? " | +" + mins(r.sec - r1.sec) : "";
+      var w = r.flooded > 0 ? '<div class="w bad">Flooded ' + when().replace(/ \(.*\)$/, "") + ": " + dist(r.flooded) + (r.deep > 0 ? ", up to " + depth(r.deep) + " deep" : "") + (r.streets.length ? " on " + esc(r.streets.slice(0, 3).join(", ")) + (r.streets.length > 3 ? " and " + (r.streets.length - 3) + " more" : "") : "") + "</div>" :
+              r.ponded > 0 ? '<div class="w pond">Shallow water (under ' + depth(FLOODED) + ") " + when().replace(/ \(.*\)$/, "") + ": " + dist(r.ponded) + "</div>" : '<div class="w ok">Dry ' + when().replace(/ \(.*\)$/, "") + "</div>";
+      var f = fc ? '<div class="f">' + (r.span ? "Floods in the forecast " + o.fmtTime(r.span[0]) + (r.span[1] - r.span[0] > 60000 ? " to " + o.fmtTime(r.span[1]) : "") : "No flooding in the rest of the forecast") + "</div>" : "";
+      var label = i === 0 ? "Shortest" : r.kind === "least" ? "Least flooding" : r.kind === "dry72" ? "Dry route " + i : "Around the water " + i;
+      return '<button type="button" class="ssrRoute" data-i="' + i + '" style="--c:' + r.color + '" aria-pressed="' + (i === M.sel) + '"><div class="t">' + label + ' <small>' + dist(r.m) + " | about " + mins(r.sec) + extra + "</small></div>" + w + f + "</button>"; }).join("");
+    list.querySelectorAll(".ssrRoute").forEach(function(bt){ bt.onclick = function(){ M.sel = +bt.dataset.i; M.picked = true; tell(); draw(); }; });
+    var out = rs.some(function(r){ return r.outside; });
+    note.innerHTML = (out && o.here != null ? 'Part of this route runs outside this locality\'s map: <a href="' + o.root + "?" + params() + '">open it on the map of all localities</a>. ' : "") +
+      "Routes follow the road centerlines on this map at assumed speeds (25 mph local, 40 mph secondary, 55 mph limited access). They do not know one-way streets, turns, closures or traffic, and they check only the storm tide on this map, not rain. Never drive into water over a road: Turn Around, Don't Drown."; }
+  function draw(){ if (el.hidden){ o.show(null); return; } o.show({a:P.A, b:P.B, sel:M ? M.sel : 0, routes:M ? M.routes.map(function(r){ return {color:r.color, line:r.line, wet:r.wet}; }) : [],
+    pick:function(i){ if (!M || !M.routes[i]) return; M.sel = i; M.picked = true; tell(); draw(); }}); }
+  function refresh(){ if (!M) return; var s = o.state(); clearTimeout(timer);
+    // while the hours play, only the water on the routes found is updated; the routes themselves are searched again once it stops
+    levels().then(function(lv){ if (!M) return; var W = wetNow(M.G, lv); M.routes.forEach(function(r){ var d = describe(M.G, r, W, lv); r.wet = d.wet; r.flooded = d.flooded; r.ponded = d.ponded; r.deep = d.deep; r.streets = d.streets; }); draw();
+      if (!s.playing) timer = setTimeout(function(){ solve(lv); }, 350); }); }
+  function params(){ var f = function(p){ return p.lat.toFixed(5) + "," + p.lon.toFixed(5) + (p.label && !/^-?[0-9.]+, -?[0-9.]+$/.test(p.label) ? "," + encodeURIComponent(p.label) : ""); }; return P.A && P.B ? "from=" + f(P.A) + "&to=" + f(P.B) : ""; }
+  function open(from){ el.hidden = false; fold(false); if (from && !P.A){ setPt("A", from); inB.focus(); } else (P.A ? inB : inA).focus(); draw(); }
+  // ?from=lat,lon[,name]&to=lat,lon[,name]: the route between the two places, checked when the map opens
+  function fromLink(Q){ var pt = function(v){ var p = String(v || "").split(","), lat = parseFloat(p[0]), lon = parseFloat(p[1]);
+      return isFinite(lat) && isFinite(lon) ? {lat:lat, lon:lon, label:p.slice(2).join(",").trim() || lat.toFixed(5) + ", " + lon.toFixed(5)} : null; };
+    var a = pt(Q.from), z = pt(Q.to); if (!a || !z) return false;
+    el.hidden = false; P.A = a; P.B = z;
+    inA.value = P.A.label; inB.value = P.B.label; go.disabled = false; run(); return true; }
+  return {open:open, refresh:refresh, params:params, fromLink:fromLink, active:function(){ return !el.hidden && !!(P.A && P.B); }};
+}
+</script>
