@@ -144,7 +144,8 @@ def test_a_new_sensors_tide_is_carried_over_from_a_neighbour():
         err = tide.predict(fit, ahead) - want
         assert share > 0.8 and np.sqrt(np.mean((err - err.mean()) ** 2)) < 0.08, ref
     assert tide.carry_over(tide.load("WRVV"), t[:600], v[:600]) is None                 # under four days: nothing yet
-    table["NEW"] = dict(table["WCKV"], lat_f=37.41, lon_f=-76.34, alias_of="", follows="")
+    # beside WCKV (the Mathews sensors near 37.41 N, 76.34 W have stored fits of their own since the refit of 29 Dec 2026)
+    table["NEW"] = dict(table["WCKV"], lat_f=table["WCKV"]["lat_f"] + 0.01, lon_f=table["WCKV"]["lon_f"], alias_of="", follows="")
     near = tide.nearest_fits("NEW", table)
     assert "NEW" not in near and len(near) == 4 and "WCKV" in near
     got = tide.carried_from_neighbour("NEW", table, t, v)
