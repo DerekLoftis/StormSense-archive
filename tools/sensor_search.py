@@ -98,7 +98,7 @@ def in_stormsense(table):
             if src == "nwps":
                 have["nwps", sid.upper()] = st
             elif src == "nwis":
-                have["usgs", sid] = st
+                have["usgs", sid.partition("/")[0]] = st
             elif src == "vdem":
                 have["vfms", sid if sid.startswith("SITE#") else "SITE#" + sid] = st
     return have

@@ -656,7 +656,7 @@ def main(argv=None):
                     extra.add(sid)
                     if r.get("navd88_above_mllw_ft"):
                         own[sid] = float(r["navd88_above_mllw_ft"])
-                elif kind == "nwis" and not r.get("suspect_obs"):
+                elif kind == "nwis" and "/" not in sid and not r.get("suspect_obs"):
                     sites[r["station"]] = (sid, r["name"].replace(" (IN MLLW)", ""), float(r["lat"]), float(r["lon"]))
     stations = virginia_stations(extra)
     print(f"{len(stations)} NOAA water level stations in Virginia (active and historic) and StormSense's own NOAA gauges; "

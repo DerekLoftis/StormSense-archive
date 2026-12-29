@@ -11,5 +11,23 @@
    "vdem": 1.16
   },
   "basis": "2026-12-29 (Derek asked for VDEM's map sensors behind NWPS at SMSV, WCKV and WRSV). The map's Smithfield Station sensor is the gauge NWPS reports as SMSV2: over 1 Nov to 1 Dec 2026 its tidal means (MHW, MHHW, MSL, MLW, MLLW) plus SMSV's 1.536 ft sat 1.15 to 1.16 ft below SMSV's own record in ft above MLLW, which carries NWPS's stage up 1.1 ft (stations.csv note). The map labels this sensor's frame MLLW with 1.59 ft to NAVD88, so its level is likely NWPS's stage less 1.59 ft, not NAVD88. WCKV and WRSV, checked the same way, agree within 0.03 ft and take no correction."
+ },
+ "ARPV": {
+  "ft": {
+   "vdem": 8.11
+  },
+  "basis": "2026-12-29, the VDEM map fallback behind NWPS: over 1 Nov to 1 Dec 2026 the map sensor's tidal means (MHHW, MHW, MSL, MLW, MLLW) plus ARPV's navd88_above_mllw_ft sat a constant 8.11 ft (within 0.08 ft) below ARPV's own record from NWPS, with the same tidal range (its map frame is Local)."
+ },
+ "FEDV": {
+  "ft": {
+   "vdem": 4.33
+  },
+  "basis": "2026-12-29, the VDEM map fallback behind NWPS: over 1 Nov to 1 Dec 2026 the map sensor's tidal means (MHHW, MHW, MSL, MLW, MLLW) plus FEDV's navd88_above_mllw_ft sat a constant 4.33 ft (within 0.08 ft) below FEDV's own record from NWPS, with the same tidal range (its map frame is Local)."
+ },
+ "RAPV": {
+  "ft": {
+   "vdem": 0.25
+  },
+  "basis": "2026-12-29, the VDEM map fallback behind NWPS: over 1 Nov to 1 Dec 2026 the map sensor's tidal means (MHHW, MHW, MSL, MLW, MLLW) plus RAPV's navd88_above_mllw_ft sat a constant 0.25 ft (within 0.08 ft) below RAPV's own record from NWPS, with the same tidal range (its map level sits 0.25 ft low)."
  }
 }

@@ -467,8 +467,9 @@ def read_source(st, info, src, sid, a, b):
 def _read_source(st, info, src, sid, a, b):
     if src == "coops":
         return coops(sid, a, b)
-    if src == "nwis":
-        t, v = nwis(sid, a, b)
+    if src == "nwis":  # nwis:<site> reads parameter 62620 (NAVD88); nwis:<site>/<parameter> another one
+        site, _, pc = sid.partition("/")  # (00065 at a site whose gage datum is 0.0 ft NAVD88, as CHVM)
+        t, v = nwis(site, a, b, pc or NAVD_PARAM)
         return t, v + info["navd88"]
     if src == "thredds":
         return thredds(sid, GAUGE_MLLW[st], a, b)

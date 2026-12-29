@@ -70,3 +70,19 @@ def test_stuck_source_without_next_kept(monkeypatch):
     monkeypatch.setattr(obs, "read_source", lambda *a: (t, np.zeros(51)))
     tt, v = obs.fetch_raw("ST", b - timedelta(days=1), b, info, {})
     assert len(tt) == 51
+
+
+def test_nwis_other_parameter(monkeypatch):
+    """nwis:<site>/<parameter> reads that parameter (CHVM's gage height, gage datum 0.0 ft NAVD88)."""
+    seen = {}
+
+    def fake(site, a, b, pc=obs.NAVD_PARAM):
+        seen["args"] = (site, pc)
+        return np.array([a]), np.array([0.5])
+
+    monkeypatch.setattr(obs, "nwis", fake)
+    t = datetime(2026, 12, 28, tzinfo=timezone.utc)
+    _, v = obs.read_source("CHVM", {"navd88": 1.4, "offsets": {}}, "nwis", "01651730/00065", t, t)
+    assert seen["args"] == ("01651730", "00065") and abs(v[0] - 1.9) < 1e-9
+    obs.read_source("X", {"navd88": 1.0, "offsets": {}}, "nwis", "02042770", t, t)
+    assert seen["args"] == ("02042770", obs.NAVD_PARAM)
