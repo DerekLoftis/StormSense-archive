@@ -57,7 +57,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   `stage_datum`/`stage_to_mllw_ft` convert NWPS stages; `petss_point` (P-ETSS csv point, proxies for
   stations without one); `tidewatch_id` (the Tidewatch f36 member); `alias_of`; `suspect_obs`.
   A source whose newest reading is >2 h old is filled in after it by the next source in the chain
-  (`obs._fill_stale`); NMDV has `nwps:NMDV2` behind USGS (MLLW = stage - 0.112, Nov 2026 storm outage).
+  (`obs._fill_stale`; since 2026-12-28 also one stuck on a value since its last live reading, as NWPS WRDV2 at 0 ft
+  from 24 Dec, with the VDEM map behind it); NMDV has `nwps:NMDV2` behind USGS (MLLW = stage - 0.112, Nov 2026 storm outage).
   CRAM/PRLL (VIMS's own sensors, not on VDEM's map) come from GreenStream's public dashboard since 2026-12-05 (Derek):
   `gsdash:<site id>`, `stormsense/gsdash.py` reads the page's ApexCharts `stageChart` with headless Chromium
   (Playwright, installed in stormsense.yml, archive-obs.yml and harmonics.yml), setting the Filter dates for 40+ days;
