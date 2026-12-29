@@ -47,9 +47,9 @@
    "first_good": null
   },
   "ARPV": {
-   "bad": 1,
+   "bad": 0,
    "good": 0,
-   "first_bad": "2026-12-29T12:21Z",
+   "first_bad": null,
    "first_good": null
   }
  },
