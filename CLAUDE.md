@@ -58,7 +58,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   stations without one); `tidewatch_id` (the Tidewatch f36 member); `alias_of`; `suspect_obs`.
   A source whose newest reading is >2 h old is filled in after it by the next source in the chain
   (`obs._fill_stale`; since 2026-12-28 also one stuck on a value since its last live reading, as NWPS WRDV2 at 0 ft
-  from 24 Dec, with the VDEM map behind it). Since 2026-12-29 (Derek: a fallback for every station where one
+  from 24 Dec, with the VDEM map behind it, and since 2026-12-29 one whose last 3 h stay within 0.02 ft, as WRSV2
+  flickering between 0.00 and 0.01 ft, unless it rests on the station's floor). Since 2026-12-29 (Derek: a fallback for every station where one
   exists) NWPS stands behind every CO-OPS gauge and every USGS gauge NWPS carries (`stage_to_mllw_ft` measured
   against the first source: the USGS "IN MLLW" stages differ from our MLLW by up to 0.17 ft), VDEM's map behind 18
   NWPS gauges that are its own sensors (ARPV, FEDV, RAPV with `sensor_offsets.json`), and CHVM's USGS gage height
@@ -111,7 +112,8 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   nothing starts NN or VB (the retired ids): NPHP, NPLC, NPSC, NPSK, NPSR and VALI, VACL, VALR, VACB, VALM, VAPH, VASP, VAWC. Five map sensors are
   the same sites as NWPS stations already in (Leeward Marina JLMV, Salters Creek at 25th SLRV, Warwick River WRDV and
   WRSV, Long Creek Canal BBIV, Hunts Pointe HPPV); JLMV and WRDV, whose two records agree, have the map behind NWPS; since 2026-12-29 (Derek, after NWPS held
-  WRSV2, SMSV2 and WCKV2 at 0 ft from 24 Dec) so do WRSV, SMSV (map level + 1.16 ft, `sensor_offsets.json`) and WCKV.
+  WRSV2, SMSV2 and WCKV2 at 0 ft from 24 Dec) so do WRSV, SMSV (map level - 0.38 ft, `sensor_offsets.json`: the first run on the map showed November's +1.16 ft
+  wrong by 1.54 ft against Sewells Point and Leeward Marina) and WCKV.
   A sensor whose surveyed elevation is off gets a correction in `data/sensor_offsets.json` (`offsets`, added in
   `obs.read_source`), with its `navd88_above_mllw_ft` set on the corrected readings so its MLLW record is unchanged:
   NPSC (Salters Creek at 16th St, Derek 2026-11-29) read 0.67 ft above Fort Monroe, Sewells Point and Leeward Marina
