@@ -1,0 +1,47 @@
+# Keeps a lasting record of who looks at and copies the StormSense repositories (Derek, 2027-01-02). GitHub keeps
+# clones, views, referrers and popular pages for 14 days only; tools/repo_traffic.py merges them, with each repo's
+# forks, stars and watchers, into data/traffic/*.csv every Monday, so the record grows past 14 days. A new fork is
+# reported as a warning on the run.
+#
+# Needs secret TRAFFIC_TOKEN: a fine-grained token with "Administration: Read-only" (and Metadata) on the five
+# repositories. GITHUB_TOKEN cannot read traffic.
+name: Repository traffic
+
+on:
+  schedule:
+    - cron: "15 9 * * 1"  # Mondays 09:15Z; any day within 14 days of the last run loses nothing
+  workflow_dispatch:
+
+concurrency:
+  group: repo-traffic
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  traffic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read traffic, forks, stars and watchers
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::secret TRAFFIC_TOKEN is not set (fine-grained, Administration: Read-only on the five repositories)"
+            exit 1
+          fi
+          python tools/repo_traffic.py --out data/traffic
+
+      - name: Commit the record
+        run: |
+          git add data/traffic
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Repository traffic $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin HEAD:"$GITHUB_REF_NAME" && exit 0; sleep $((i*10)); done
+          exit 1
