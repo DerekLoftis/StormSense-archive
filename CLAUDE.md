@@ -1,7 +1,7 @@
 # StormSense: project knowledge for Claude
 
 What the StormSense Claude projects have learned (Oct 2026). Since 2026-10-27 all StormSense code lives
-in this private repo, DerekLoftis/StormSense-archive; the public repos StormSense-latest and
+in this repo, DerekLoftis/StormSense-archive (public, like all five StormSense repos, checked 2027-01-02; the move of the code to a private StormSense-model is planned); the public repos StormSense-latest and
 StormSense-ensemble only hold the published pages and data. Material copied from the old Tidewatch
 project's shared folder (skill code, baselines, notes, station sheet, disclosures) is under `handoff/`.
 
@@ -48,6 +48,10 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   2026-10-28); GitHub's own schedule was removed from stormsense.yml because it ran late and doubled runs.
   `SCHEDULE` in build.py must match. archive-latest, archive-obs and harmonics keep their GitHub schedules.
 - The old DerekLoftis/StormSense_forecastmodel (ssmodel/) was folded in as `stormsense/`.
+- Repository traffic (Derek, 2027-01-02): `repo-traffic.yml` (Mondays 09:15Z) runs `tools/repo_traffic.py`, which merges
+  GitHub's 14-day clones, views, referrers and popular pages plus forks, stars and watchers of the five repos into
+  `data/traffic/*.csv` and warns on a new fork. Needs secret `TRAFFIC_TOKEN` (fine-grained, Administration: Read-only).
+  Clones are mostly our own Actions runs and Claude sessions; views and referrers show outside interest.
 
 ## The run (`stormsense/`)
 
