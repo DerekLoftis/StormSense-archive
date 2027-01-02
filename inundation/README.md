@@ -427,16 +427,30 @@ not case sensitive.
 
 ### Zoom to my location and the search (Derek, 2026-12-27)
 
-Both pages have two buttons at the top left of the map (`templates/find.html`, written into both by
-`page.find_control`). The target sign zooms to the reader's location (the browser asks first): on the map of all localities, a
-location inside a locality's outline (`areas.json`) opens that locality's page there (`center`, `zoom=16`, `pin=1`, with
-the datum, units, view and layers carried over); outside them the map zooms there and says so. On a locality's page a
-location on its own map stays there, one in another locality opens that locality's page, and one outside every locality
-opens the map of all localities. The magnifier opens a search bar: localities and gauges are matched as one types, and Enter
-asks OpenStreetMap's Nominatim for addresses and places (no key; one request per Enter, as its usage policy asks, and its
-attribution under the results). An address opens at zoom 17, a place with an extent fits it, a gauge opens at zoom 15 and
-goes into the plot. On the map of all localities a search result stays there with a link to the locality's map. An
-iframe (`embed`) never leaves its page, and needs `allow="geolocation"` for the locate button.
+Both pages keep the same buttons in the same corners (Derek, 2027-01-01): zoom in and out at the top left with the
+locate button under them, the magnifier to the right of the zoom, and Satellite | Streets | Plain at the top right
+(`templates/find.html`, written into both by `page.find_control`). The target sign zooms to the reader's location (the
+browser asks first): on the map of all localities, a location inside a locality's outline (`areas.json`) opens that
+locality's page there (`center`, `zoom=16`, `pin=1`, with the datum, units, view and layers carried over); outside them
+the map zooms there and says so. On a locality's page a location on its own map stays there, one in another locality
+opens that locality's page, and one outside every locality opens the map of all localities. The magnifier opens a
+search bar, with "+ Route" under it (it shows only while the search is open). Localities and gauges are matched at once
+as one types, and addresses and places are suggested a quarter second after the last key from VGIN's Composite Locator
+(`SSGeo` in `templates/route.html`: the Virginia Geographic Information Network's statewide geocoder of address points,
+road centerlines, landmarks, ZIP codes and localities; no key, CORS open to the Pages site, about 0.7 s a request,
+suggestions weighted toward the map's center). A suggestion is turned into a point when picked; Enter takes the
+highlighted row or asks the locator for the best match, and only when it finds nothing asks OpenStreetMap's Nominatim
+(6 s at most). Nominatim alone was the first search (2026-12-27): its public server was slow or silent, with no time
+limit, so the search and route guidance hung on "Searching...". VGIN does not know the airport codes, so ORF, PHF, RIC
+and DCA (and "orf airport") are matched here. An address opens at zoom 17, a place with an extent fits it, a gauge
+opens at zoom 15 and goes into the plot. On the map of all localities a search result stays there with a link to the
+locality's map. An iframe (`embed`) never leaves its page, and needs `allow="geolocation"` for the locate button.
+
+A gauge's title in its popup on both pages ("LEWI | Potomac River at Lewisetta") links its StormSense 72-hour forecast
+page on vims.edu (Derek, 2027-01-02), on the datum the map shows: the station folder for MLLW, `<folder>-fore72-navd`
+for NAVD, and an open popup follows the Datum switch (`SSVims`, `data/vims_pages.json`, from the Dec 2026 page audit's
+manifest; add a station there when its pages are made). USAR, USBB, USCB, USNR and USSC have no page and keep a plain
+title. The ArcGIS map's popups are the web map's own and do not link.
 
 ### Route guidance (Derek, 2026-12-29)
 

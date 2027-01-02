@@ -3,6 +3,8 @@
    (page.find_control writes it into both). */
 .ssf{position:absolute;left:10px;top:10px;z-index:900;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-family:var(--body)}
 .ssf .ssfRow{display:flex;align-items:flex-start;gap:6px}
+.ssf .ssfCol{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.ssf:not(.searching) .ssfAdd{display:none!important}      /* "+ Route" shows under the search bar once the search is open (Derek, 2027-01-01) */
 .ssf .ssfBtn{width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--panel);color:var(--navy);border:1px solid var(--line);border-radius:7px;box-shadow:0 1px 5px rgba(0,0,0,.3);cursor:pointer}
 .ssf .ssfBtn:hover{background:var(--soft)}
 .ssf .ssfBtn[aria-expanded="true"],.ssf .ssfBtn.busy{background:var(--navy);color:var(--panel)}
@@ -38,19 +40,18 @@
    o.popup(lat, lon, html)      the map of all localities: a note on the map at the point (optional)
    Locating: inside this page's locality the map zooms to the person; inside another locality the page goes to that
    locality's map, zoomed there; elsewhere the map of all localities zooms there. A search result does the same, except that
-   on the map of all localities it stays there and offers the locality's map in a note. Places and addresses come from
-   OpenStreetMap's Nominatim (no key; one search per Enter, as its usage policy asks, never one per key typed); localities
-   and gauges are matched on the page as one types. */
+   on the map of all localities it stays there and offers the locality's map in a note. Localities and gauges are matched on
+   the page, and addresses and places are suggested as one types from VGIN's statewide locator (SSGeo in route.html).
+   o.center()   the map's center {lat, lon}, which the suggestions favor (optional) */
 function SSFind(o){
   var ICON_LOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg>',
-      ICON_FIND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
-      NOMINATIM = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=us&viewbox=-77.9,39.4,-74.9,36.0&bounded=0&accept-language=en&q=";
+      ICON_FIND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
   var el = document.createElement("div"); el.className = "ssf";
   // the search row first (Derek, 2026-12-29: search at the top, beside the zoom "+"), the locate button under it, or in o.locInto
-  el.innerHTML = '<div class="ssfRow"><button type="button" class="ssfBtn" id="ssfFind" title="Search for an address or a place" aria-label="Search for an address or a place" aria-expanded="false" aria-controls="ssfForm">' + ICON_FIND + '</button>' +
+  el.innerHTML = '<div class="ssfRow"><button type="button" class="ssfBtn" id="ssfFind" title="Search for an address or a place" aria-label="Search for an address or a place" aria-expanded="false" aria-controls="ssfForm">' + ICON_FIND + '</button><div class="ssfCol">' +
     '<form id="ssfForm" role="search" hidden><input type="search" id="ssfQ" placeholder="Address, place, locality or gauge" aria-label="Address, place, locality or gauge" autocomplete="off" enterkeyhint="search">' +
-    '<ul id="ssfList" role="listbox" hidden></ul><div class="ssfOsm" id="ssfOsm" hidden>Places and addresses: © OpenStreetMap contributors (Nominatim)</div></form>' +
-    (o.route ? '<button type="button" class="ssfBtn ssfAdd" id="ssfAdd" title="Add a second location: check the route between two places for flooding" aria-label="Add a second location for route guidance"><b>+</b>Route</button>' : "") + '</div>' +
+    '<ul id="ssfList" role="listbox" hidden></ul><div class="ssfOsm" id="ssfOsm" hidden></div></form>' +
+    (o.route ? '<button type="button" class="ssfBtn ssfAdd" id="ssfAdd" title="Add a second location: check the route between two places for flooding" aria-label="Add a second location for route guidance"><b>+</b>Route</button>' : "") + '</div></div>' +
     '<button type="button" class="ssfBtn" id="ssfLoc" title="Zoom to my location" aria-label="Zoom to my location">' + ICON_LOC + '</button>' +
     '<div class="ssfNote" id="ssfNote" role="status" hidden></div>';
   (o.into || o.box).appendChild(el);
@@ -91,35 +92,45 @@ function SSFind(o){
              "Your location could not be found just now. Try again, or search for an address.", 9000); },
       {enableHighAccuracy:true, timeout:15000, maximumAge:60000}); };
 
-  function open(on){ form.hidden = !on; el.classList.toggle("searching", on); bFind.setAttribute("aria-expanded", String(on)); if (on){ inp.focus(); inp.select(); } else { list.hidden = osm.hidden = true; } }
+  function fit(){ form.style.width = "";             // the bar stays inside the map, however narrow (a phone's locality page)
+    var bx = o.box || el.closest(".leaflet-container") || document.body, room = bx.getBoundingClientRect().right - form.getBoundingClientRect().left - 10;
+    if (room > 120 && room < form.offsetWidth) form.style.width = Math.floor(room) + "px"; }
+  function open(on){ form.hidden = !on; el.classList.toggle("searching", on); bFind.setAttribute("aria-expanded", String(on));
+    if (on){ fit(); inp.focus({preventScroll:true}); inp.select(); if (o.box) o.box.scrollLeft = o.box.scrollTop = 0; } else { list.hidden = osm.hidden = true; } }
   bFind.onclick = function(){ open(form.hidden); };
   document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !form.hidden) open(false); });
-  function render(rows, msg, fromOsm){ items = rows; cur = rows.length ? 0 : -1;
+  function render(rows, msg){ items = rows; cur = rows.length ? 0 : -1;
     list.innerHTML = rows.map(function(r, k){ return '<li role="option" data-k="' + k + '" aria-selected="' + (k === cur) + '">' + esc(r.t) + (r.s ? "<small>" + esc(r.s) + "</small>" : "") + "</li>"; }).join("") + (msg ? '<li class="msg">' + esc(msg) + "</li>" : "");
-    list.hidden = !rows.length && !msg; osm.hidden = !fromOsm; }
+    list.hidden = !rows.length && !msg; var by = SSGeo.credit(rows); osm.textContent = by; osm.hidden = !by; }
+  function mark(k){ cur = k; list.querySelectorAll("li[data-k]").forEach(function(li, i){ li.setAttribute("aria-selected", String(i === cur)); if (i === cur) li.scrollIntoView({block:"nearest"}); }); }
   list.addEventListener("click", function(e){ var li = e.target.closest("li[data-k]"); if (li) pick(items[+li.dataset.k]); });
   function local(text){ var w = text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), out = [];
     if (!w.length) return out; var has = function(h){ h = h.toLowerCase(); return w.every(function(x){ return h.indexOf(x) >= 0; }); };
     (AREAS || []).forEach(function(a){ if (has(a.title + " " + a.name)) out.push({t:a.title, s:"Locality map" + (a.region ? " | " + a.region : ""), area:a}); });
     (o.gauges ? o.gauges() : []).forEach(function(g){ if (has(g.id + " " + (g.name || ""))) out.push({t:g.id + " | " + (g.name || ""), s:"Gauge", g:g}); });
-    return out.slice(0, 6); }
-  inp.addEventListener("input", function(){ areas().then(function(){ var r = local(inp.value.trim()); render(r, inp.value.trim().length > 2 ? "Press Enter to search for addresses and places" : null); }); });
+    return out.slice(0, 5); }
+  // as one types: the page's own localities and gauges at once, then VGIN's addresses and places a quarter second after the last key
+  var tt = null;
+  inp.addEventListener("input", function(){ clearTimeout(tt); var text = inp.value.trim(), t = ++asked;
+    areas().then(function(){ if (t !== asked) return; var mine = local(text).concat(SSGeo.alias(text)); render(mine, text.length > 2 ? "Looking up addresses and places…" : null);
+      if (text.length < 3) return;
+      tt = setTimeout(function(){ SSGeo.suggest(text, o.center && o.center()).then(function(rows){ if (t !== asked) return;
+          render(mine.concat(rows).slice(0, 9), mine.length + rows.length ? null : "No match yet: keep typing, or press Enter to search"); },
+        function(){ if (t === asked) render(mine, "Press Enter to search for addresses and places"); }); }, 250); }); });
   inp.addEventListener("keydown", function(e){
-    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && items.length){ e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
-      list.querySelectorAll("li[data-k]").forEach(function(li, k){ li.setAttribute("aria-selected", String(k === cur)); if (k === cur) li.scrollIntoView({block:"nearest"}); }); } });
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && items.length){ e.preventDefault(); mark((cur + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length); } });
+  // Enter: the row picked, or else a full search (VGIN's locator, then OpenStreetMap's Nominatim for places outside Virginia)
   form.addEventListener("submit", function(e){ e.preventDefault(); var text = inp.value.trim(); if (!text) return;
-    if (items.length && cur >= 0 && items[cur].src === "osm"){ pick(items[cur]); return; }
-    var mine = local(text); if (mine.length === 1 || (mine.length && cur >= 0 && items[cur] && !items[cur].src && mine[0].t.toLowerCase() === text.toLowerCase())){ pick(mine[0]); return; }
-    var t = ++asked; render(mine, "Searching…");
-    osm(text).then(function(rows){ if (t !== asked) return;
-      render(mine.concat(rows).slice(0, 8), rows.length ? null : "Nothing found. Try a street address with its city, or a place name.", rows.length > 0);
-      cur = mine.length < items.length ? mine.length : 0; list.querySelectorAll("li[data-k]").forEach(function(li, k){ li.setAttribute("aria-selected", String(k === cur)); }); })
+    if (items.length && cur >= 0){ pick(items[cur]); return; }
+    clearTimeout(tt); var t = ++asked, mine = local(text); render(mine, "Searching…");
+    SSGeo.find(text, o.center && o.center()).then(function(rows){ if (t !== asked) return;
+      render(mine.concat(rows).slice(0, 9), rows.length ? null : "Nothing found. Try a street address with its city, or a place name.");
+      mark(mine.length < items.length ? mine.length : 0); })
     .catch(function(){ if (t === asked) render(mine, "The address search did not answer. Try again in a moment."); }); });
-  function osm(text){ return fetch(NOMINATIM + encodeURIComponent(text)).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
-      return d.map(function(x){ var b = (x.boundingbox || []).map(parseFloat), name = x.name || String(x.display_name).split(",")[0];
-        return {src:"osm", t:name || x.display_name, s:String(x.display_name).split(", ").slice(name ? 1 : 0).filter(function(p){ return p !== "United States"; }).join(", "), lat:+x.lat, lon:+x.lon,
-                b:b.length === 4 && (b[1] - b[0] > 0.004 || b[3] - b[2] > 0.004) ? [b[0], b[2], b[1], b[3]] : null}; }); }); }
-  function pick(r){ if (!r) return; open(false); inp.blur();
+  function pick(r){ if (!r) return;
+    if (r.key && !isFinite(r.lat)){ render([r], "Finding " + r.t + "…"); SSGeo.resolve(r).then(function(x){ if (x && isFinite(x.lat)) pick(x); else render([], "That place could not be found just now. Try again in a moment."); },
+      function(){ render([], "That place could not be found just now. Try again in a moment."); }); return; }
+    open(false); inp.blur();
     if (r.g) last = {lat:r.g.lat, lon:r.g.lon, label:r.t};
     if (r.area){ var a = r.area, b = a.bbox; last = {lat:(b[1] + b[3]) / 2, lon:(b[0] + b[2]) / 2, label:a.title};
       if (o.here == null){ o.fitTo(b[1], b[0], b[3], b[2]); if (o.popup) o.popup((b[1] + b[3]) / 2, (b[0] + b[2]) / 2, "<b>" + esc(a.title) + '</b><br><a class="go" href="' + a.name + '/">Open the ' + esc(a.title) + " map</a>"); }
@@ -128,13 +139,13 @@ function SSFind(o){
     if (r.g){ var g = r.g; if (o.here == null || o.inFrame(g.lat, g.lon)){ o.zoomTo(g.lat, g.lon, 15); if (o.pickGauge) o.pickGauge(g.id); }
       else if (!o.embedded) location.href = o.root + "?gauge=" + encodeURIComponent(g.id) + "&zoom=15";
       return; }
-    place(r.lat, r.lon, r.b ? 15 : 17, null, r.b, r.t); }
+    place(r.lat, r.lon, r.b ? 15 : 17, null, r.b, r.t + (r.s && !r.g ? ", " + r.s : "")); }
   // route guidance (templates/route.html): the "+" opens it with the last place found as its first place
   var route = null;
   if (o.route && typeof SSRoute === "function"){
     route = SSRoute(Object.assign({}, o.route, {into:el, root:o.root, here:o.here, inFrame:o.here == null ? null : o.inFrame, areas:areas,
-      search:{osm:osm, local:function(t){ areas(); return local(t).map(function(r){ if (r.area){ var b = r.area.bbox; return {t:r.t, s:r.s, lat:(b[1] + b[3]) / 2, lon:(b[0] + b[2]) / 2}; }
-                                                                    if (r.g) return {t:r.t, s:r.s, lat:r.g.lat, lon:r.g.lon}; return r; }); }}}));
+      search:SSGeo.forRoute(function(t){ areas(); return local(t).map(function(r){ if (r.area){ var b = r.area.bbox; return {t:r.t, s:r.s, lat:(b[1] + b[3]) / 2, lon:(b[0] + b[2]) / 2}; }
+                                                                    if (r.g) return {t:r.t, s:r.s, lat:r.g.lat, lon:r.g.lon}; return r; }); }, o.center)}));
     q("ssfAdd").onclick = function(){ open(false); route.open(last); }; }
   return {place:place, route:route, areaAt:function(lat, lon){ return areas().then(function(as){ return areaAt(as, lat, lon); }); }};
 }

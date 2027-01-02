@@ -567,7 +567,7 @@ function texts(){ var pd = G.ponded_ft, fd = G.flooded_ft, ml = U.datum === "MLL
   $("bScope").textContent = "Nearest " + PG.id; Array.prototype.forEach.call(document.querySelectorAll("#scope button"), function(b){ b.setAttribute("aria-pressed", String((b.getAttribute("data-v") === "gauge") === !!SC)); });
 }
 function setU(key, v){ if (U[key] === v) return; var at = T.view === "scen" ? scenLevel(T.i) : null;
-  U[key] = v; try { localStorage.setItem("stormsense-" + key, v); } catch (e) {} scenSet(); texts();
+  U[key] = v; try { localStorage.setItem("stormsense-" + key, v); } catch (e) {} scenSet(); texts(); SSVims.refresh(U.datum);
   if (at != null){ use("scen"); T.i = scenIndex(at); } plotChart(); update(); }
 function setScope(id){ SC = id; span(); R.ticks = ticks(); texts(); timeline(); plotChart(); update(); }
 
@@ -813,7 +813,7 @@ function declutter(){ // labels that would sit on one another: the plot's gauge,
     kept.push(r); }); }
 function gaugePopup(id){ var g = G.stations[id], s = LV.stations[id] || {}, v = level(id), t = top(id), fl = s.flood_levels_ft || {}, ot = s.obs_time ? new Date(s.obs_time) : null, o = off(id);
   var lv = ["action","minor","moderate","major"].filter(function(k){ return fl[k] != null; }).map(function(k){ return catLabel(id, k) + " " + fLv(fl[k], o, U.units === "m" ? 2 : 1); }).join(" | ");
-  return "<b>" + id + " | " + g.name + "</b>" +
+  return "<b>" + SSVims.title(id, g.name, U.datum) + "</b>" +
     (s.obs_ft == null ? "" : '<span class="f">Last observed: ' + fLvU(s.obs_ft, o) + paren(alt(s.obs_ft, o)) + (ot ? ", " + fShort.format(ot) : "") + " | " + catLabel(id, cat(id, s.obs_ft)) + "</span>") +
     (v == null || T.obs ? "" : '<span class="f">' + (T.view === "scen" ? "At this level: " : "At the selected time: ") + fLv(v, o) + " " + uName() + " | " + catLabel(id, cat(id, v)) + "</span>") +
     (t ? '<span class="f">Highest forecast in 72 hours: ' + fLv(t.v, o) + " " + uName() + ", " + fShort.format(new Date(Date.parse(LV.t0) + t.i * LV.step_min * 60000)) + " | " + catLabel(id, cat(id, t.v)) + "</span>" : "") +
@@ -887,7 +887,7 @@ function initMap(){
   var Find = L.Control.extend({options:{position:"topleft"}, onAdd:function(){ var d = L.DomUtil.create("div", "leaflet-control " + (this.options.cls || "ssfHost")); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; }});
   var locHost = new Find({cls:"ssfLocHost"}).addTo(map).getContainer();
   map.createPane("me").style.zIndex = 460; map.getPane("me").style.pointerEvents = "none";
-  RT = SSFind({into:new Find().addTo(map).getContainer(), locInto:locHost, areas:G.areas, here:null, root:"", embedded:/[?&](embed|plot)=/i.test(location.search),
+  RT = SSFind({into:new Find().addTo(map).getContainer(), locInto:locHost, center:function(){ var c = map.getCenter(); return {lat:c.lat, lon:c.lng}; }, areas:G.areas, here:null, root:"", embedded:/[?&](embed|plot)=/i.test(location.search),
     zoomTo:function(lat, lon, z){ map.setView([lat, lon], z); }, fitTo:function(s, w, n, e){ map.fitBounds([[s, w], [n, e]], {maxZoom:16}); },
     mark:markMe, link:linkNow, gauges:function(){ return Object.keys(G.stations).map(function(id){ var g = G.stations[id]; return {id:id, name:g.name, lat:g.lat, lon:g.lon}; }); },
     pickGauge:function(id){ selectGauge(id); }, popup:function(lat, lon, html){ L.popup({maxWidth:280}).setLatLng([lat, lon]).setContent(html).openOn(map); },

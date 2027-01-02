@@ -237,8 +237,7 @@ def write_arcgis(out):
     with open(os.path.join(HERE, "templates", "arcgis.html")) as fh:
         html = fh.read()
     html = html.replace("__WEBMAP__", app.WEBMAP_ID).replace("__JSAPI__", app.JSAPI).replace("__PORTAL__", os.environ.get("INUNDATION_PORTAL", ""))
-    with open(os.path.join(HERE, "templates", "route.html")) as fh:      # route guidance behind the "+" (Derek, 2026-12-29)
-        html = html.replace("__ROUTE__", fh.read())
+    html = html.replace("__ROUTE__", page.route_control())      # route guidance behind the "+" (Derek, 2026-12-29)
     os.makedirs(os.path.join(out, "arcgis"), exist_ok=True)
     with open(os.path.join(out, "arcgis", "index.html"), "w") as fh:
         fh.write(html)

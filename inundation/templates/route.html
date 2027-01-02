@@ -3,6 +3,8 @@
    (page.find_control writes it in after find.html). */
 .ssr{width:min(340px,calc(100vw - 64px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:7px;box-shadow:0 2px 10px rgba(0,0,0,.28);font-size:13px;line-height:1.35;display:flex;flex-direction:column;max-height:calc(100% - 96px);overflow:hidden}
 .ssr[hidden],.ssr [hidden]{display:none!important}
+a.ssVims{color:inherit;text-decoration:underline;text-decoration-color:#00b8c0;text-underline-offset:2px}
+a.ssVims:hover{color:#0a6f8a}
 .ssr header{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 10px;border-bottom:1px solid var(--line);font-weight:700;color:var(--navy)}
 .ssr header span{flex:1;cursor:pointer}
 .ssr header button{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}
@@ -36,12 +38,75 @@
 .ssr .ssrRoute .f{color:var(--muted);font-size:12px;margin-top:2px}
 .ssr .ssrNote{margin-top:7px;color:var(--muted);font-size:11.5px}
 .ssr .ssrNote a{color:var(--navy)}
-/* "+ Route": a word beside the "+" so that it is not taken for the zoom "+" next to it (Derek, 2026-12-29: search beside the zoom "+") */
+/* "+ Route": a word beside the "+" so that it is not taken for the zoom "+" (Derek, 2026-12-29); under the open search bar (2027-01-01) */
 .ssf .ssfAdd{width:auto;padding:0 10px 0 7px;gap:3px;font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap}
-@media (max-width:620px){.ssf.searching .ssfAdd{display:none}}      /* a phone: the open search bar takes the row */
 .ssf .ssfAdd b{font-size:20px;font-weight:700;line-height:1;margin-top:-2px}
 .ssrPin{width:18px;height:18px;border-radius:50%;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.55)}
 </style>
+<script>
+/* SSGeo: addresses and places for the search bar and the route card (Derek, 2027-01-01: the search was slow, even for whole
+   addresses; autofill addresses and prominent places as they are typed). VGIN's statewide composite locator (Virginia Address
+   Points, road centerlines, landmarks, places, ZIP codes and jurisdictions; no key, CORS open, about 0.7 s a request, and it
+   suggests as one types) serves both; a suggestion favors the map's center. OpenStreetMap's Nominatim, which answered in many
+   seconds or not at all and asks for one request per search, is left only for a search (Enter) VGIN finds nothing for, such
+   as a place in Maryland, and gives up after 6 s. Nothing is downloaded up front: a statewide address index would be tens of
+   megabytes on a phone. */
+// Each station's StormSense forecast pages on vims.edu (data/vims_pages.json; Derek, 2027-01-02): a gauge's title on the
+// maps links the 72-hour page on the datum the map shows. SSVims.title(id, name, datum) gives the title's HTML,
+// SSVims.refresh(datum) re-points the links already on the page.
+var SSVims = (function(){
+  var V = __VIMS__;
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function url(id, datum){ var p = V.pages[id]; if (!p) return null; return V.base + p + "/" + (datum === "MLLW" ? "" : p.split("/")[1] + "-fore72-navd"); }
+  function title(id, name, datum){ var u = url(id, datum), t = esc(id + " | " + name);
+    return u ? '<a class="ssVims" data-id="' + esc(id) + '" href="' + u + '" target="_blank" rel="noopener" title="StormSense 72-hour forecast at ' + esc(id) + " (" + (datum === "MLLW" ? "MLLW" : "NAVD") + ') on vims.edu">' + t + "</a>" : t; }
+  function refresh(datum){ Array.prototype.forEach.call(document.querySelectorAll("a.ssVims"), function(a){ var u = url(a.getAttribute("data-id"), datum);   // an open popup follows the Datum switch
+    if (u){ a.href = u; a.title = a.title.replace(/\((MLLW|NAVD)\)/, "(" + (datum === "MLLW" ? "MLLW" : "NAVD") + ")"); } }); }
+  return {url:url, title:title, refresh:refresh};
+})();
+var SSGeo = (function(){
+  var VGIN = "https://vginmaps.vdem.virginia.gov/arcgis/rest/services/Geocoding/VGIN_Composite_Locator/GeocodeServer/",
+      NOM = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=us&viewbox=-77.9,39.4,-74.9,36.0&bounded=0&accept-language=en&q=",
+      // airports by their codes, which the locator does not know (its own landmark points)
+      ALIAS = [{k:["orf", "norfolk airport", "norfolk international"], t:"Norfolk International Airport (ORF)", s:"Norfolk, VA", lat:36.8983, lon:-76.2045},
+               {k:["phf", "newport news airport", "newport news williamsburg"], t:"Newport News/Williamsburg International Airport (PHF)", s:"Newport News, VA", lat:37.1300, lon:-76.5028},
+               {k:["ric", "richmond airport", "richmond international"], t:"Richmond International Airport (RIC)", s:"Richmond, VA", lat:37.5083, lon:-77.3333},
+               {k:["dca", "reagan airport", "national airport"], t:"Ronald Reagan Washington National Airport (DCA)", s:"Arlington, VA", lat:38.8522, lon:-77.0435}],
+      KEEP = {NE:1, NW:1, SE:1, SW:1, VA:1, MD:1, DC:1, US:1, SR:1, II:1, III:1};
+  function get(url, ms){ var c = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if (c) c.abort(); }, ms);
+    return fetch(url, c ? {signal:c.signal} : {}).then(function(r){ clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); }, function(e){ clearTimeout(t); throw e; }); }
+  function near(c){ return c && isFinite(c.lat) ? "&location=" + c.lon.toFixed(4) + "," + c.lat.toFixed(4) : ""; }
+  function nice(w){ return KEEP[w] || /\d/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase(); }
+  // "1375 GREATE RD, GLOUCESTER POINT, VA, 23062" -> "1375 Greate Rd" over "Gloucester Point, VA 23062"
+  function label(text){ var up = text === text.toUpperCase(), p = String(text).split(", ");
+    if (up) p = p.map(function(x){ return x.split(" ").map(nice).join(" "); });
+    var t = p.shift(), rest = p.join(", ").replace(/, (\d{5})$/, " $1"); return {t:t, s:rest}; }
+  function box(e){ return e && (e.ymax - e.ymin > 0.004 || e.xmax - e.xmin > 0.004) ? [e.ymin, e.xmin, e.ymax, e.xmax] : null; }
+  function cands(d){ var seen = {}; return (d.candidates || []).filter(function(c){ if (c.score < 80 || seen[c.address]) return false; seen[c.address] = 1; return true; })
+    .map(function(c){ var l = label(c.address); return {src:"vgin", t:l.t, s:l.s, lat:c.location.y, lon:c.location.x, b:box(c.extent)}; }); }
+  function alias(text){ var t = " " + String(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
+    if (t.length < 5) return []; return ALIAS.filter(function(a){ return a.k.some(function(k){ return t.indexOf(" " + k + " ") >= 0 || (" " + k + " ").indexOf(t) === 0 && t.length > 6; }); })
+      .map(function(a){ return {src:"alias", t:a.t, s:a.s, lat:a.lat, lon:a.lon}; }); }
+  function suggest(text, c){ return get(VGIN + "suggest?f=json&maxSuggestions=6&text=" + encodeURIComponent(text) + near(c), 6000).then(function(d){
+      return (d.suggestions || []).filter(function(x){ return !x.isCollection; }).map(function(x){ var l = label(x.text); return {src:"vgin", t:l.t, s:l.s, key:x.magicKey, full:x.text}; }); }); }
+  function resolve(r){ if (isFinite(r.lat)) return Promise.resolve(r);
+    return get(VGIN + "findAddressCandidates?f=json&outSR=4326&maxLocations=1&magicKey=" + encodeURIComponent(r.key) + "&SingleLine=" + encodeURIComponent(r.full), 8000).then(function(d){
+      var c = cands(d)[0]; return c ? Object.assign({}, r, {lat:c.lat, lon:c.lon, b:c.b, key:null}) : null; }); }
+  function nominatim(text){ return get(NOM + encodeURIComponent(text), 6000).then(function(d){ return d.map(function(x){ var b = (x.boundingbox || []).map(parseFloat), name = x.name || String(x.display_name).split(",")[0];
+      return {src:"osm", t:name || x.display_name, s:String(x.display_name).split(", ").slice(name ? 1 : 0).filter(function(p){ return p !== "United States"; }).join(", "), lat:+x.lat, lon:+x.lon,
+              b:b.length === 4 && (b[1] - b[0] > 0.004 || b[3] - b[2] > 0.004) ? [b[0], b[2], b[1], b[3]] : null}; }); }); }
+  // a whole search (Enter): the airports, VGIN's candidates, and Nominatim only where VGIN has none
+  function find(text, c){ var a = alias(text);
+    return get(VGIN + "findAddressCandidates?f=json&outSR=4326&maxLocations=6&SingleLine=" + encodeURIComponent(text) + near(c), 8000).then(cands, function(){ return []; })
+      .then(function(rows){ rows = a.concat(rows); return rows.length ? rows : nominatim(text); }); }
+  function credit(rows){ var v = rows.some(function(r){ return r.src === "vgin"; }), m = rows.some(function(r){ return r.src === "osm"; });
+    return [v ? "Addresses and places: VGIN, Virginia Geographic Information Network" : "", m ? "© OpenStreetMap contributors (Nominatim)" : ""].filter(Boolean).join(" | "); }
+  // the route card's places: the page's own matches, suggestions as one types, a whole search on Enter
+  function forRoute(local, center){ var cc = function(){ return center ? center() : null; };
+    return {local:function(t){ return local(t).concat(alias(t)); }, suggest:function(t){ return suggest(t, cc()); }, resolve:resolve, find:function(t){ return find(t, cc()); }, credit:credit}; }
+  return {suggest:suggest, resolve:resolve, find:find, alias:alias, credit:credit, forRoute:forRoute, label:label};
+})();
+</script>
 <script>
 /* SSRoute(o): route guidance between two places on an inundation map (Derek, 2026-12-29: "a '+' button to the right of the search
    button to add a second location ... identifies potential flooding between two addresses or locations ... 2 or 3 alternate
@@ -49,7 +114,7 @@
    o.into        the element the route card goes in (under the search bar)
    o.root        the site's root from this page ("" or "../"); o.here this page's locality, or null on the map of all localities
    o.areas()     a promise of areas.json's areas (bbox [w, s, e, n], route: true where the locality has route.json)
-   o.search      {local(text) -> rows, osm(text) -> promise of rows} (find.html's matching; rows {t, s, lat, lon})
+   o.search      SSGeo.forRoute(...): {local(text) -> rows, suggest(text), find(text) -> promises of rows, resolve(row)} (rows {t, s, lat, lon})
    o.level(id)   the water at gauge id at the time or level the map shows, ft NAVD88; null: no level; undefined: the page does not
                  know that gauge (the router then reads it from the map of all localities' levels.json at o.state())
    o.state()     {kind:"fc"|"scen"|"hist", obs, ms (the time shown), mode ("f"|"p10"|"p90"), scen (ft NAVD88), playing}
@@ -89,17 +154,22 @@ function SSRoute(o){
     function render(r, msg){ rows = r; cur = r.length ? 0 : -1;
       ul.innerHTML = r.map(function(x, i){ return '<li role="option" data-k="' + i + '" aria-selected="' + (i === cur) + '">' + esc(x.t) + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</li>"; }).join("") + (msg ? '<li class="msg">' + esc(msg) + "</li>" : "");
       ul.hidden = !r.length && !msg; }
-    function pick(x){ ul.hidden = true; if (x && isFinite(x.lat)) { setPt(k, {lat:x.lat, lon:x.lon, label:x.t}); if (P.A && P.B) run(); else (k === "A" ? inB : inA).focus(); } }
+    function pick(x){ if (x && x.key && !isFinite(x.lat)){ render([x], "Finding " + x.t + "…"); o.search.resolve(x).then(function(y){ if (y) pick(y); else render([], "That place could not be found just now."); }, function(){ render([], "That place could not be found just now."); }); return; }
+      ul.hidden = true; if (x && isFinite(x.lat)) { setPt(k, {lat:x.lat, lon:x.lon, label:x.t}); if (P.A && P.B) run(); else (k === "A" ? inB : inA).focus(); } }
+    function mark(){ ul.querySelectorAll("li[data-k]").forEach(function(li, i){ li.setAttribute("aria-selected", String(i === cur)); }); }
     ul.addEventListener("click", function(e){ var li = e.target.closest("li[data-k]"); if (li) pick(rows[+li.dataset.k]); });
-    inp.addEventListener("input", function(){ P[k] = null; go.disabled = true; var t = inp.value.trim(); render(o.search.local(t).filter(function(x){ return isFinite(x.lat); }), t.length > 2 ? "Press Enter to search for addresses and places" : null); });
+    // as one types: the page's localities and gauges, then addresses and places (SSGeo) a quarter second after the last key
+    var tt = null;
+    inp.addEventListener("input", function(){ P[k] = null; go.disabled = true; clearTimeout(tt); var t = inp.value.trim(), n = ++asked[k], mine = o.search.local(t).filter(function(x){ return isFinite(x.lat); });
+      render(mine, t.length > 2 ? "Looking up addresses and places…" : null); if (t.length < 3) return;
+      tt = setTimeout(function(){ o.search.suggest(t).then(function(r){ if (n !== asked[k]) return; render(mine.concat(r).slice(0, 8), mine.length + r.length ? null : "No match yet: keep typing, or press Enter to search"); },
+        function(){ if (n === asked[k]) render(mine, "Press Enter to search for addresses and places"); }); }, 250); });
     inp.addEventListener("keydown", function(e){
-      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && rows.length){ e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length;
-        ul.querySelectorAll("li[data-k]").forEach(function(li, i){ li.setAttribute("aria-selected", String(i === cur)); }); return; }
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && rows.length){ e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length; mark(); return; }
       if (e.key !== "Enter") return; e.preventDefault(); var t = inp.value.trim(); if (!t) return;
-      if (rows.length && cur >= 0 && (rows[cur].src === "osm" || rows.length === 1)){ pick(rows[cur]); return; }
-      var mine = o.search.local(t).filter(function(x){ return isFinite(x.lat); }), n = ++asked[k]; render(mine, "Searching…");
-      o.search.osm(t).then(function(r){ if (n !== asked[k]) return; render(mine.concat(r).slice(0, 8), r.length ? null : "Nothing found. Try a street address with its city, or a place name."); cur = mine.length < rows.length ? mine.length : 0;
-          ul.querySelectorAll("li[data-k]").forEach(function(li, i){ li.setAttribute("aria-selected", String(i === cur)); }); },
+      if (rows.length && cur >= 0){ pick(rows[cur]); return; }
+      clearTimeout(tt); var mine = o.search.local(t).filter(function(x){ return isFinite(x.lat); }), n = ++asked[k]; render(mine, "Searching…");
+      o.search.find(t).then(function(r){ if (n !== asked[k]) return; render(mine.concat(r).slice(0, 8), r.length ? null : "Nothing found. Try a street address with its city, or a place name."); cur = mine.length < rows.length ? mine.length : 0; mark(); },
         function(){ if (n === asked[k]) render(mine, "The address search did not answer. Try again in a moment."); }); });
     inp.addEventListener("blur", function(){ setTimeout(function(){ if (document.activeElement !== inp) ul.hidden = true; }, 200); }); }
   field("A", inA, q("ssrLA")); field("B", inB, q("ssrLB"));
