@@ -1,0 +1,2 @@
+day,archived_utc,tag,asset,bytes,sha256,gauges,gauges_ok,readings,flagged,six_min,failed
+2027-01-01,2027-01-02 11:20,obs-2027-01,obs_2027-01-01.tar.xz,94480,e812aa07be4ba199890ae94346c6c1da93102f696e1b151cab3fc3af80beecb4,108,106,23579,252,24914,RDIV VAPH
