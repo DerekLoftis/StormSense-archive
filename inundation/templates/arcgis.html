@@ -300,16 +300,13 @@ function build(config, WebMap, MapView, BaseTileLayer, GraphicsLayer, Graphic, S
   // ---------- route guidance (Derek, 2026-12-29): a "+" to the right of the search button; templates/route.html finds the routes ----------
   function routeSetup(host){ if (typeof SSRoute !== "function") return;
     host.querySelector(".rhRow").insertAdjacentHTML("beforeend", '<button type="button" id="routeAdd" class="esri-widget" title="Add a second location: check the route between two places for flooding" aria-label="Add a second location for route guidance"><b>+</b>Route</button>');
-    var NOM = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=us&viewbox=-77.9,39.4,-74.9,36.0&bounded=0&accept-language=en&q=";
     var fShort = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", weekday:"short", hour:"numeric", minute:"2-digit"});
     RT = SSRoute({into:host, root:"../", here:null, inFrame:null, areas:function(){ return Promise.resolve(G.areas); },
-      search:{local:function(t){ var w = String(t).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), out = [], has = function(h){ h = h.toLowerCase(); return w.every(function(x){ return h.indexOf(x) >= 0; }); };
+      search:SSGeo.forRoute(function(t){ var w = String(t).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), out = [], has = function(h){ h = h.toLowerCase(); return w.every(function(x){ return h.indexOf(x) >= 0; }); };
                 if (!w.length) return out;
                 G.areas.forEach(function(a){ if (has(a.title + " " + a.name)) out.push({t:a.title, s:"Locality", lat:(a.bbox[1] + a.bbox[3]) / 2, lon:(a.bbox[0] + a.bbox[2]) / 2}); });
                 Object.keys(G.stations).forEach(function(id){ var g = G.stations[id]; if (has(id + " " + (g.name || ""))) out.push({t:id + " | " + (g.name || ""), s:"Gauge", lat:g.lat, lon:g.lon}); });
-                return out.slice(0, 6); },
-              osm:function(t){ return fetch(NOM + encodeURIComponent(t)).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){ return d.map(function(x){ var name = x.name || String(x.display_name).split(",")[0];
-                return {src:"osm", t:name || x.display_name, s:String(x.display_name).split(", ").slice(name ? 1 : 0).filter(function(p){ return p !== "United States"; }).join(", "), lat:+x.lat, lon:+x.lon}; }); }); }},
+                return out.slice(0, 6); }, function(){ return view && view.center ? {lat:view.center.latitude, lon:view.center.longitude} : null; }),
       level:function(id){ if (!S || !S.levels) return undefined; var v = S.levels[id]; return v === undefined ? undefined : v; },
       state:function(){ return S ? {kind:S.view === "scen" ? "scen" : "fc", obs:!!S.obs, ms:S.time ? Date.parse(S.time) : null, mode:S.mode || "f", scen:S.scen, playing:!!S.playing} : {kind:"fc", ms:Date.now(), mode:"f"}; },
       units:function(){ return S && S.units === "m" ? "m" : "ft"; }, fmtTime:function(d){ return fShort.format(d); },

@@ -68,9 +68,14 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid 
 /* the map takes the whole height of its card, which the grid stretches to the height of the plot and notes beside it (Derek, 2026-12-05) */
 #map{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #map.drag{cursor:grabbing}
-.zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px}
+/* the same corners as the map of all localities (Derek, 2027-01-01): zoom at the top left with the search to its right and
+   "Zoom to my location" under it, the basemap switch at the top right */
+.zoom{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:4px;z-index:901}
+.zoom .ssfLocBox{position:static;margin-top:4px}
+.zoom .ssfBtn{width:32px;height:32px}
+.mapbox > .ssf{left:48px}
 .zoom button{width:32px;height:32px;padding:0;font-size:17px;line-height:1}
-.base{position:absolute;left:54px;top:50px;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.base{position:absolute;right:10px;top:10px;box-shadow:0 1px 5px rgba(0,0,0,.3)}
 .base button{padding:4px 10px;font-size:12.5px}
 .attr{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.78);color:#333;font-size:10px;padding:1px 6px;border-top-left-radius:4px;pointer-events:none}
 .chips .dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
@@ -507,7 +512,7 @@ var RT = null;      // the route guidance (templates/route.html)
 function findSetup(){
   var c = String(Q.center || "").split(",").map(parseFloat), z = parseFloat(Q.zoom);
   if (c.length === 2 && c.every(isFinite) && inFrame(c[0], c[1])){ zoomLL(c[0], c[1], isFinite(z) ? Math.max(6, Math.min(19, z)) : 15); if (on(Q.pin)) R.me = {lat:c[0], lon:c[1], acc:0}; draw(); }
-  RT = SSFind({box:$("mapbox"), areas:getJSON("../areas.json"), here:S.name, root:"../", embedded:/[?&]embed=1/.test(location.search), inFrame:inFrame, zoomTo:zoomLL, fitTo:fitLL,
+  RT = SSFind({box:$("mapbox"), locInto:document.querySelector("#mapbox .zoom"), center:function(){ var v = viewLL(); return {lat:v.lat, lon:v.lon}; }, areas:getJSON("../areas.json"), here:S.name, root:"../", embedded:/[?&]embed=1/.test(location.search), inFrame:inFrame, zoomTo:zoomLL, fitTo:fitLL,
     mark:function(lat, lon, acc){ R.me = {lat:lat, lon:lon, acc:acc || 0}; draw(); }, link:linkNow,
     gauges:function(){ return S.stations.map(function(g){ var ll = lonlat(S.x0 + g.x * S.unit_m, S.ytop - g.y * S.unit_m); return {id:g.id, name:g.name, lat:ll[1], lon:ll[0]}; }); },
     pickGauge:function(id){ S.stations.forEach(function(g, q){ if (g.id === id) selectGauge(q); }); },
@@ -579,7 +584,7 @@ function texts(){ var top = S.levels.start + S.levels.step * (S.levels.n - 1), p
   var h = "<b>Water depth (" + uName() + ")</b>"; DEPTH.forEach(function(c, q){ var v = +DEPTH_LABEL[q]; h += '<span><i style="background:' + c + '"></i>' + (q ? "" : "≤") + (U.units === "m" ? (v * M_FT).toFixed(v < 1 ? 2 : 1) : DEPTH_LABEL[q]) + "</span>"; }); $("ramp").innerHTML = h;
 }
 function setU(key, v){ if (U[key] === v) return; var at = T.view === "scen" ? scenLevel(T.i) : null, i = T.i, obs = T.obs;
-  U[key] = v; try { localStorage.setItem("stormsense-" + key, v); } catch (e) {} scenSet(); texts();
+  U[key] = v; try { localStorage.setItem("stormsense-" + key, v); } catch (e) {} scenSet(); texts(); SSVims.refresh(U.datum);
   if (at != null){ use("scen"); T.i = scenIndex(at); update(); } else { chrome(); charts(); T.i = i; T.obs = obs; update(); } }
 
 /* ---------- what the map shows: the forecast, a past flood, or a scenario ---------- */
@@ -1071,7 +1076,7 @@ function markHTML(m, E){ var sen = m.k === "s", h = "<b>" + (sen ? "USGS storm-t
   return h + "<span class='f'><i>Source:</i> " + E.mark_sources[m.s] + " | " + m.n + "</span>"; }
 function popup(px, py){ var hit = pick(px, py), p = $("pop"), ri = routeAt(px, py); if (!hit && ri >= 0){ hidePop(); R.route.pick(ri); return; } if (!hit){ hidePop(); draw(); return; }
   if (hit.kind === "g"){ selectGauge(hit.i); var g = S.stations[hit.i], d = R.series[hit.i], lv = R.L[hit.i];
-    p.innerHTML = "<b>" + g.id + " | " + g.name.replace(/\s*\(IN MLLW\)/, "") + "</b>" + (lv > -32000 ? "<span class='f'>" + (T.view === "scen" ? "At this level: " : T.obs ? "Last observed: " : "At the selected time: ") + fLvU(lv / 100, so(hit.i)) + "</span>" : "") +
+    p.innerHTML = "<b>" + SSVims.title(g.id, g.name.replace(/\s*\(IN MLLW\)/, ""), U.datum) + "</b>" + (lv > -32000 ? "<span class='f'>" + (T.view === "scen" ? "At this level: " : T.obs ? "Last observed: " : "At the selected time: ") + fLvU(lv / 100, so(hit.i)) + "</span>" : "") +
       (d && d.own === false ? "<span class='f'>Level from " + d.from + ", " + d.km + " km away</span>" : "") + "<span class='f'>" + (T.view === "scen" ? "The roads and buildings nearest it are in the plot and the counts now." : "Its " + (T.view === "hist" ? "record" : "forecast") + " and the roads and buildings nearest it are in the plot and the counts now.") + "</span>";
     p.hidden = false; var gl = Math.min(px + 12, R.w - p.offsetWidth - 8), gt = py + 14; if (gt + p.offsetHeight > R.h - 8) gt = py - p.offsetHeight - 10; p.style.left = Math.max(8, gl) + "px"; p.style.top = Math.max(8, gt) + "px"; return; }
   if (hit.kind === "m"){ var more = hit.marks.slice(1, 6).map(function(m){ return "<span class='f'>" + fLv(m.ft, so(m.si)) + " " + uName() + (markDif(m) ? " | " + markDif(m) : "") + (m.w === 1 ? " | wave-affected" : "") + "</span>"; }).join("");

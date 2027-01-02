@@ -829,6 +829,11 @@ def test_the_pages_carry_what_derek_asked_of_the_maps():
         assert "__FIND__" in html and "SSFind({" in html
     assert "function SSFind" in find and "geolocation" in find and "nominatim.openstreetmap.org" in find and "pin=1" in find
     assert "function SSRoute" in find and 'id="ssfAdd"' in find                  # Derek, 2026-12-29: route guidance behind the "+"
+    assert "VGIN_Composite_Locator/GeocodeServer" in find and "suggest?" in find and ".ssf:not(.searching) .ssfAdd" in find   # 2027-01-01
+    assert "__VIMS__" not in find and "SSVims.title(" in state and "SSVims.title(" in page and "SSVims.refresh(U.datum)" in page  # 2027-01-02
+    with open(os.path.join(os.path.dirname(pg.__file__), "data", "vims_pages.json")) as fh:
+        vims = json.load(fh)
+    assert vims["pages"]["LEWI"] == "noaa/lewi" and '"LEWI":"noaa/lewi"' in find
     for html in (page, state):
         assert "route:{level:" in html and "RT.refresh()" in html and "RT.params()" in html and "RT.fromLink(" in html
     assert 'id="lZones" checked' in page and 'id="lZones">' in state  # boundaries: on for a locality, off on the overview

@@ -443,6 +443,11 @@ project's shared folder (skill code, baselines, notes, station sheet, disclosure
   `zoom=16`, `pin=1`) and a search bar (localities and gauges on the page, addresses and places from OSM Nominatim, no key,
   one request per Enter) at the top left of the map, `templates/find.html` (README "Zoom to my location and the search").
   The ArcGIS Online app has Esri's own Locate and Search widgets, with the same zoom levels.
+- Derek's asks of 2027-01-01/02 (both pages): the same corners on locality pages as on the map of all localities (zoom top
+  left, locate under it, search right of the zoom, basemaps top right), "+ Route" only under an open search bar; search
+  suggests addresses and places as one types from VGIN's Composite Locator (`SSGeo` in `templates/route.html`; Nominatim
+  only as a fallback, it was the cause of the slow search and of routes finding no places); a gauge's popup title links
+  its vims.edu 72-hour page on the map's datum (`SSVims`, `inundation/data/vims_pages.json`; five old USGS ids have none).
 - Route guidance (Derek, 2026-12-29: a "+" right of the search button for a second place, flooding along the route, 2 or 3
   alternates when the shortest floods): `templates/route.html` on both pages and on the ArcGIS map on Pages; road graphs
   `<name>/route.json` from `route.py` at every site build (the pages' own road lines, ends joined across localities, each

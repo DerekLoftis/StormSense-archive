@@ -543,11 +543,17 @@ def centre(bounds, epsg):
 def find_control():
     """The locate button and the search bar both maps share (templates/find.html; Derek, 2026-12-27), with the route
     guidance its "+" opens (templates/route.html; Derek, 2026-12-29)."""
-    out = []
-    for f in ("find.html", "route.html"):
-        with open(os.path.join(HERE, "templates", f)) as fh:
-            out.append(fh.read())
-    return "\n".join(out)
+    with open(os.path.join(HERE, "templates", "find.html")) as fh:
+        return fh.read() + "\n" + route_control()
+
+
+def route_control():
+    """templates/route.html (route guidance, the geocoder SSGeo and the vims.edu page links SSVims) with the stations'
+    vims.edu pages (data/vims_pages.json) filled in."""
+    with open(os.path.join(HERE, "data", "vims_pages.json")) as fh:
+        vims = json.load(fh)
+    with open(os.path.join(HERE, "templates", "route.html")) as fh:
+        return fh.read().replace("__VIMS__", json.dumps({"base": vims["base"], "pages": vims["pages"]}, separators=(",", ":")))
 
 
 def write_index(out, title):
